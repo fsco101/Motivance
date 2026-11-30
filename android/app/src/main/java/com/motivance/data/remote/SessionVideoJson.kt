@@ -14,3 +14,14 @@ object SessionVideoJson {
 
     fun list(rows:JSONArray)=(0 until rows.length()).map {video(rows.getJSONObject(it))}
 }
+
+/** Therapist demonstration videos (#178), as the server and row-level security return them. */
+object DemoVideoJson {
+    const val SELECT="id,therapist_id,exercise_id,width,height,duration_ms,media_path,preview_path,published_at"
+    private fun JSONObject.text(key:String):String=if(!has(key) || isNull(key)) "" else getString(key)
+
+    fun video(j:JSONObject)=com.motivance.domain.DemoVideo(j.getString("id"),j.getString("therapist_id"),j.getString("exercise_id"),
+        j.getInt("width"),j.getInt("height"),j.getLong("duration_ms"),j.getString("media_path"),j.getString("preview_path"),j.text("published_at"))
+
+    fun list(rows:JSONArray)=(0 until rows.length()).map {video(rows.getJSONObject(it))}
+}

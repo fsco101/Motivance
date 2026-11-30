@@ -434,6 +434,15 @@ Automated: `supabase/tests/voice_language.test.sql`; Android `NarrationTest` and
 - [ ] #177: A native Tagalog speaker reviews every spoken line (cues, guidance messages, and the catalogue's Filipino instructions) as heard from the device voices, and the owner decides whether recorded clips are needed.
 - [ ] #177: A therapist judges whether spoken guidance helps or distracts during a real session, and whether the 1.5 s and 10 s timings suit patients.
 
+## Therapist demonstration videos (#178, 2026-11-30)
+
+Automated: `supabase/tests/demo_videos.test.sql` (who can watch, limits, replace, remove, refusal); web `plan.test.ts` and `web/tests/e2e/demo-videos.spec.ts` (add, watch, a refusal, replace, remove, who sees it, Filipino; the browser's conversion stood in for), and a one-off check that the real Mediabunny conversion turns a 1920×1080 MP4 into 1280×720 with a still in Chromium; Android `DemoVideoTest`, the Compose `DemoVideosScreenTest` (Filipino at twice the font size) and `SessionVideoPrepareTest` (the real Transformer conversion at 720p on the emulator). Built on the owner's starting points, still open in #178: 2 minutes and 50 MB at 720p, kept on the phone only while uploading, no administrator or colleague access, and no mirroring. The patient's side, choosing the video or the animation, is #180. The hosted database needs `202611300003_demo_videos.sql`.
+
+- [ ] #178: On a physical phone, as a therapist, record a demonstration in the app (the camera asked for the first time), and choose a long clip from the gallery; confirm both are made smaller, upload, play back from Watch, and that a clip over two minutes is cut. Replace one and remove one.
+- [ ] #178: In Chrome, Edge and Safari, upload a phone video (portrait, with sound), a screen recording and a non-video file; confirm the conversion, the refusal wording and playback.
+- [ ] #178: A privacy review of the notice ("Never show another patient") and of whether therapists need to confirm consent for anyone else filmed.
+- [ ] #178: Run `python scripts/cleanup_chat_media.py --target hosted` after replacing a video and confirm the old files are removed.
+
 ## Recording results
 
 For each check record tester/date, app commit/version, device/OS, setup, expected/actual result and de-identified evidence. Store reports in `docs/validation/`. Keep private camera/participant images out of the public repository. Open corrective issues for failures and update sprint JSON with executed evidence; do not mark a deferred physical check as passed by substituting a unit test.

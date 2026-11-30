@@ -71,6 +71,8 @@ import com.motivance.feature.exercise.GuideFigureCard
 import com.motivance.feature.exercise.GuideFigureViewModel
 import com.motivance.feature.exercise.LocalGuideFigure
 import com.motivance.feature.exercise.LocalVoiceLanguage
+import com.motivance.feature.exercise.DemoVideosRoute
+import com.motivance.feature.exercise.RemoteVideoDialog
 import com.motivance.feature.exercise.VoiceLanguageViewModel
 import com.motivance.feature.exercise.VoiceLanguageCard
 import com.motivance.feature.exercise.InstructionsCard
@@ -103,6 +105,7 @@ import com.motivance.data.push.notificationsAllowed
 import com.motivance.data.push.pushPrompt
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
@@ -159,6 +162,7 @@ private const val NOTIFICATION_CHECK_MS=60_000L
     val figureState by guideFigure.state.collectAsStateWithLifecycle()
     val voiceLanguage:VoiceLanguageViewModel=viewModel()
     val voiceState by voiceLanguage.state.collectAsStateWithLifecycle()
+    val demoVideos:com.motivance.feature.exercise.DemoVideoViewModel=viewModel()
     val videoState by videos.state.collectAsStateWithLifecycle()
     val chatState by chat.state.collectAsStateWithLifecycle()
     val haptics=rememberHaptics()
@@ -608,6 +612,17 @@ private const val NOTIFICATION_CHECK_MS=60_000L
                     QuickAction(Icons.Default.PlayArrow,R.string.camera_check,R.string.camera_preview_only) {route="SETUP"}
                     PatientInvitation(connected,rehabilitation)
                 }
+                // The therapist's own demonstration videos (#178).
+                "DEMO_VIDEOS" -> if(actualRole==UserRole.THERAPIST) {
+                    LaunchedEffect(auth.session?.userId) {demoVideos.configure(auth.session?.userId)}
+                    var watching by remember {mutableStateOf<String?>(null)}
+                    val scope=rememberCoroutineScope()
+                    val toaster=LocalToaster.current
+                    DemoVideosRoute(connected.workspace.catalogue,demoVideos) {video ->
+                        scope.launch {demoVideos.link(video)?.let {watching=it} ?: toaster.show(R.string.video_link_failed,ToastTone.ERROR)}
+                    }
+                    watching?.let {RemoteVideoDialog(it) {watching=null}}
+                }
                 "BOOKINGS" -> {
                     PageHeader(R.string.booking_my_title,R.string.booking_my_detail)
                     MyBookings(bookingState,booking,{route="SCHEDULE"},{booking.startMove(it);route="MOVE"},{booking.setReason(it.visitReason.orEmpty());route="BOOK"}) {route="BOOK"}
@@ -687,6 +702,7 @@ private const val NOTIFICATION_CHECK_MS=60_000L
                     SectionHeading(R.string.ui_quick_actions)
                     QuickAction(Icons.Default.PlayArrow,R.string.camera_check,R.string.single_camera_description) {route="SETUP"}
                     if(actualRole==UserRole.THERAPIST) QuickAction(Icons.Default.DateRange,R.string.nav_progress,R.string.valid_measurements_only) {route="PROGRESS"}
+                    if(actualRole==UserRole.THERAPIST) QuickAction(Icons.Default.PlayArrow,R.string.demo_title,R.string.demo_quick) {route="DEMO_VIDEOS"}
                     SessionCards(overview.data)
                 }
             }
@@ -702,7 +718,7 @@ private const val NOTIFICATION_CHECK_MS=60_000L
 private fun depth(route:String,therapist:Boolean)=when(route) {
     "ASSIGN","PLAN_SCHEDULE" -> 2
     "CONVERSATION" -> 2
-    "PATIENT_DETAIL","COLLEAGUE_PATIENT","LOCAL_HISTORY","SETUP","CHECK_COMPLETE","BOOK","MOVE","NOTIFICATIONS","MESSAGES" -> 1
+    "PATIENT_DETAIL","COLLEAGUE_PATIENT","DEMO_VIDEOS","LOCAL_HISTORY","SETUP","CHECK_COMPLETE","BOOK","MOVE","NOTIFICATIONS","MESSAGES" -> 1
     "SCHEDULE" -> if(therapist) 0 else 1
     else -> 0
 }

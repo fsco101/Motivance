@@ -122,7 +122,7 @@ internal fun sharedUntil(video:SharedVideo)=runCatching {displayDate(OffsetDateT
 }
 
 /** A full-width player over a dark backdrop, with the system's play, pause and seek controls. */
-@Composable internal fun RemoteVideoDialog(url:String,close:()->Unit) {
+@Composable fun RemoteVideoDialog(url:String,close:()->Unit) {
     Dialog(close,DialogProperties(usePlatformDefaultWidth=false)) {
         Box(Modifier.fillMaxSize().background(Motion.Night),contentAlignment=Alignment.Center) {
             AndroidView({context -> VideoView(context).apply {

@@ -55,4 +55,21 @@ class SessionVideoPrepareTest {
             File(draft.file).delete(); File(draft.preview).delete(); source.delete()
         }
     }
+
+    /** #178: a therapist's demonstration keeps 720p and its sound track, within the demonstration limits. */
+    @Test fun aDemonstrationIsMade720pAtMostWithAStill()=runBlocking<Unit> {
+        val source=recorded()
+        val draft=ChatMediaFiles(context).prepareDemoVideo("10000000-0000-0000-0000-000000000001",Uri.fromFile(source).toString()) {}
+        try {
+            assertEquals("video/mp4",draft.mime)
+            assertTrue("${draft.width}x${draft.height}",minOf(draft.width,draft.height)<=720 && maxOf(draft.width,draft.height)<=1280)
+            // The recording is 720 wide, so nothing is made smaller than it needs to be.
+            assertEquals(720,minOf(draft.width,draft.height))
+            assertTrue((draft.durationMs ?: 0) in 1..DemoVideoLimits.VIDEO_MS)
+            assertTrue(File(draft.file).length() in 1..DemoVideoLimits.VIDEO)
+            assertTrue(File(draft.preview).length() in 1..DemoVideoLimits.PREVIEW)
+        } finally {
+            File(draft.file).delete(); File(draft.preview).delete(); source.delete()
+        }
+    }
 }
