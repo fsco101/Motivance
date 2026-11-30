@@ -256,5 +256,21 @@
     "stay": "Ituloy ang ehersisyo",
     "keysCheck": "Key: F para sa buong screen.",
     "panel": "Bilang at gabay"
+  },
+  "safety": {
+    "title": "Bago ka magsimula",
+    "subtitle": "Lagyan ng tsek ang bawat isa na totoo para sa iyo ngayon.",
+    "items": {
+      "sleep": "Sapat ang tulog ko kagabi.",
+      "helper": "May tao sa malapit na makakatulong sa akin kung kailangan.",
+      "bloodPressure": "Nasa ligtas na antas ang presyon ng dugo ko."
+    },
+    "continue": "Magpatuloy",
+    "warningTitle": "Mag-ingat bago magpatuloy",
+    "warningDetail": "May hindi pa nalalagyan ng tsek. Inirerekomenda naming magpahinga muna, o kausapin ang iyong therapist bago magpatuloy.",
+    "unchecked": "Walang tsek:",
+    "rest": "Magpahinga muna",
+    "message": "Mag-message sa aking therapist",
+    "continueAnyway": "Magpatuloy pa rin"
   }
 }

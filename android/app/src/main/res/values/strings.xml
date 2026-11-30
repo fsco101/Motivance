@@ -1530,4 +1530,24 @@
     <string name="colleagues_admin_confirm_link">Link %1$s and %2$s as colleagues?</string>
     <string name="colleagues_admin_confirm_end">End the link between %1$s and %2$s?</string>
     <string name="colleagues_admin_saved">Colleague links saved.</string>
+    <!-- Before you start (#181): what the patient confirms before a prescribed exercise. No clinical claim. -->
+    <string name="safety_title">Before you start</string>
+    <string name="safety_subtitle">Check each one that is true for you today.</string>
+    <string name="safety_sleep">I got enough sleep last night.</string>
+    <string name="safety_helper">I have someone nearby to assist me if needed.</string>
+    <string name="safety_blood_pressure">My blood pressure is within a safe range.</string>
+    <string name="safety_continue">Continue</string>
+    <string name="safety_warning_title">Take care before you continue</string>
+    <string name="safety_warning_detail">Not everything is checked. We recommend resting for now, or contacting your therapist before you continue.</string>
+    <string name="safety_warning_unchecked">Not checked:</string>
+    <string name="safety_rest">Rest for now</string>
+    <string name="safety_message">Message my therapist</string>
+    <string name="safety_continue_anyway">Continue anyway</string>
+    <!-- The demonstration model (#179): only its look changes, never the movement or the measurement. -->
+    <string name="guide_figure_title">Demonstration model</string>
+    <string name="guide_figure_detail">Choose who demonstrates your exercises. It is your default for every exercise, and the same on the web. Only the model’s look changes, not the movement or how it is measured.</string>
+    <string name="guide_figure_male">Male</string>
+    <string name="guide_figure_female">Female</string>
+    <string name="guide_figure_saved">Demonstration model saved.</string>
+    <string name="guide_figure_failed">Could not save the demonstration model. Check your connection and try again.</string>
 </resources>

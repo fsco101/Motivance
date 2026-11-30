@@ -7,6 +7,7 @@ import { publishPrescription } from '../../src/data/therapist'
 import { loadCatalogue } from '../../src/data/workspace'
 import { fakeBodyAndVoice } from '../support/camera'
 import { createUser, link, removeUsers, signedIn, sql, type TestUser } from '../support/stack'
+import { confirmSafety } from '../support/safety'
 
 /**
  * Recording a session video on the web and sharing it with the therapist (#139), against the local backend. The browser records
@@ -54,6 +55,7 @@ test('a recorded session becomes one playable MP4 in the tab, and a 480p copy ca
   await page.goto('/patient/exercises')
   await page.getByRole('button', { name: 'Start exercise' }).first().click()
   await page.getByRole('button', { name: 'Open camera' }).click()
+  await confirmSafety(page)
   await page.getByRole('button', { name: 'Allow camera access' }).click()
   await expect(page.getByText('Tracking ready. Use a controlled movement.')).toBeVisible({ timeout: 30_000 })
 

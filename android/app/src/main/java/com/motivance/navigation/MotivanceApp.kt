@@ -66,6 +66,10 @@ import com.motivance.feature.auth.*
 import com.motivance.feature.booking.*
 import com.motivance.feature.notifications.*
 import com.motivance.feature.exercise.CameraPrototype
+import com.motivance.feature.exercise.BeforeYouStart
+import com.motivance.feature.exercise.GuideFigureCard
+import com.motivance.feature.exercise.GuideFigureViewModel
+import com.motivance.feature.exercise.LocalGuideFigure
 import com.motivance.feature.exercise.SessionVideo
 import com.motivance.feature.exercise.AskToRecord
 import com.motivance.feature.colleagues.*
@@ -102,7 +106,10 @@ private const val NOTIFICATION_CHECK_MS=60_000L
 
 /** The toast host wraps the whole app because several screens below return early and draw without the scaffold. */
 @Composable fun MotivanceApp(vm:AuthViewModel,toaster:Toaster,openInbox:Boolean=false,inboxOpened:()->Unit={},openConversation:String?=null,conversationOpened:()->Unit={}) {
-    CompositionLocalProvider(LocalToaster provides toaster) {
+    // The patient's demonstration model (#179), for every guide in the app, including the screens drawn before the scaffold.
+    val guideFigure:GuideFigureViewModel=viewModel()
+    val figure by guideFigure.state.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalToaster provides toaster,LocalGuideFigure provides figure.shown) {
         Box(Modifier.fillMaxSize()) {
             AppContent(vm,openInbox,inboxOpened,openConversation,conversationOpened)
             ToastHost(toaster,Modifier.align(Alignment.TopCenter))
@@ -135,6 +142,8 @@ private const val NOTIFICATION_CHECK_MS=60_000L
     val videos:SessionVideoViewModel=viewModel()
     val colleagues:ColleagueViewModel=viewModel()
     val colleagueState by colleagues.state.collectAsStateWithLifecycle()
+    val guideFigure:GuideFigureViewModel=viewModel()
+    val figureState by guideFigure.state.collectAsStateWithLifecycle()
     val videoState by videos.state.collectAsStateWithLifecycle()
     val chatState by chat.state.collectAsStateWithLifecycle()
     val haptics=rememberHaptics()
@@ -142,6 +151,7 @@ private const val NOTIFICATION_CHECK_MS=60_000L
     LaunchedEffect(Unit) {vm.restore()}
     LaunchedEffect(auth.session?.userId) {
         profile.configure(auth.session?.userId)
+        guideFigure.configure(auth.session?.userId)
         exercise.configure(auth.session?.userId ?: "local-demo")
         rehabilitation.configure(auth.session?.userId)
         history.configure(auth.session?.userId)
@@ -352,7 +362,18 @@ private const val NOTIFICATION_CHECK_MS=60_000L
         }
         else Column(Modifier.widthIn(max=720.dp).fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal=20.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(20.dp)) {
             when(page) {
-                "SETUP" -> CameraSetup(local.rules) { route="CAMERA" }
+                // Opening the camera for a prescribed exercise first asks "Before you start" (#181), as on the web; the camera check
+                // and demonstrations do not. It is asked again for each new run.
+                "SETUP" -> {
+                    val needsSafety=!local.rules.demo && local.id==null && !local.safetyConfirmed
+                    var asking by rememberSaveable(local.rules.prescriptionVersionId) {mutableStateOf(false)}
+                    if(asking && needsSafety) {
+                        val therapistChat=chatState.conversations.firstOrNull {it.asPatient && it.open}
+                            ?.takeIf {actualRole==UserRole.PATIENT && chatState.consent?.granted==true}
+                        BeforeYouStart({exercise.confirmSafety(); route="CAMERA"},{route="HOME"},therapistChat?.let {c -> {openConversationWith(c.otherId)}})
+                    }
+                    else CameraSetup(local.rules) {if(needsSafety) asking=true else route="CAMERA"}
+                }
                 "CHECK_COMPLETE" -> SessionComplete(local.saved,local.metrics.completed,local.rules.targetRepetitions,local.metrics.romDegrees,
                     local.metrics.incomplete,local.metrics.durationMs,connected.outbox.firstOrNull {it.sessionId==local.id}?.state,local.sides,
                     again={exercise.newSession(); route="SETUP"},history={route="LOCAL_HISTORY"},done={route=if(auth.session!=null) "HOME" else "LANDING"}) {
@@ -390,6 +411,7 @@ private const val NOTIFICATION_CHECK_MS=60_000L
                         ClinicalCard {others.forEach {allowed -> ActionButton(allowed.title(),{selectedRole=allowed.name;route="HOME"},outlined=true)}}
                     }
                     ClinicalCard {LanguagePicker()}
+                    if(actualRole==UserRole.PATIENT) GuideFigureCard(figureState.shown,guideFigure::choose)
                     if(chatOwner!=null && actualRole==UserRole.PATIENT) ChatConsentCard(chatState) {chat.setConsent(it)}
                     // Whether the therapist's colleagues may see this patient's progress (#173). Off until they turn it on.
                     if(actualRole==UserRole.PATIENT && auth.session!=null) {

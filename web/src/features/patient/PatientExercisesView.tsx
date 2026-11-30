@@ -9,6 +9,7 @@ import type { MyExercise } from '@/data/patient'
 import { clock } from '@/data/therapist'
 import { BODY_JOINTS, type BodyJoint } from '@/features/exercise/assessment'
 import { GuideStage } from '@/features/exercise/guide/ExerciseGuide'
+import type { GuideFigure } from '@/features/exercise/guide/outline'
 import { guideMotion } from '@/features/exercise/guide/rig'
 import { Loadable, SkeletonCards, useFormat, type Load } from '@/features/shared'
 
@@ -18,13 +19,13 @@ function exerciseMotion(exercise: MyExercise) {
   return guideMotion(exercise.joint as BodyJoint, exercise.side === 'right' ? 'RIGHT' : 'LEFT', exercise.name, exercise.low, exercise.high)
 }
 
-function ExerciseCard({ exercise, onStart }: { exercise: MyExercise; onStart: () => void }) {
+function ExerciseCard({ exercise, figure, onStart }: { exercise: MyExercise; figure: GuideFigure; onStart: () => void }) {
   const { t } = useTranslation()
   const side = t(`common.${exercise.side}`, exercise.side)
   const motion = exerciseMotion(exercise)
   return (
     <Panel title={exercise.name} description={side} className="flex h-full flex-col">
-      {motion && <GuideStage motion={motion} name={exercise.name} className="mb-4 h-52" />}
+      {motion && <GuideStage motion={motion} name={exercise.name} figure={figure} className="mb-4 h-52" />}
       <RangeBar low={exercise.low} high={exercise.high} />
       <div className="mt-3 flex flex-wrap gap-2">
         <StatusPill tone="positive">{t('patient.rangeValue', { low: exercise.low, high: exercise.high })}</StatusPill>
@@ -50,7 +51,7 @@ export function TodayNotice({ plan }: { plan: TodayPlan<unknown> }) {
 }
 
 /** Only today's exercises. One finished today is gone until its next exercise day, and a missed day is never carried over. */
-export function PatientExercisesView({ load, base, onStart, onCamera }: { load: Load<TodayPlan<MyExercise>>; base: string; onStart: (exercise: MyExercise) => void; onCamera: () => void }) {
+export function PatientExercisesView({ load, base, figure = 'male', onStart, onCamera }: { load: Load<TodayPlan<MyExercise>>; base: string; figure?: GuideFigure; onStart: (exercise: MyExercise) => void; onCamera: () => void }) {
   const { t } = useTranslation()
   return (
     <>
@@ -62,7 +63,7 @@ export function PatientExercisesView({ load, base, onStart, onCamera }: { load: 
           : plan.state !== 'exercise' ? <Panel><TodayNotice plan={plan} /></Panel> : (
             <>
               {plan.due > 1 && <p role="status" className="mb-4 font-semibold text-lagoon-deep">{t('patient.todayDone', { done: plan.done, total: plan.due })}</p>}
-              <div className="grid gap-5 tablet:grid-cols-2 wide:grid-cols-3">{plan.todo.map((exercise) => <ExerciseCard key={exercise.versionId} exercise={exercise} onStart={() => onStart(exercise)} />)}</div>
+              <div className="grid gap-5 tablet:grid-cols-2 wide:grid-cols-3">{plan.todo.map((exercise) => <ExerciseCard key={exercise.versionId} exercise={exercise} figure={figure} onStart={() => onStart(exercise)} />)}</div>
             </>
           )}
       </Loadable>

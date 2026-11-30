@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import type { Database } from '../../src/data/database.types'
 import { publishPrescription } from '../../src/data/therapist'
 import { createUser, ingestSession, link, removeUsers, signedIn, sql, stack, type TestUser } from '../support/stack'
+import { confirmSafety } from '../support/safety'
 
 /**
  * #175: asking to record, the message after a recorded session, and uploads that wait for a connection. The network is switched
@@ -73,6 +74,7 @@ test.describe('asking to record on the start screen', () => {
     await page.goto('/patient/exercises')
     await page.getByRole('button', { name: /Start exercise|Simulan/ }).first().click()
     await page.getByRole('button', { name: /^(Open camera|Buksan ang camera)$/ }).click()
+    await confirmSafety(page)
     // Chromium's fake camera may already be allowed, and then the page goes straight on.
     const allow = page.getByRole('button', { name: /Allow camera access|Payagan/ })
     await allow.waitFor({ timeout: 8_000 }).then(() => allow.click(), () => undefined)

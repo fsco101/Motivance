@@ -49,6 +49,27 @@ export const OUTLINE = {
   ProfileShoe: points(17, -17, 0, -24, -16, -23, -18, 10, -18, 58, -13, 71, -3, 67, 3, 50, 11, 32, 23, 17, 20, 0),
   ProfileSole: points(-15, -23, -16, 10, -16, 60, -15, 69, -19, 71, -24, 60, -24, -17, -20, -24),
 }
+/** Whether the demonstration shows a male or a female model (#179). The original drawing is the male model. */
+export type GuideFigure = 'male' | 'female'
+/**
+ * The parts that differ between the two models (FigureOutline on Android): hair, and the outline of the shirt and shorts. Arms,
+ * legs, face and the joints they hang from are shared, so both models demonstrate and measure exactly the same.
+ */
+export interface FigureOutline { HairBack: Offset[] | null; Hair: Offset[]; Shirt: Offset[]; Shorts: Offset[]; Ponytail: Offset[] | null; ProfileHair: Offset[]; ProfileTorso: Offset[] }
+export const FIGURES: Record<GuideFigure, FigureOutline> = {
+  male: { HairBack: null, Hair: OUTLINE.Hair, Shirt: OUTLINE.Shirt, Shorts: OUTLINE.Shorts, Ponytail: null, ProfileHair: OUTLINE.ProfileHair, ProfileTorso: OUTLINE.ProfileTorso },
+  female: {
+    // Shoulder-length hair behind the face, and a fringe swept to one side.
+    HairBack: both(points(0, -54, 22, -50, 36, -36, 41, -14, 42, 14, 41, 40, 36, 56, 26, 58, 12, 30)),
+    Hair: points(-34, 6, -37, -22, -28, -43, -8, -53, 14, -53, 32, -42, 38, -20, 36, 8, 31, -6, 24, -18, 10, -24, -4, -28, -16, -22, -26, -12, -31, -2),
+    // The same shoulders, so the arms meet the shirt as they do on the male model; a narrower waist and a little more hip.
+    Shirt: both(points(0, 170, 15, 162, 25, 147, 48, 153, 67, 168, 64, 200, 55, 232, 49, 258, 55, 288, 0, 294)),
+    Shorts: both(points(0, 282, 56, 278, 70, 305, 75, 345, 75, 392, 44, 398, 12, 392, 3, 358, 0, 352)),
+    Ponytail: points(-30, -34, -44, -28, -54, -10, -56, 14, -52, 40, -46, 54, -40, 46, -42, 22, -40, 0, -34, -18),
+    ProfileHair: points(25, -25, 22, -40, 8, -50, -12, -51, -30, -43, -40, -24, -43, -2, -40, 18, -33, 28, -25, 20, -20, 4, -16, -9, -7, -12, -3, 6, 1, -8, 9, -19, 17, -23),
+    ProfileTorso: points(17, -12, 33, 8, 43, 34, 47, 56, 41, 76, 34, 100, 33, 135, 38, 170, 0, 176, -39, 171, -33, 130, -36, 84, -41, 40, -37, 6, -20, -13),
+  },
+}
 export const PROFILE_FINGERS: [Offset, Offset][] = [[{ x: -4, y: 25 }, { x: -4, y: 40 }], [{ x: 1, y: 26 }, { x: 1, y: 42 }], [{ x: 6, y: 25 }, { x: 6, y: 39 }]]
 /** The lowest points under the heel and the toe, which must not pass through the floor. */
 export const HEEL: Offset = { x: -24, y: -17 }

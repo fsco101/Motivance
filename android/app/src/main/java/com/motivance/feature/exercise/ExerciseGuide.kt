@@ -53,7 +53,7 @@ private val OnDark=Outfit(Color(0xFFD8A07A),Color(0xFFB98660),Color(0xFF3A2A22),
  * The model person demonstrating one exercise on repeat, through its prescribed range. Tapping pauses it, because moving
  * content must be possible to stop. With animations turned off it holds the target position.
  */
-@Composable fun ExerciseGuide(motion:GuideMotion,name:String,modifier:Modifier=Modifier,dark:Boolean=false,still:Boolean=animationsOff()) {
+@Composable fun ExerciseGuide(motion:GuideMotion,name:String,modifier:Modifier=Modifier,dark:Boolean=false,still:Boolean=animationsOff(),figure:GuideFigure=LocalGuideFigure.current) {
     var playing by remember(motion) {mutableStateOf(true)}
     val time by rememberInfiniteTransition(label="guide").animateFloat(0f,1f,infiniteRepeatable(tween(REPETITION_MS,easing=LinearEasing)),label="repetition")
     var heldAt by remember(motion) {mutableFloatStateOf(.5f)}
@@ -61,7 +61,7 @@ private val OnDark=Outfit(Color(0xFFD8A07A),Color(0xFFB98660),Color(0xFF3A2A22),
     val action=stringResource(if(playing) R.string.guide_pause else R.string.guide_play)
     val moving=playing && !still
     Box(modifier.semantics {contentDescription=description}.clickable(enabled=!still,role=Role.Button,onClickLabel=action) {if(playing) heldAt=time;playing=!playing}) {
-        Canvas(Modifier.fillMaxSize()) {drawGuide(motion,motion.angleAt((if(moving) time else if(still) .5f else heldAt).toDouble()),if(dark) OnDark else OnLight,range=true)}
+        Canvas(Modifier.fillMaxSize()) {drawGuide(motion,motion.angleAt((if(moving) time else if(still) .5f else heldAt).toDouble()),if(dark) OnDark else OnLight,range=true,figure=figure)}
         if(!still) Surface(Modifier.align(Alignment.BottomEnd).padding(8.dp).size(30.dp),shape=CircleShape,color=(if(dark) Motion.NightPanel else Color.White).copy(alpha=.85f)) {
             val tint=if(dark) Color.White else Motion.Ink
             Canvas(Modifier.padding(9.dp)) {
@@ -73,18 +73,24 @@ private val OnDark=Outfit(Color(0xFFD8A07A),Color(0xFFB98660),Color(0xFF3A2A22),
 }
 
 /** The guide on its own stage, for a card or a page. */
-@Composable fun GuideStage(motion:GuideMotion,name:String,modifier:Modifier=Modifier,dark:Boolean=false) {
+@Composable fun GuideStage(motion:GuideMotion,name:String,modifier:Modifier=Modifier,dark:Boolean=false,figure:GuideFigure=LocalGuideFigure.current) {
     Surface(modifier.fillMaxWidth(),shape=androidx.compose.material3.MaterialTheme.shapes.medium,color=if(dark) Motion.NightPanel else Motion.Tide) {
-        ExerciseGuide(motion,name,Modifier.fillMaxSize(),dark=dark)
+        ExerciseGuide(motion,name,Modifier.fillMaxSize(),dark=dark,figure=figure)
     }
 }
 
 /** A still of the character at the target position, for lists. */
-@Composable fun ExerciseThumbnail(motion:GuideMotion,modifier:Modifier=Modifier) {
-    Canvas(modifier) {drawGuide(motion,motion.high,OnLight,range=false)}
+@Composable fun ExerciseThumbnail(motion:GuideMotion,modifier:Modifier=Modifier,figure:GuideFigure=LocalGuideFigure.current) {
+    Canvas(modifier) {drawGuide(motion,motion.high,OnLight,range=false,figure=figure)}
 }
 
-private fun DrawScope.drawGuide(motion:GuideMotion,angle:Double,outfit:Outfit,range:Boolean) {
+/** One model at the target of an arm raise, for the choice in Profile (#179). */
+internal fun DrawScope.drawFigurePreview(figure:GuideFigure) {
+    val motion=guideMotion(BodyJoint.SHOULDER)
+    drawGuide(motion,motion.angleAt(.5),OnLight,range=false,figure=figure)
+}
+
+private fun DrawScope.drawGuide(motion:GuideMotion,angle:Double,outfit:Outfit,range:Boolean,figure:GuideFigure=GuideFigure.MALE) {
     val frame=motion.frame
     val scale=(min(size.width,size.height)/frame.span).toFloat()
     fun at(point:GuidePoint)=Offset(size.width/2+((point.x-frame.centerX)*scale).toFloat(),size.height/2+((point.y-frame.centerY)*scale).toFloat())
@@ -95,7 +101,7 @@ private fun DrawScope.drawGuide(motion:GuideMotion,angle:Double,outfit:Outfit,ra
         drawLine(outfit.floor,Offset(0f,floor),Offset(size.width,floor),u(.6),StrokeCap.Round)
         val under=at(GuidePoint(if(pose.view==GuideView.SIDE) pose.hips.x+6*pose.facing else 0.0,GuideBody.FLOOR))
         drawOval(outfit.shadow,Offset(under.x-u(24.0),under.y-u(1.6)),Size(u(48.0),u(3.2)))
-        val stage=Stage(::at,::u,floor,outfit)
+        val stage=Stage(::at,::u,floor,outfit,GuideOutline.figure(figure))
         if(pose.view==GuideView.FRONT) drawFront(pose,stage) else drawSide(pose,stage)
         if(range) drawRange(motion,angle,outfit,::at,::u)
     }
@@ -106,7 +112,7 @@ private const val OUTLINE_UNIT=GuideBody.HEAD_RADIUS/40
 /** The rig's trunk is longer than the web figure's, so the front torso is drawn a little taller than it is wide. */
 private const val TORSO_UNIT=.19
 
-private class Stage(val at:(GuidePoint)->Offset,val u:(Double)->Float,val floor:Float,val outfit:Outfit) {
+private class Stage(val at:(GuidePoint)->Offset,val u:(Double)->Float,val floor:Float,val outfit:Outfit,val look:FigureOutline) {
     /** Lays an outline along a bone, so it turns and stretches with the rig. A [side] of -1 mirrors it. */
     fun bone(from:GuidePoint,to:GuidePoint,length:Float,side:Int):(Offset)->Offset {
         val start=at(from);val end=at(to)
@@ -194,7 +200,7 @@ private fun DrawScope.drawSide(pose:GuidePose,stage:Stage) {
     // The shirt comes after the leg, so it hangs over the shorts and falls across a raised thigh.
     val trunk=stage.upright(pose.shoulders,facing)
     shape(GuideOutline.ProfileNeck,trunk,outfit.skinFar)
-    shape(GuideOutline.ProfileTorso,trunk,outfit.top)
+    shape(stage.look.profileTorso,trunk,outfit.top)
     sideHead(pose,stage)
     arm(pose.nearArm,facing,stage,outfit.skin,outfit.skinFar,outfit.top,profile=true,sleeveShade=outfit.topFar)
 }
@@ -206,9 +212,9 @@ private fun DrawScope.drawFront(pose:GuidePose,stage:Stage) {
     val shoulder=stage.at(GuidePoint(pose.shoulders.x,pose.shoulders.y+1.5))
     val across=stage.u(OUTLINE_UNIT);val down=stage.u(TORSO_UNIT)
     val trunk={point:Offset -> shoulder+Offset(point.x*across,(point.y-GuideOutline.ShoulderY)*down)}
-    shape(GuideOutline.Shorts,trunk,outfit.shorts)
+    shape(stage.look.shorts,trunk,outfit.shorts)
     shape(GuideOutline.Neck,trunk,outfit.skinFar)
-    shape(GuideOutline.Shirt,trunk,outfit.top)
+    shape(stage.look.shirt,trunk,outfit.top)
     frontHead(pose,stage)
     arm(pose.farArm,-working,stage,outfit.skin,outfit.skinFar,outfit.top,profile=false)
     arm(pose.nearArm,working,stage,outfit.skin,outfit.skinFar,outfit.top,profile=false)
@@ -217,10 +223,11 @@ private fun DrawScope.drawFront(pose:GuidePose,stage:Stage) {
 private fun DrawScope.frontHead(pose:GuidePose,stage:Stage) {
     val outfit=stage.outfit;val u=stage.u
     val head=stage.upright(pose.head)
+    stage.look.hairBack?.let {shape(it,head,outfit.hair)}
     shape(GuideOutline.Face,head,outfit.skin)
     shape(GuideOutline.LeftEar,head,outfit.skinFar)
     shape(GuideOutline.RightEar,head,outfit.skinFar)
-    shape(GuideOutline.Hair,head,outfit.hair)
+    shape(stage.look.hair,head,outfit.hair)
     shape(GuideOutline.LeftEye,head,outfit.hair)
     shape(GuideOutline.RightEye,head,outfit.hair)
     stroke(Offset(-19f,-9f),Offset(-12f,-13f),Offset(-6f,-9f),head,outfit.hair,u(.36))
@@ -232,9 +239,10 @@ private fun DrawScope.frontHead(pose:GuidePose,stage:Stage) {
 private fun DrawScope.sideHead(pose:GuidePose,stage:Stage) {
     val outfit=stage.outfit;val u=stage.u
     val head=stage.upright(pose.head,pose.facing)
+    stage.look.ponytail?.let {shape(it,head,outfit.hair)}
     shape(GuideOutline.ProfileHead,head,outfit.skin)
     shape(GuideOutline.ProfileEar,head,outfit.skinFar)
-    shape(GuideOutline.ProfileHair,head,outfit.hair)
+    shape(stage.look.profileHair,head,outfit.hair)
     shape(GuideOutline.ProfileEye,head,outfit.hair)
     stroke(Offset(11f,-10f),Offset(18f,-14f),Offset(26f,-10f),head,outfit.hair,u(.36))
     stroke(Offset(18f,26f),Offset(24f,28f),Offset(30f,25f),head,outfit.hair,u(.3))

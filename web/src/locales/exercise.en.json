@@ -256,5 +256,21 @@
     "stay": "Keep exercising",
     "keysCheck": "Key: F switches full screen.",
     "panel": "Count and coaching"
+  },
+  "safety": {
+    "title": "Before you start",
+    "subtitle": "Check each one that is true for you today.",
+    "items": {
+      "sleep": "I got enough sleep last night.",
+      "helper": "I have someone nearby to assist me if needed.",
+      "bloodPressure": "My blood pressure is within a safe range."
+    },
+    "continue": "Continue",
+    "warningTitle": "Take care before you continue",
+    "warningDetail": "Not everything is checked. We recommend resting for now, or contacting your therapist before you continue.",
+    "unchecked": "Not checked:",
+    "rest": "Rest for now",
+    "message": "Message my therapist",
+    "continueAnyway": "Continue anyway"
   }
 }

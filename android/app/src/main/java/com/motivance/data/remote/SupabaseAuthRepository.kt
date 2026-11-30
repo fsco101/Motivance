@@ -29,7 +29,7 @@ import java.time.OffsetDateTime
     private val allowLocalDevelopment: Boolean = BuildConfig.DEBUG,
     private val cache:SessionStore?=null,
     private val vault:SessionSecrets?=null,
-) : AuthRepository, RehabilitationRepository, AdministrationRepository, BookingRepository, NotificationRepository, ChatRepository, SessionVideoRepository, ColleagueRepository {
+) : AuthRepository, RehabilitationRepository, AdministrationRepository, BookingRepository, NotificationRepository, ChatRepository, SessionVideoRepository, ColleagueRepository, PreferenceRepository {
     @Inject constructor(store:SessionStore,vault:SessionVault) : this(OkHttpClient(), BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLISHABLE_KEY,BuildConfig.DEBUG,store,vault)
     private val mutex = Mutex()
     private var access: String? = null
@@ -263,6 +263,11 @@ import java.time.OffsetDateTime
         ColleagueJson.plan(JSONArray(call("/rest/v1/exercise_assignments?select=id,prescription_versions(version,side,minimum_degrees,maximum_degrees,target_repetitions,exercise:exercise_versions(definition))&active=eq.true&patient_id=eq.$id",null,t,"GET")))
     }
     override suspend fun loadColleagueAccess(patientId:String)=authorized {t,_ -> ColleagueJson.access(JSONObject(call("/rest/v1/rpc/patient_colleague_access",JSONObject().put("p_patient",patientId),t)))}
+    /** #179: the account's own row only; the profile's update policy and the column grant hold the rest. */
+    override suspend fun loadGuideFigure()=authorized {t,id ->
+        JSONArray(call("/rest/v1/profiles?select=guide_figure&id=eq.$id",null,t,"GET")).optJSONObject(0)?.let {if(it.isNull("guide_figure")) null else GuideFigure.of(it.optString("guide_figure"))}
+    }
+    override suspend fun saveGuideFigure(figure:GuideFigure) {authorized {t,id -> call("/rest/v1/profiles?id=eq.$id",JSONObject().put("guide_figure",figure.wire),t,"PATCH")}}
     override suspend fun loadColleagueSharing()=authorized {t,_ -> JSONObject(call("/rest/v1/rpc/my_colleague_sharing",JSONObject(),t)).optBoolean("granted")}
     override suspend fun setColleagueSharing(granted:Boolean)=authorized {t,_ -> JSONObject(call("/rest/v1/rpc/set_colleague_sharing",JSONObject().put("p_granted",granted),t)).optBoolean("granted")}
     override suspend fun setLink(therapist:String,patient:String,active:Boolean) {authorized {t,_ -> call("/rest/v1/rpc/admin_set_link",JSONObject().put("p_therapist",therapist).put("p_patient",patient).put("p_active",active),t)}}

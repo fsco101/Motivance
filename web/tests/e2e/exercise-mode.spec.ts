@@ -5,6 +5,7 @@ import { publishPrescription } from '../../src/data/therapist'
 import { loadCatalogue } from '../../src/data/workspace'
 import { fakeBodyAndVoice } from '../support/camera'
 import { createUser, link, removeUsers, signedIn, type TestUser } from '../support/stack'
+import { confirmSafety } from '../support/safety'
 
 /**
  * Exercise mode (#149): while the camera is live the exercise takes the whole window, readable from across the room, with every
@@ -54,6 +55,7 @@ test('the live session takes the whole window, and everything is in view without
   // Setup stays in the workspace.
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
   await page.getByRole('button', { name: 'Open camera' }).click()
+  await confirmSafety(page)
   // The workspace frame steps aside.
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden()
   await expect(page.getByRole('navigation', { name: 'You are here' })).toBeHidden()

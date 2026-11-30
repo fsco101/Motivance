@@ -1530,4 +1530,22 @@
     <string name="colleagues_admin_confirm_link">Iugnay sina %1$s at %2$s bilang magkasamahan?</string>
     <string name="colleagues_admin_confirm_end">Tapusin ang ugnayan nina %1$s at %2$s?</string>
     <string name="colleagues_admin_saved">Na-save ang mga ugnayan ng kasamahan.</string>
+    <string name="safety_title">Bago ka magsimula</string>
+    <string name="safety_subtitle">Lagyan ng tsek ang bawat isa na totoo para sa iyo ngayon.</string>
+    <string name="safety_sleep">Sapat ang tulog ko kagabi.</string>
+    <string name="safety_helper">May tao sa malapit na makakatulong sa akin kung kailangan.</string>
+    <string name="safety_blood_pressure">Nasa ligtas na antas ang presyon ng dugo ko.</string>
+    <string name="safety_continue">Magpatuloy</string>
+    <string name="safety_warning_title">Mag-ingat bago magpatuloy</string>
+    <string name="safety_warning_detail">May hindi pa nalalagyan ng tsek. Inirerekomenda naming magpahinga muna, o kausapin ang iyong therapist bago magpatuloy.</string>
+    <string name="safety_warning_unchecked">Walang tsek:</string>
+    <string name="safety_rest">Magpahinga muna</string>
+    <string name="safety_message">Mag-message sa aking therapist</string>
+    <string name="safety_continue_anyway">Magpatuloy pa rin</string>
+    <string name="guide_figure_title">Modelo sa pagpapakita</string>
+    <string name="guide_figure_detail">Piliin kung sino ang magpapakita ng iyong mga ehersisyo. Ito ang default mo sa bawat ehersisyo, at pareho ito sa web. Hitsura lang ng modelo ang nagbabago, hindi ang galaw o kung paano ito sinusukat.</string>
+    <string name="guide_figure_male">Lalaki</string>
+    <string name="guide_figure_female">Babae</string>
+    <string name="guide_figure_saved">Na-save ang modelo sa pagpapakita.</string>
+    <string name="guide_figure_failed">Hindi ma-save ang modelo sa pagpapakita. Suriin ang iyong koneksyon at subukan muli.</string>
 </resources>
