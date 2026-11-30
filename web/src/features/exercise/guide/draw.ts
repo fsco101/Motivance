@@ -1,5 +1,5 @@
 import { FLOOR, HEAD_RADIUS, SEAT_HEIGHT, motionFrame, posed, type GuideLimb, type GuideMotion, type GuidePoint, type GuidePose } from './rig'
-import { HEEL, LENGTH, OUTLINE, PROFILE_FINGERS, SHOULDER_Y, TOE, type Offset } from './outline'
+import { FIGURES, HEEL, LENGTH, OUTLINE, PROFILE_FINGERS, SHOULDER_Y, TOE, type GuideFigure, type Offset } from './outline'
 
 /** One SVG element of the guide: a filled shape, a stroked line, or a circle or ellipse. */
 export type GuideShape =
@@ -40,9 +40,11 @@ const line = (a: Offset, b: Offset, stroke: string, width: number, cap: 'round' 
 
 /**
  * The guide at one angle, as SVG shapes in a `width` × `height` box (drawGuide on Android): floor, shadow, the person,
- * and, with `range`, the prescribed sweep around the working joint with the current position filled in.
+ * and, with `range`, the prescribed sweep around the working joint with the current position filled in. `figure` is the
+ * patient's choice of model (#179); it changes only hair and clothing outlines, never where a joint is.
  */
-export function guideShapes(motion: GuideMotion, angle: number, outfit: Outfit, width: number, height: number, range: boolean): GuideShape[] {
+export function guideShapes(motion: GuideMotion, angle: number, outfit: Outfit, width: number, height: number, range: boolean, figure: GuideFigure = 'male'): GuideShape[] {
+  const look = FIGURES[figure]
   const frame = motionFrame(motion)
   const scale = Math.min(width, height) / frame.span
   const at = (p: GuidePoint): Offset => ({ x: width / 2 + (p.x - frame.centerX) * scale, y: height / 2 + (p.y - frame.centerY) * scale })
@@ -93,14 +95,16 @@ export function guideShapes(motion: GuideMotion, angle: number, outfit: Outfit, 
   }
   const frontHead = (p: GuidePose) => {
     const head = upright(p.head)
-    out.push(shape(OUTLINE.Face, head, outfit.skin), shape(OUTLINE.LeftEar, head, outfit.skinFar), shape(OUTLINE.RightEar, head, outfit.skinFar), shape(OUTLINE.Hair, head, outfit.hair), shape(OUTLINE.LeftEye, head, outfit.hair), shape(OUTLINE.RightEye, head, outfit.hair))
+    if (look.HairBack) out.push(shape(look.HairBack, head, outfit.hair))
+    out.push(shape(OUTLINE.Face, head, outfit.skin), shape(OUTLINE.LeftEar, head, outfit.skinFar), shape(OUTLINE.RightEar, head, outfit.skinFar), shape(look.Hair, head, outfit.hair), shape(OUTLINE.LeftEye, head, outfit.hair), shape(OUTLINE.RightEye, head, outfit.hair))
     out.push(bend({ x: -19, y: -9 }, { x: -12, y: -13 }, { x: -6, y: -9 }, head, outfit.hair, u(0.36)), bend({ x: 6, y: -9 }, { x: 12, y: -13 }, { x: 19, y: -9 }, head, outfit.hair, u(0.36)))
     out.push({ ...bend({ x: -1, y: 5 }, { x: -3, y: 13 }, { x: 1, y: 14 }, head, outfit.hair, u(0.26)), stroke: `color-mix(in srgb, ${outfit.hair} 45%, transparent)` } as GuideShape)
     out.push(bend({ x: -8, y: 23 }, { x: 0, y: 29 }, { x: 8, y: 23 }, head, outfit.hair, u(0.33)))
   }
   const sideHead = (p: GuidePose) => {
     const head = upright(p.head, p.facing)
-    out.push(shape(OUTLINE.ProfileHead, head, outfit.skin), shape(OUTLINE.ProfileEar, head, outfit.skinFar), shape(OUTLINE.ProfileHair, head, outfit.hair), shape(OUTLINE.ProfileEye, head, outfit.hair))
+    if (look.Ponytail) out.push(shape(look.Ponytail, head, outfit.hair))
+    out.push(shape(OUTLINE.ProfileHead, head, outfit.skin), shape(OUTLINE.ProfileEar, head, outfit.skinFar), shape(look.ProfileHair, head, outfit.hair), shape(OUTLINE.ProfileEye, head, outfit.hair))
     out.push(bend({ x: 11, y: -10 }, { x: 18, y: -14 }, { x: 26, y: -10 }, head, outfit.hair, u(0.36)), bend({ x: 18, y: 26 }, { x: 24, y: 28 }, { x: 30, y: 25 }, head, outfit.hair, u(0.3)))
   }
 
@@ -117,7 +121,7 @@ export function guideShapes(motion: GuideMotion, angle: number, outfit: Outfit, 
     sideLeg(pose.nearLeg, f, outfit.skin, outfit.shorts, outfit.shoe)
     // The shirt comes after the leg, so it hangs over the shorts and falls across a raised thigh.
     const trunk = upright(pose.shoulders, f)
-    out.push(shape(OUTLINE.ProfileNeck, trunk, outfit.skinFar), shape(OUTLINE.ProfileTorso, trunk, outfit.top))
+    out.push(shape(OUTLINE.ProfileNeck, trunk, outfit.skinFar), shape(look.ProfileTorso, trunk, outfit.top))
     sideHead(pose)
     arm(pose.nearArm, f, outfit.skin, outfit.skinFar, outfit.top, true, outfit.topFar)
   } else {
@@ -126,7 +130,7 @@ export function guideShapes(motion: GuideMotion, angle: number, outfit: Outfit, 
     const shoulder = at({ x: pose.shoulders.x, y: pose.shoulders.y + 1.5 })
     const across = u(OUTLINE_UNIT), down = u(TORSO_UNIT)
     const trunk: Place = (o) => ({ x: shoulder.x + o.x * across, y: shoulder.y + (o.y - SHOULDER_Y) * down })
-    out.push(shape(OUTLINE.Shorts, trunk, outfit.shorts), shape(OUTLINE.Neck, trunk, outfit.skinFar), shape(OUTLINE.Shirt, trunk, outfit.top))
+    out.push(shape(look.Shorts, trunk, outfit.shorts), shape(OUTLINE.Neck, trunk, outfit.skinFar), shape(look.Shirt, trunk, outfit.top))
     frontHead(pose)
     arm(pose.farArm, -f, outfit.skin, outfit.skinFar, outfit.top, false)
     arm(pose.nearArm, f, outfit.skin, outfit.skinFar, outfit.top, false)

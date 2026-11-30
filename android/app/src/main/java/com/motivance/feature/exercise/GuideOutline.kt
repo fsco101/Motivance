@@ -1,6 +1,7 @@
 package com.motivance.feature.exercise
 
 import androidx.compose.ui.geometry.Offset
+import com.motivance.domain.GuideFigure
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -70,4 +71,26 @@ internal object GuideOutline {
     /** The lowest points under the heel and the toe, which must not pass through the floor. */
     val Heel=Offset(-24f,-17f)
     val Toe=Offset(-24f,60f)
+
+    private val Female=FigureOutline(
+        // Shoulder-length hair behind the face, and a fringe swept to one side.
+        hairBack=both(points(0,-54, 22,-50, 36,-36, 41,-14, 42,14, 41,40, 36,56, 26,58, 12,30)),
+        hair=points(-34,6, -37,-22, -28,-43, -8,-53, 14,-53, 32,-42, 38,-20, 36,8, 31,-6, 24,-18, 10,-24, -4,-28, -16,-22, -26,-12, -31,-2),
+        // The same shoulders, so the arms meet the shirt as they do on the male model; a narrower waist and a little more hip.
+        shirt=both(points(0,170, 15,162, 25,147, 48,153, 67,168, 64,200, 55,232, 49,258, 55,288, 0,294)),
+        shorts=both(points(0,282, 56,278, 70,305, 75,345, 75,392, 44,398, 12,392, 3,358, 0,352)),
+        ponytail=points(-30,-34, -44,-28, -54,-10, -56,14, -52,40, -46,54, -40,46, -42,22, -40,0, -34,-18),
+        profileHair=points(25,-25, 22,-40, 8,-50, -12,-51, -30,-43, -40,-24, -43,-2, -40,18, -33,28, -25,20, -20,4, -16,-9, -7,-12, -3,6, 1,-8, 9,-19, 17,-23),
+        profileTorso=points(17,-12, 33,8, 43,34, 47,56, 41,76, 34,100, 33,135, 38,170, 0,176, -39,171, -33,130, -36,84, -41,40, -37,6, -20,-13),
+    )
+    private val Male=FigureOutline(null,Hair,Shirt,Shorts,null,ProfileHair,ProfileTorso)
+    /** The patient's chosen model (#179). */
+    fun figure(figure:GuideFigure)=if(figure==GuideFigure.FEMALE) Female else Male
 }
+
+/**
+ * The parts that differ between the two models (FIGURES in web/src/features/exercise/guide/outline.ts): hair, and the outline of
+ * the shirt and shorts. Arms, legs, face and the joints they hang from are shared, so both demonstrate and measure the same.
+ */
+internal class FigureOutline(val hairBack:List<Offset>?,val hair:List<Offset>,val shirt:List<Offset>,val shorts:List<Offset>,
+    val ponytail:List<Offset>?,val profileHair:List<Offset>,val profileTorso:List<Offset>)

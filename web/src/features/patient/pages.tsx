@@ -27,6 +27,9 @@ import { MyBookingsView } from './MyBookingsView'
 import { MoveClosedView, RescheduleView } from './RescheduleView'
 import { ConnectPanel, PrivacyPanel, type PrivacyState } from './PatientCareView'
 import { PatientExercisesView } from './PatientExercisesView'
+import { GuideFigurePanel } from './GuideFigurePanel'
+import { guideFigureKey, useGuideFigure } from '@/features/exercise/guide/useGuideFigure'
+import { loadGuideFigure, saveGuideFigure } from '@/data/preferences'
 import { PatientHomeView, type PatientHome } from './PatientHomeView'
 import { UseThePhone } from './UseThePhone'
 import { cameraSupport } from '@/features/exercise/pose/support'
@@ -86,9 +89,10 @@ export function PatientHomePage() {
 
 export function PatientExercisesPage() {
   const { userId } = useSignedIn()
+  const figure = useGuideFigure()
   const today = useMyToday()
   const phone = usePhonePrompt()
-  return <><PatientExercisesView load={today} base={BASE} onStart={phone.start} onCamera={phone.camera} /><div className="mt-5"><WaitingVideos owner={userId} /></div>{phone.dialog}</>
+  return <><PatientExercisesView load={today} base={BASE} figure={figure} onStart={phone.start} onCamera={phone.camera} /><div className="mt-5"><WaitingVideos owner={userId} /></div>{phone.dialog}</>
 }
 
 export function PatientSchedulePage() {
@@ -253,6 +257,7 @@ export function PatientProfilePage() {
   })
   const messages = useChatAgreement(true)
   const sharing = useQuery({ queryKey: ['colleague-sharing', userId], queryFn: () => loadColleagueSharing(supabase()) })
+  const figure = useQuery({ queryKey: guideFigureKey(userId), queryFn: () => loadGuideFigure(supabase(), userId), staleTime: Infinity })
   // Reports the result here, so the panels only have to show they are working.
   const act = async (work: () => Promise<void>, done: string) => {
     try {
@@ -274,6 +279,8 @@ export function PatientProfilePage() {
         <ChatConsentPanel load={asLoad(messages.load)} onChange={messages.change} />
         <ColleagueSharingPanel load={asLoad(sharing)} onChange={(granted) => act(async () => { await setColleagueSharing(supabase(), granted); await client.invalidateQueries({ queryKey: ['colleague-sharing'] }) },
           t(granted ? 'colleagues.sharingTurnedOn' : 'colleagues.sharingTurnedOff'))} />
+        <GuideFigurePanel load={asLoad(figure)} onChange={(chosen) => act(async () => { await saveGuideFigure(supabase(), userId, chosen); await client.invalidateQueries({ queryKey: guideFigureKey(userId) }) },
+          t('guideFigure.saved'))} />
       </div>
     </>
   )

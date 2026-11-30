@@ -1547,6 +1547,7 @@ export type Database = {
         Row: {
           active: boolean
           display_name: string
+          guide_figure: string | null
           id: string
           locale: string
           photo_url: string | null
@@ -1555,6 +1556,7 @@ export type Database = {
         Insert: {
           active?: boolean
           display_name?: string
+          guide_figure?: string | null
           id: string
           locale?: string
           photo_url?: string | null
@@ -1563,6 +1565,7 @@ export type Database = {
         Update: {
           active?: boolean
           display_name?: string
+          guide_figure?: string | null
           id?: string
           locale?: string
           photo_url?: string | null

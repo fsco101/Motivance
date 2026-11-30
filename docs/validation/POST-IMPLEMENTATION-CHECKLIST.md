@@ -417,6 +417,14 @@ Automated: Android `SafetyCheckTest` and the Compose `BeforeYouStartTest` (Engli
 - [ ] #181: On a physical phone at twice the font size in Filipino and with TalkBack, open a prescribed exercise, leave an item unchecked, and confirm the warning is read once with what is unchecked; try Rest for now, Message my therapist (with messages turned on, and confirm it is absent with them off) and Continue anyway. Repeat in airplane mode.
 - [ ] #181: In a browser with a screen reader and keyboard only, do the same on the web.
 
+## Demonstration model (#179, 2026-11-30)
+
+Automated: `supabase/tests/guide_figure.test.sql`; Android `GuideFigureTest` and the Compose `GuideFigureCardTest` (English, and Filipino at twice the font size); web `draw.test.ts` (the same joints, range and limbs for both models across every exercise) and `web/tests/e2e/guide-figure.spec.ts` (local stack only). Built on the owner's starting points, still open in #179: the original drawing became the male model and is the default until the patient chooses (no first-time question), and the choice is kept on the account. The hosted database needs `202611300001_guide_figure.sql` before this reaches the live site.
+
+- [ ] #179: A therapist looks at both models in every exercise, on a phone and in a browser, and confirms the demonstration still reads clearly and shows the same movement.
+- [ ] #179: On a physical phone, choose Female in Profile with TalkBack at twice the font size in Filipino, confirm Home, the exercise list and the session show her, then open the web app on the same account and confirm it matches. Repeat the reverse, and check that the phone keeps the choice in airplane mode.
+- [ ] #179: The owner reviews both drawings and the wording, and decides whether to ask patients the first time they open an exercise.
+
 ## Recording results
 
 For each check record tester/date, app commit/version, device/OS, setup, expected/actual result and de-identified evidence. Store reports in `docs/validation/`. Keep private camera/participant images out of the public repository. Open corrective issues for failures and update sprint JSON with executed evidence; do not mark a deferred physical check as passed by substituting a unit test.

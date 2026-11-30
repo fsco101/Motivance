@@ -1543,4 +1543,11 @@
     <string name="safety_rest">Rest for now</string>
     <string name="safety_message">Message my therapist</string>
     <string name="safety_continue_anyway">Continue anyway</string>
+    <!-- The demonstration model (#179): only its look changes, never the movement or the measurement. -->
+    <string name="guide_figure_title">Demonstration model</string>
+    <string name="guide_figure_detail">Choose who demonstrates your exercises. It is your default for every exercise, and the same on the web. Only the model’s look changes, not the movement or how it is measured.</string>
+    <string name="guide_figure_male">Male</string>
+    <string name="guide_figure_female">Female</string>
+    <string name="guide_figure_saved">Demonstration model saved.</string>
+    <string name="guide_figure_failed">Could not save the demonstration model. Check your connection and try again.</string>
 </resources>

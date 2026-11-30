@@ -23,6 +23,7 @@ import { Checklist, Privacy, UsePhoneInstead } from './CameraCheckPage'
 import { FinishCelebration, RepCoach, useCoach } from './coach/Coach'
 import { GuideStage } from './guide/ExerciseGuide'
 import { guideMotionFor } from './guide/rig'
+import { useGuideFigure } from './guide/useGuideFigure'
 import { BigCount, CameraPicture, ExerciseModeFrame, ExitButton, FullscreenButton, HowItCounts, Reading, ToggleChip, useFullscreen, useModeKeys } from './mode/ExerciseMode'
 import { cameraSupport } from './pose/support'
 import { SessionController, type SessionState, type SideResult } from './session/controller'
@@ -67,12 +68,13 @@ export function ExerciseSessionPage({ base }: { base: string }) {
 /** Before the camera: the movement and its targets beside how to set up, laid out for a wide screen. */
 function Setup({ exercise, onOpen, back }: { exercise: SessionExercise; onOpen: () => void; back: ReactNode }) {
   const { t } = useTranslation()
+  const figure = useGuideFigure()
   const { rules } = exercise
   return (
     <div className="grid items-start gap-5 desk:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <Panel title={t(`joints.${rules.measuredJoint}`)} description={rules.bilateral ? t('session.perSide') : t(rules.side === 'LEFT' ? 'camera.left' : 'camera.right')}>
         {/* The model person moves through the range this patient was prescribed. */}
-        <GuideStage motion={guideMotionFor(rules)} name={exercise.name} className="mb-4 h-72 desk:h-80" />
+        <GuideStage motion={guideMotionFor(rules)} name={exercise.name} figure={figure} className="mb-4 h-72 desk:h-80" />
         <div className="flex flex-wrap gap-2">
           <StatusPill tone="positive">{t('session.targets', { low: Math.trunc(rules.lowDegrees), high: Math.trunc(rules.highDegrees), reps: rules.targetRepetitions })}</StatusPill>
           {rules.sideSeconds !== null && <StatusPill tone="positive">{t('session.timePerSide', { time: clock(rules.sideSeconds) })}</StatusPill>}
@@ -107,6 +109,7 @@ function LiveSession({ rules, name, owner, base }: { rules: ExerciseRules; name:
   const client = useQueryClient()
   const navigate = useNavigate()
   const { controller, state } = useController(rules, owner)
+  const figure = useGuideFigure()
   const coach = useCoach(controller, state, name)
   const [celebrated, setCelebrated] = useState(false)
   const checkDay = useMemo(() => lastOfDay(owner), [owner])
@@ -245,7 +248,7 @@ function LiveSession({ rules, name, owner, base }: { rules: ExerciseRules; name:
         {remaining !== null && <Reading label={t('camera.timeLeft')} value={clock(Math.ceil(remaining / 1000))} />}
       </div>
       {/* A reminder of the movement before starting. Once running, the patient follows their own measured movement instead. */}
-      {!s.running && !state.switching && <GuideStage motion={guideMotionFor(state.rules)} name={name} dark className="h-48 shrink-0" />}
+      {!s.running && !state.switching && <GuideStage motion={guideMotionFor(state.rules)} name={name} figure={figure} dark className="h-48 shrink-0" />}
       {!s.running && !state.switching && <p className="text-sm text-night-ink">{t(started ? 'session.resumeHelp' : 'session.startHelp')}</p>}
       {coach.voice && !coach.speaks && <p className="text-sm text-night-ink">{t('coach.voiceTextOnly')}</p>}
       {recordChoice.record && support === null && <p className="text-sm text-night-ink">{t('recording.unsupported')}</p>}

@@ -1542,4 +1542,10 @@
     <string name="safety_rest">Magpahinga muna</string>
     <string name="safety_message">Mag-message sa aking therapist</string>
     <string name="safety_continue_anyway">Magpatuloy pa rin</string>
+    <string name="guide_figure_title">Modelo sa pagpapakita</string>
+    <string name="guide_figure_detail">Piliin kung sino ang magpapakita ng iyong mga ehersisyo. Ito ang default mo sa bawat ehersisyo, at pareho ito sa web. Hitsura lang ng modelo ang nagbabago, hindi ang galaw o kung paano ito sinusukat.</string>
+    <string name="guide_figure_male">Lalaki</string>
+    <string name="guide_figure_female">Babae</string>
+    <string name="guide_figure_saved">Na-save ang modelo sa pagpapakita.</string>
+    <string name="guide_figure_failed">Hindi ma-save ang modelo sa pagpapakita. Suriin ang iyong koneksyon at subukan muli.</string>
 </resources>
