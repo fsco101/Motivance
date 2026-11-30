@@ -30,7 +30,7 @@ import java.time.OffsetDateTime
     private val allowLocalDevelopment: Boolean = BuildConfig.DEBUG,
     private val cache:SessionStore?=null,
     private val vault:SessionSecrets?=null,
-) : AuthRepository, RehabilitationRepository, AdministrationRepository, BookingRepository, NotificationRepository, ChatRepository, SessionVideoRepository, ColleagueRepository, PreferenceRepository, DemoVideoRepository {
+) : AuthRepository, RehabilitationRepository, AdministrationRepository, BookingRepository, NotificationRepository, ChatRepository, SessionVideoRepository, ColleagueRepository, PreferenceRepository, DemoVideoRepository, ExerciseDemoRepository {
     @Inject constructor(store:SessionStore,vault:SessionVault) : this(OkHttpClient(), BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLISHABLE_KEY,BuildConfig.DEBUG,store,vault)
     private val mutex = Mutex()
     private var access: String? = null
@@ -372,6 +372,14 @@ import java.time.OffsetDateTime
         result.optString("refused").takeIf {it.isNotBlank()}?.let {throw RemoteFailure(400,it)}
         DemoVideoJson.video(result)
     }
+    /** #180: the patient's prescriptions that have a video from their own therapist, with their choice. */
+    override suspend fun loadMyExerciseDemos()=authorized {token,_ ->
+        val rows=JSONArray(call("/rest/v1/rpc/my_exercise_demos",JSONObject(),token))
+        (0 until rows.length()).map {val j=rows.getJSONObject(it)
+            ExerciseDemo(j.getString("prescription_version_id"),j.getString("exercise_id"),DemoVideoJson.video(j.getJSONObject("video")),
+                if(j.isNull("choice")) null else DemoChoice.of(j.getString("choice")))}
+    }
+    override suspend fun setDemoChoice(exerciseId:String,choice:DemoChoice) {authorized {token,_ -> call("/rest/v1/rpc/set_demo_choice",JSONObject().put("p_exercise",exerciseId).put("p_source",choice.wire),token)}}
     override suspend fun removeDemoVideo(exerciseId:String) {authorized {token,_ -> call("/rest/v1/rpc/remove_demo_video",JSONObject().put("p_exercise",exerciseId),token)}}
     override suspend fun demoVideoLink(path:String,seconds:Int)=authorized {token,_ ->
         val signed=JSONObject(storage("/storage/v1/object/sign/$DEMO_BUCKET/$path",JSONObject().put("expiresIn",seconds).toString().toRequestBody("application/json".toMediaType()),token)).getString("signedURL")

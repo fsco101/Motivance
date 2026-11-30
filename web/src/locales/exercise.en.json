@@ -276,5 +276,13 @@
   "listen": {
     "play": "Listen",
     "stop": "Stop"
+  },
+  "demoSource": {
+    "label": "Follow",
+    "video": "Therapist's video",
+    "animation": "Animated guide",
+    "videoLabel": "Your therapist's demonstration of {{name}}",
+    "unavailable": "Your therapist's video cannot play right now, so the animated guide is shown. You can still start.",
+    "saveFailed": "Your choice could not be saved. Check your connection."
   }
 }

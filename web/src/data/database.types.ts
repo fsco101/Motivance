@@ -1043,6 +1043,42 @@ export type Database = {
           },
         ]
       }
+      exercise_demo_choices: {
+        Row: {
+          exercise_id: string
+          patient_id: string
+          source: string
+          updated_at: string
+        }
+        Insert: {
+          exercise_id: string
+          patient_id: string
+          source: string
+          updated_at?: string
+        }
+        Update: {
+          exercise_id?: string
+          patient_id?: string
+          source?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_demo_choices_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exercise_demo_choices_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exercise_demo_videos: {
         Row: {
           bytes: number | null
@@ -2580,6 +2616,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      my_exercise_demos: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       my_notification_settings: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -3121,6 +3161,10 @@ export type Database = {
       set_conversation_muted: {
         Args: { p_conversation: string; p_muted: boolean }
         Returns: boolean
+      }
+      set_demo_choice: {
+        Args: { p_exercise: string; p_source: string }
+        Returns: undefined
       }
       set_my_language: {
         Args: { p_language: string }

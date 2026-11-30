@@ -276,5 +276,13 @@
   "listen": {
     "play": "Pakinggan",
     "stop": "Itigil"
+  },
+  "demoSource": {
+    "label": "Sundan",
+    "video": "Video ng therapist",
+    "animation": "Animated na gabay",
+    "videoLabel": "Pagpapakita ng iyong therapist ng {{name}}",
+    "unavailable": "Hindi mapanood ngayon ang video ng iyong therapist, kaya animated na gabay ang ipinapakita. Maaari ka pa ring magsimula.",
+    "saveFailed": "Hindi ma-save ang pinili mo. Suriin ang iyong koneksyon."
   }
 }

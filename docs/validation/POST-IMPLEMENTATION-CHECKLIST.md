@@ -443,6 +443,13 @@ Automated: `supabase/tests/demo_videos.test.sql` (who can watch, limits, replace
 - [ ] #178: A privacy review of the notice ("Never show another patient") and of whether therapists need to confirm consent for anyone else filmed.
 - [ ] #178: Run `python scripts/cleanup_chat_media.py --target hosted` after replacing a video and confirm the old files are removed.
 
+## Demonstration source (#180, 2026-11-30)
+
+Automated: `supabase/tests/demo_choices.test.sql`; web `source.test.ts` and `web/tests/e2e/demo-source.spec.ts` (a real one-second MP4 played from the private bucket, muted; choice remembered across reloads; a link that fails and a file that fails to load both fall back without retrying; removal hides the choice; Filipino); Android `DemoSourceTest`, `ExerciseDemoTest` and the Compose `DemoSourceCardTest` (a real device recording plays with its Sound button; a missing file falls back). Built on the owner's starting points, still open in #180: the choice is kept on the account, the video shows first, and the therapist cannot mark a recommended source. Android plays the video only with a connection; offline it shows the animation with the note. The hosted database needs `202611300004_demo_choices.sql`.
+
+- [ ] #180: On a physical phone and in a browser, follow a real therapist video through a session, switch to the animated guide and back, then open the same exercise on the other app and confirm the choice matches. Turn the connection off and confirm the animation and the note, and that Start still works.
+- [ ] #180: With TalkBack and a screen reader, confirm the choice reads as two options with the selected one announced, the video's Sound control is reachable, and nothing plays sound until asked.
+
 ## Recording results
 
 For each check record tester/date, app commit/version, device/OS, setup, expected/actual result and de-identified evidence. Store reports in `docs/validation/`. Keep private camera/participant images out of the public repository. Open corrective issues for failures and update sprint JSON with executed evidence; do not mark a deferred physical check as passed by substituting a unit test.

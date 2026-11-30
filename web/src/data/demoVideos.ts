@@ -62,3 +62,20 @@ export async function removeDemoVideo(db: Db, exerciseId: string) {
   const { error } = await db.rpc('remove_demo_video', { p_exercise: exerciseId })
   if (error) throw error
 }
+
+/** For one prescription: its therapist's video and the patient's choice for that exercise (#180). */
+export type ExerciseDemo = { exerciseId: string; video: DemoVideo; choice: 'video' | 'animation' | null }
+
+/** The patient's prescriptions that have a video from their own therapist, by prescription version. */
+export async function loadMyExerciseDemos(db: Db): Promise<Map<string, ExerciseDemo>> {
+  const { data, error } = await db.rpc('my_exercise_demos')
+  if (error) throw error
+  const rows = (data ?? []) as unknown as { prescription_version_id: string; exercise_id: string; video: RawDemo; choice: 'video' | 'animation' | null }[]
+  return new Map(rows.map((row) => [row.prescription_version_id, { exerciseId: row.exercise_id, video: decode(row.video), choice: row.choice }]))
+}
+
+/** The patient's choice for one exercise, kept on the account so the phone shows the same. */
+export async function setDemoChoice(db: Db, exerciseId: string, source: 'video' | 'animation') {
+  const { error } = await db.rpc('set_demo_choice', { p_exercise: exerciseId, p_source: source })
+  if (error) throw error
+}

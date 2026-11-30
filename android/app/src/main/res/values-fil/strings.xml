@@ -1585,4 +1585,11 @@
     <string name="demo_error_unreadable">Hindi mabasa bilang video ang file na ito. Pumili ng iba.</string>
     <string name="demo_error_offline">Offline ka. Kumonekta at subukan muli.</string>
     <string name="demo_error_failed">Hindi ma-upload ang video. Subukan muli.</string>
+    <string name="demo_source_label">Sundan</string>
+    <string name="demo_source_video">Video ng therapist</string>
+    <string name="demo_source_animation">Animated na gabay</string>
+    <string name="demo_source_unavailable">Hindi mapanood ngayon ang video ng iyong therapist, kaya animated na gabay ang ipinapakita. Maaari ka pa ring magsimula.</string>
+    <string name="demo_source_save_failed">Hindi ma-save ang pinili mo. Suriin ang iyong koneksyon.</string>
+    <string name="demo_source_sound_on">Buksan ang tunog</string>
+    <string name="demo_source_sound_off">Patayin ang tunog</string>
 </resources>

@@ -72,6 +72,11 @@ import com.motivance.feature.exercise.GuideFigureViewModel
 import com.motivance.feature.exercise.LocalGuideFigure
 import com.motivance.feature.exercise.LocalVoiceLanguage
 import com.motivance.feature.exercise.DemoVideosRoute
+import com.motivance.feature.exercise.DemoSourceCard
+import com.motivance.feature.exercise.GuideStage
+import com.motivance.domain.ExerciseDemo
+import com.motivance.domain.DemoChoice
+import com.motivance.domain.DemoVideo
 import com.motivance.feature.exercise.RemoteVideoDialog
 import com.motivance.feature.exercise.VoiceLanguageViewModel
 import com.motivance.feature.exercise.VoiceLanguageCard
@@ -163,6 +168,8 @@ private const val NOTIFICATION_CHECK_MS=60_000L
     val voiceLanguage:VoiceLanguageViewModel=viewModel()
     val voiceState by voiceLanguage.state.collectAsStateWithLifecycle()
     val demoVideos:com.motivance.feature.exercise.DemoVideoViewModel=viewModel()
+    val exerciseDemos:com.motivance.feature.exercise.ExerciseDemoViewModel=viewModel()
+    val demoState by exerciseDemos.state.collectAsStateWithLifecycle()
     val videoState by videos.state.collectAsStateWithLifecycle()
     val chatState by chat.state.collectAsStateWithLifecycle()
     val haptics=rememberHaptics()
@@ -172,6 +179,7 @@ private const val NOTIFICATION_CHECK_MS=60_000L
         profile.configure(auth.session?.userId)
         guideFigure.configure(auth.session?.userId)
         voiceLanguage.configure(auth.session?.userId)
+        exerciseDemos.configure(auth.session?.userId?.takeIf {auth.session?.roles?.contains(UserRole.PATIENT)==true})
         exercise.configure(auth.session?.userId ?: "local-demo")
         rehabilitation.configure(auth.session?.userId)
         history.configure(auth.session?.userId)
@@ -392,7 +400,8 @@ private const val NOTIFICATION_CHECK_MS=60_000L
                             ?.takeIf {actualRole==UserRole.PATIENT && chatState.consent?.granted==true}
                         BeforeYouStart({exercise.confirmSafety(); route="CAMERA"},{route="HOME"},therapistChat?.let {c -> {openConversationWith(c.otherId)}})
                     }
-                    else CameraSetup(local.rules,local.cached.firstOrNull {it.versionId==local.rules.prescriptionVersionId}?.let {ExerciseInstructions.of(it.instructions)}) {
+                    else CameraSetup(local.rules,local.cached.firstOrNull {it.versionId==local.rules.prescriptionVersionId}?.let {ExerciseInstructions.of(it.instructions)},
+                        demo=local.rules.prescriptionVersionId?.let {demoState[it]},chooseDemo={exerciseDemos.choose(local.rules.prescriptionVersionId!!,it)},link=exerciseDemos::link) {
                         if(needsSafety) asking=true else route="CAMERA"
                     }
                 }
@@ -795,8 +804,16 @@ internal fun parentRoute(route:String,signedIn:Boolean,therapist:Boolean=false)=
     }
 }
 
-@Composable private fun CameraSetup(rules:ExerciseRules,instructions:ExerciseInstructions?,onStart:()->Unit) {
+@Composable private fun CameraSetup(rules:ExerciseRules,instructions:ExerciseInstructions?,demo:ExerciseDemo?=null,chooseDemo:(DemoChoice)->Unit={},
+    link:suspend (DemoVideo)->String?={null},onStart:()->Unit) {
     PageHeader(R.string.prepare_camera,R.string.camera_setup_subtitle,eyebrow=stringResource(R.string.positioning_step))
+    // The therapist's own video, if they made one, or the animated guide, as the patient chose for this exercise (#180).
+    if(demo!=null) {
+        var url by remember(demo.video.id) {mutableStateOf<String?>(null)}
+        var failed by remember(demo.video.id) {mutableStateOf(false)}
+        LaunchedEffect(demo.video.id) {val found=link(demo.video); url=found; failed=found==null}
+        DemoSourceCard(demo,url,failed,chooseDemo) {GuideStage(remember(rules) {guideMotion(rules)},rules.displayName(),Modifier.height(220.dp))}
+    }
     SetupIllustration(rules)
     // A prescribed exercise's instructions, shown in the app's language and read aloud in the voice-over language (#177).
     if(instructions!=null) {

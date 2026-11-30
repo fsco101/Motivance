@@ -1589,4 +1589,12 @@
     <string name="demo_error_unreadable">This file could not be read as a video. Choose another one.</string>
     <string name="demo_error_offline">You are offline. Connect and try again.</string>
     <string name="demo_error_failed">The video could not be uploaded. Try again.</string>
+    <!-- Following the therapist's video or the animated guide (#180). -->
+    <string name="demo_source_label">Follow</string>
+    <string name="demo_source_video">Therapist’s video</string>
+    <string name="demo_source_animation">Animated guide</string>
+    <string name="demo_source_unavailable">Your therapist’s video cannot play right now, so the animated guide is shown. You can still start.</string>
+    <string name="demo_source_save_failed">Your choice could not be saved. Check your connection.</string>
+    <string name="demo_source_sound_on">Sound on</string>
+    <string name="demo_source_sound_off">Sound off</string>
 </resources>
