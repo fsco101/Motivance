@@ -272,5 +272,9 @@
     "rest": "Rest for now",
     "message": "Message my therapist",
     "continueAnyway": "Continue anyway"
+  },
+  "listen": {
+    "play": "Listen",
+    "stop": "Stop"
   }
 }

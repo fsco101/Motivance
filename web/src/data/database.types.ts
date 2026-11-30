@@ -1552,6 +1552,7 @@ export type Database = {
           locale: string
           photo_url: string | null
           preferred_language: string
+          voice_language: string | null
         }
         Insert: {
           active?: boolean
@@ -1561,6 +1562,7 @@ export type Database = {
           locale?: string
           photo_url?: string | null
           preferred_language?: string
+          voice_language?: string | null
         }
         Update: {
           active?: boolean
@@ -1570,6 +1572,7 @@ export type Database = {
           locale?: string
           photo_url?: string | null
           preferred_language?: string
+          voice_language?: string | null
         }
         Relationships: []
       }

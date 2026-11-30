@@ -268,6 +268,11 @@ import java.time.OffsetDateTime
         JSONArray(call("/rest/v1/profiles?select=guide_figure&id=eq.$id",null,t,"GET")).optJSONObject(0)?.let {if(it.isNull("guide_figure")) null else GuideFigure.of(it.optString("guide_figure"))}
     }
     override suspend fun saveGuideFigure(figure:GuideFigure) {authorized {t,id -> call("/rest/v1/profiles?id=eq.$id",JSONObject().put("guide_figure",figure.wire),t,"PATCH")}}
+    /** #177: the voice-over language, on the account's own row like the model. */
+    override suspend fun loadVoiceLanguage()=authorized {t,id ->
+        JSONArray(call("/rest/v1/profiles?select=voice_language&id=eq.$id",null,t,"GET")).optJSONObject(0)?.let {if(it.isNull("voice_language")) null else VoiceLanguage.of(it.optString("voice_language"))}
+    }
+    override suspend fun saveVoiceLanguage(language:VoiceLanguage) {authorized {t,id -> call("/rest/v1/profiles?id=eq.$id",JSONObject().put("voice_language",language.code),t,"PATCH")}}
     override suspend fun loadColleagueSharing()=authorized {t,_ -> JSONObject(call("/rest/v1/rpc/my_colleague_sharing",JSONObject(),t)).optBoolean("granted")}
     override suspend fun setColleagueSharing(granted:Boolean)=authorized {t,_ -> JSONObject(call("/rest/v1/rpc/set_colleague_sharing",JSONObject().put("p_granted",granted),t)).optBoolean("granted")}
     override suspend fun setLink(therapist:String,patient:String,active:Boolean) {authorized {t,_ -> call("/rest/v1/rpc/admin_set_link",JSONObject().put("p_therapist",therapist).put("p_patient",patient).put("p_active",active),t)}}

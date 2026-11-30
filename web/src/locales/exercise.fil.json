@@ -272,5 +272,9 @@
     "rest": "Magpahinga muna",
     "message": "Mag-message sa aking therapist",
     "continueAnyway": "Magpatuloy pa rin"
+  },
+  "listen": {
+    "play": "Pakinggan",
+    "stop": "Itigil"
   }
 }

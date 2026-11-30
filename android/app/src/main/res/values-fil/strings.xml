@@ -1548,4 +1548,15 @@
     <string name="guide_figure_female">Babae</string>
     <string name="guide_figure_saved">Na-save ang modelo sa pagpapakita.</string>
     <string name="guide_figure_failed">Hindi ma-save ang modelo sa pagpapakita. Suriin ang iyong koneksyon at subukan muli.</string>
+    <string name="voice_language_title">Wika ng boses</string>
+    <string name="voice_language_detail">Ang wikang ginagamit sa pagsasalita ng iyong mga ehersisyo: mga tagubilin, gabay habang gumagalaw ka, at resulta ng bawat ulit. Maaari itong iba sa wika ng app, at pareho ito sa web.</string>
+    <string name="voice_language_english">English</string>
+    <string name="voice_language_tagalog">Tagalog</string>
+    <string name="voice_language_saved">Na-save ang wika ng boses.</string>
+    <string name="voice_language_failed">Hindi ma-save ang wika ng boses. Suriin ang iyong koneksyon at subukan muli.</string>
+    <string name="voice_language_no_tagalog">Walang boses na Tagalog ang teleponong ito, kaya sa English nagsasalita ang boses, habang Tagalog ang mga salita sa screen. Kumuha ng boses na Tagalog para marinig ito sa Tagalog.</string>
+    <string name="voice_language_get_voice">Kumuha ng boses na Tagalog</string>
+    <string name="instructions_title">Mga tagubilin</string>
+    <string name="instructions_listen">Pakinggan</string>
+    <string name="instructions_stop">Itigil</string>
 </resources>

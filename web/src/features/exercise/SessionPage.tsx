@@ -21,6 +21,7 @@ import { useCamera } from './camera/useCamera'
 import { usePreparedTracking, useTracking } from './camera/useTracking'
 import { Checklist, Privacy, UsePhoneInstead } from './CameraCheckPage'
 import { FinishCelebration, RepCoach, useCoach } from './coach/Coach'
+import { ListenButton } from './coach/Listen'
 import { GuideStage } from './guide/ExerciseGuide'
 import { guideMotionFor } from './guide/rig'
 import { useGuideFigure } from './guide/useGuideFigure'
@@ -80,6 +81,7 @@ function Setup({ exercise, onOpen, back }: { exercise: SessionExercise; onOpen: 
           {rules.sideSeconds !== null && <StatusPill tone="positive">{t('session.timePerSide', { time: clock(rules.sideSeconds) })}</StatusPill>}
         </div>
         {exercise.instructions && <p className="mt-4 max-w-[62ch] whitespace-pre-line">{exercise.instructions}</p>}
+        <div className="mt-3"><ListenButton instructions={exercise.spoken} /></div>
       </Panel>
       <div className="grid gap-4">
         <Checklist />

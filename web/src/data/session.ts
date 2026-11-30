@@ -11,7 +11,8 @@ type Db = SupabaseClient<Database>
 const SELECT = 'id,prescription_versions(id,version,parameters,side,minimum_degrees,maximum_degrees,target_repetitions,exercise_versions(id,algorithm_key,definition))'
 type Row = { id: string; prescription_versions: Array<RawPrescription & { version: number }> }
 
-export type SessionExercise = { rules: ExerciseRules; assignmentId: string; name: string; instructions: string }
+/** `spoken` holds the instructions in both languages, so the voice-over can read them in its own language (#177). */
+export type SessionExercise = { rules: ExerciseRules; assignmentId: string; name: string; instructions: string; spoken: { en: string; fil: string } }
 
 /**
  * The rules for one of the patient's active exercises, read as Android reads them. Only the assignment's newest version
@@ -24,7 +25,9 @@ export async function loadSessionRules(db: Db, account: string, versionId: strin
     if (latest?.id !== versionId) continue
     const rules = prescribedRules(latest)
     const shown = decodeExercises([row as unknown as RawPlan], language)[0]
-    return rules && shown ? { rules, assignmentId: row.id, name: shown.name, instructions: shown.instructions } : null
+    const english = decodeExercises([row as unknown as RawPlan], 'en')[0]?.instructions ?? ''
+    const tagalog = decodeExercises([row as unknown as RawPlan], 'fil')[0]?.instructions ?? ''
+    return rules && shown ? { rules, assignmentId: row.id, name: shown.name, instructions: shown.instructions, spoken: { en: english, fil: tagalog } } : null
   }
   return null
 }

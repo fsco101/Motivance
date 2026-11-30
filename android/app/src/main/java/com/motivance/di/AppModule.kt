@@ -37,6 +37,7 @@ abstract class AppModule {
     @Binds @Singleton abstract fun colleagues(impl: SupabaseAuthRepository): com.motivance.domain.ColleagueRepository
     @Binds @Singleton abstract fun preferences(impl: SupabaseAuthRepository): com.motivance.domain.PreferenceRepository
     @Binds abstract fun guideFigureCache(impl: com.motivance.feature.exercise.PhoneGuideFigureCache): com.motivance.feature.exercise.GuideFigureCache
+    @Binds abstract fun voiceLanguageCache(impl: com.motivance.feature.exercise.PhoneVoiceLanguageCache): com.motivance.feature.exercise.VoiceLanguageCache
     @Binds @Singleton abstract fun chatOutbox(impl: RoomChatOutbox): ChatOutbox
     @Binds abstract fun chatLive(impl: LiveChat): ChatLive
     @Binds @Singleton abstract fun chatMedia(impl: ChatMediaFiles): ChatMediaStore

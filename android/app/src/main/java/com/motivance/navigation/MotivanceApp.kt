@@ -70,6 +70,16 @@ import com.motivance.feature.exercise.BeforeYouStart
 import com.motivance.feature.exercise.GuideFigureCard
 import com.motivance.feature.exercise.GuideFigureViewModel
 import com.motivance.feature.exercise.LocalGuideFigure
+import com.motivance.feature.exercise.LocalVoiceLanguage
+import com.motivance.feature.exercise.VoiceLanguageViewModel
+import com.motivance.feature.exercise.VoiceLanguageCard
+import com.motivance.feature.exercise.InstructionsCard
+import com.motivance.feature.exercise.InstructionNarrator
+import com.motivance.feature.exercise.ExerciseInstructions
+import com.motivance.feature.exercise.rememberTagalogVoice
+import com.motivance.feature.exercise.installVoice
+import com.motivance.feature.exercise.shown
+import com.motivance.domain.VoiceLanguage
 import com.motivance.feature.exercise.SessionVideo
 import com.motivance.feature.exercise.AskToRecord
 import com.motivance.feature.colleagues.*
@@ -109,7 +119,10 @@ private const val NOTIFICATION_CHECK_MS=60_000L
     // The patient's demonstration model (#179), for every guide in the app, including the screens drawn before the scaffold.
     val guideFigure:GuideFigureViewModel=viewModel()
     val figure by guideFigure.state.collectAsStateWithLifecycle()
-    CompositionLocalProvider(LocalToaster provides toaster,LocalGuideFigure provides figure.shown) {
+    // And the voice-over language (#177), which the camera session reads before the scaffold too.
+    val voiceLanguage:VoiceLanguageViewModel=viewModel()
+    val voice by voiceLanguage.state.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalToaster provides toaster,LocalGuideFigure provides figure.shown,LocalVoiceLanguage provides voice.chosen) {
         Box(Modifier.fillMaxSize()) {
             AppContent(vm,openInbox,inboxOpened,openConversation,conversationOpened)
             ToastHost(toaster,Modifier.align(Alignment.TopCenter))
@@ -144,6 +157,8 @@ private const val NOTIFICATION_CHECK_MS=60_000L
     val colleagueState by colleagues.state.collectAsStateWithLifecycle()
     val guideFigure:GuideFigureViewModel=viewModel()
     val figureState by guideFigure.state.collectAsStateWithLifecycle()
+    val voiceLanguage:VoiceLanguageViewModel=viewModel()
+    val voiceState by voiceLanguage.state.collectAsStateWithLifecycle()
     val videoState by videos.state.collectAsStateWithLifecycle()
     val chatState by chat.state.collectAsStateWithLifecycle()
     val haptics=rememberHaptics()
@@ -152,6 +167,7 @@ private const val NOTIFICATION_CHECK_MS=60_000L
     LaunchedEffect(auth.session?.userId) {
         profile.configure(auth.session?.userId)
         guideFigure.configure(auth.session?.userId)
+        voiceLanguage.configure(auth.session?.userId)
         exercise.configure(auth.session?.userId ?: "local-demo")
         rehabilitation.configure(auth.session?.userId)
         history.configure(auth.session?.userId)
@@ -372,7 +388,9 @@ private const val NOTIFICATION_CHECK_MS=60_000L
                             ?.takeIf {actualRole==UserRole.PATIENT && chatState.consent?.granted==true}
                         BeforeYouStart({exercise.confirmSafety(); route="CAMERA"},{route="HOME"},therapistChat?.let {c -> {openConversationWith(c.otherId)}})
                     }
-                    else CameraSetup(local.rules) {if(needsSafety) asking=true else route="CAMERA"}
+                    else CameraSetup(local.rules,local.cached.firstOrNull {it.versionId==local.rules.prescriptionVersionId}?.let {ExerciseInstructions.of(it.instructions)}) {
+                        if(needsSafety) asking=true else route="CAMERA"
+                    }
                 }
                 "CHECK_COMPLETE" -> SessionComplete(local.saved,local.metrics.completed,local.rules.targetRepetitions,local.metrics.romDegrees,
                     local.metrics.incomplete,local.metrics.durationMs,connected.outbox.firstOrNull {it.sessionId==local.id}?.state,local.sides,
@@ -411,7 +429,11 @@ private const val NOTIFICATION_CHECK_MS=60_000L
                         ClinicalCard {others.forEach {allowed -> ActionButton(allowed.title(),{selectedRole=allowed.name;route="HOME"},outlined=true)}}
                     }
                     ClinicalCard {LanguagePicker()}
-                    if(actualRole==UserRole.PATIENT) GuideFigureCard(figureState.shown,guideFigure::choose)
+                    if(actualRole==UserRole.PATIENT) {
+                        GuideFigureCard(figureState.shown,guideFigure::choose)
+                        val appLanguage=LocalConfiguration.current.locales[0].language
+                        VoiceLanguageCard(VoiceLanguage.of(VoiceLanguage.resolve(voiceState.chosen,appLanguage))!!,rememberTagalogVoice(),voiceLanguage::choose) {installVoice(context)}
+                    }
                     if(chatOwner!=null && actualRole==UserRole.PATIENT) ChatConsentCard(chatState) {chat.setConsent(it)}
                     // Whether the therapist's colleagues may see this patient's progress (#173). Off until they turn it on.
                     if(actualRole==UserRole.PATIENT && auth.session!=null) {
@@ -757,9 +779,20 @@ internal fun parentRoute(route:String,signedIn:Boolean,therapist:Boolean=false)=
     }
 }
 
-@Composable private fun CameraSetup(rules:ExerciseRules,onStart:()->Unit) {
+@Composable private fun CameraSetup(rules:ExerciseRules,instructions:ExerciseInstructions?,onStart:()->Unit) {
     PageHeader(R.string.prepare_camera,R.string.camera_setup_subtitle,eyebrow=stringResource(R.string.positioning_step))
     SetupIllustration(rules)
+    // A prescribed exercise's instructions, shown in the app's language and read aloud in the voice-over language (#177).
+    if(instructions!=null) {
+        val context=LocalContext.current
+        val appLanguage=LocalConfiguration.current.locales[0].language.let {if(it=="fil" || it=="tl") "fil" else "en"}
+        val language=VoiceLanguage.resolve(LocalVoiceLanguage.current,appLanguage)
+        val narrator=remember(language) {InstructionNarrator(context,language)}
+        DisposableEffect(narrator) {onDispose {narrator.release()}}
+        instructions.forReading(appLanguage).takeIf {it.isNotBlank()}?.let {shown ->
+            InstructionsCard(shown,narrator.ready,narrator.reading,{narrator.read(instructions)},narrator::stop)
+        }
+    }
     ClinicalCard {
         Text(stringResource(R.string.position_checklist),style=MaterialTheme.typography.titleLarge,modifier=Modifier.semantics {heading()})
         listOf(R.string.position_stable,R.string.position_visible,R.string.position_lighting).forEachIndexed { index,label ->

@@ -1550,4 +1550,16 @@
     <string name="guide_figure_female">Female</string>
     <string name="guide_figure_saved">Demonstration model saved.</string>
     <string name="guide_figure_failed">Could not save the demonstration model. Check your connection and try again.</string>
+    <!-- The voice-over language (#177): what the voice speaks, whatever language the app is shown in. -->
+    <string name="voice_language_title">Voice-over language</string>
+    <string name="voice_language_detail">The language your exercises are spoken in: instructions, guidance while you move, and each repetition’s result. It can differ from the app’s language, and it is the same on the web.</string>
+    <string name="voice_language_english">English</string>
+    <string name="voice_language_tagalog">Tagalog</string>
+    <string name="voice_language_saved">Voice-over language saved.</string>
+    <string name="voice_language_failed">Could not save the voice-over language. Check your connection and try again.</string>
+    <string name="voice_language_no_tagalog">This phone has no Tagalog voice, so the voice-over is spoken in English, with the words on screen in Tagalog. Get a Tagalog voice to hear it in Tagalog.</string>
+    <string name="voice_language_get_voice">Get a Tagalog voice</string>
+    <string name="instructions_title">Instructions</string>
+    <string name="instructions_listen">Listen</string>
+    <string name="instructions_stop">Stop</string>
 </resources>

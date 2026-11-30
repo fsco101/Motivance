@@ -23,6 +23,8 @@ import com.motivance.designsystem.Toaster
 import com.motivance.designsystem.ToastTone
 import com.motivance.domain.GuideFigure
 import com.motivance.domain.PreferenceRepository
+import com.motivance.domain.VoiceLanguage
+import androidx.annotation.StringRes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -35,59 +37,82 @@ import kotlinx.coroutines.launch
 /** The model every guide on screen draws, provided once at the top of the app. */
 val LocalGuideFigure=staticCompositionLocalOf {GuideFigure.MALE}
 
-/** A copy of each account's choice on the phone, so the right model shows offline. */
-interface GuideFigureCache {
-    fun read(owner:String):GuideFigure?
-    fun write(owner:String,figure:GuideFigure?)
+/** A copy of each account's choice on the phone, so it holds offline. */
+interface ChoiceCache<T:Any> {
+    fun read(owner:String):T?
+    fun write(owner:String,value:T?)
 }
+interface GuideFigureCache:ChoiceCache<GuideFigure>
+interface VoiceLanguageCache:ChoiceCache<VoiceLanguage>
 
-class PhoneGuideFigureCache @Inject constructor(@ApplicationContext context:Context):GuideFigureCache {
-    private val prefs=context.getSharedPreferences("guide_figure",Context.MODE_PRIVATE)
-    override fun read(owner:String)=GuideFigure.of(prefs.getString(owner,null))
-    override fun write(owner:String,figure:GuideFigure?) {prefs.edit().apply {if(figure==null) remove(owner) else putString(owner,figure.wire)}.apply()}
+/** One file per kind of choice, keyed by account. */
+open class PhoneChoiceCache<T:Any>(context:Context,file:String,private val decode:(String?)->T?,private val encode:(T)->String):ChoiceCache<T> {
+    private val prefs=context.getSharedPreferences(file,Context.MODE_PRIVATE)
+    override fun read(owner:String)=decode(prefs.getString(owner,null))
+    override fun write(owner:String,value:T?) {prefs.edit().apply {if(value==null) remove(owner) else putString(owner,encode(value))}.apply()}
 }
+class PhoneGuideFigureCache @Inject constructor(@ApplicationContext context:Context):
+    PhoneChoiceCache<GuideFigure>(context,"guide_figure",GuideFigure::of,GuideFigure::wire),GuideFigureCache
+class PhoneVoiceLanguageCache @Inject constructor(@ApplicationContext context:Context):
+    PhoneChoiceCache<VoiceLanguage>(context,"voice_language",VoiceLanguage::of,VoiceLanguage::code),VoiceLanguageCache
 
-data class GuideFigureState(val owner:String?=null,val chosen:GuideFigure?=null) {
-    /** Until the patient chooses, the original drawing: the male model. */
-    val shown get()=chosen ?: GuideFigure.MALE
-}
+data class AccountChoiceState<T:Any>(val owner:String?=null,val chosen:T?=null)
+/** Until the patient chooses, the original drawing: the male model. */
+val AccountChoiceState<GuideFigure>.shown @JvmName("shownFigure") get()=chosen ?: GuideFigure.MALE
 
 /**
- * The patient's choice of demonstration model (#179), kept on the account so the web matches, and on the phone so it works
- * offline. A save that fails goes back to what was there, and says so.
+ * A patient's own choice kept on the account, so the web matches, and on the phone so it works offline (#179, #177). The phone's
+ * copy shows at once; the account's then replaces it. A save that fails goes back to what was there, and says so.
  */
-@HiltViewModel class GuideFigureViewModel @Inject constructor(private val repository:PreferenceRepository,private val cache:GuideFigureCache,
-    private val toasts:Toaster):ViewModel() {
-    private val mutable=MutableStateFlow(GuideFigureState())
+abstract class AccountChoiceViewModel<T:Any>(private val cache:ChoiceCache<T>,private val toasts:Toaster,
+    @StringRes private val saved:Int,@StringRes private val failed:Int):ViewModel() {
+    private val mutable=MutableStateFlow(AccountChoiceState<T>())
     val state=mutable.asStateFlow()
+    protected abstract suspend fun load():T?
+    protected abstract suspend fun save(value:T)
 
     fun configure(owner:String?) {
         if(owner==mutable.value.owner) return
-        mutable.value=GuideFigureState(owner,owner?.let(cache::read))
+        mutable.value=AccountChoiceState(owner,owner?.let(cache::read))
         if(owner==null) return
         viewModelScope.launch {
             try {
-                val stored=repository.loadGuideFigure()
+                val stored=load()
                 if(mutable.value.owner==owner) {cache.write(owner,stored); mutable.update {it.copy(chosen=stored)}}
             } catch(e:CancellationException) {throw e} catch(_:Exception) {}
         }
     }
 
-    fun choose(figure:GuideFigure) {
+    fun choose(value:T) {
         val owner=mutable.value.owner ?: return
         val before=mutable.value.chosen
-        if(before==figure) return
-        mutable.update {it.copy(chosen=figure)}; cache.write(owner,figure)
+        if(before==value) return
+        mutable.update {it.copy(chosen=value)}; cache.write(owner,value)
         viewModelScope.launch {
-            try {repository.saveGuideFigure(figure); toasts.show(R.string.guide_figure_saved)}
+            try {save(value); toasts.show(saved)}
             catch(e:CancellationException) {throw e}
             catch(_:Exception) {
                 if(mutable.value.owner==owner) {cache.write(owner,before); mutable.update {it.copy(chosen=before)}}
-                toasts.show(R.string.guide_figure_failed,ToastTone.ERROR)
+                toasts.show(failed,ToastTone.ERROR)
             }
         }
     }
 }
+
+@HiltViewModel class GuideFigureViewModel @Inject constructor(private val repository:PreferenceRepository,cache:GuideFigureCache,toasts:Toaster):
+    AccountChoiceViewModel<GuideFigure>(cache,toasts,R.string.guide_figure_saved,R.string.guide_figure_failed) {
+    override suspend fun load()=repository.loadGuideFigure()
+    override suspend fun save(value:GuideFigure)=repository.saveGuideFigure(value)
+}
+
+@HiltViewModel class VoiceLanguageViewModel @Inject constructor(private val repository:PreferenceRepository,cache:VoiceLanguageCache,toasts:Toaster):
+    AccountChoiceViewModel<VoiceLanguage>(cache,toasts,R.string.voice_language_saved,R.string.voice_language_failed) {
+    override suspend fun load()=repository.loadVoiceLanguage()
+    override suspend fun save(value:VoiceLanguage)=repository.saveVoiceLanguage(value)
+}
+
+/** The patient's chosen voice-over language, or null to follow the app's language, provided once at the top of the app. */
+val LocalVoiceLanguage=staticCompositionLocalOf<VoiceLanguage?> {null}
 
 /** The choice in Profile: each model as a still at the target of an arm raise, which shows the whole person from the front. */
 @Composable fun GuideFigureCard(shown:GuideFigure,choose:(GuideFigure)->Unit) {

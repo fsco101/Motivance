@@ -238,7 +238,8 @@ private data class DisplayFrame(val bitmap: Bitmap, val points: List<Landmark>, 
     // Spoken feedback after each result while the patient's voice setting is on (issue #96).
     val voiceSetting=remember {RepSoundSetting(context)}
     var voice by remember {mutableStateOf(voiceSetting.enabled)}
-    val language=LocalConfiguration.current.locales[0].language.let {if(it=="fil" || it=="tl") "fil" else "en"}
+    // The voice-over language (#177): the patient's choice, or the app's language until they choose.
+    val language=VoiceLanguage.resolve(LocalVoiceLanguage.current,LocalConfiguration.current.locales[0].language)
     val exerciseName=exercise.rules.displayName()
     val spokenName by rememberUpdatedState(exerciseName)
     // The finish tune and its line have their own switch. The player is made now, so its voice is ready at the finish.
@@ -253,6 +254,14 @@ private data class DisplayFrame(val bitmap: Bitmap, val points: List<Landmark>, 
         LaunchedEffect(player) {session.results.collect {player.play(it)}}
         // With the finish sound on, the celebration says the set is over instead.
         LaunchedEffect(player) {session.cues.collect {if(!(it==SetCue.Complete && finishSound)) player.announce(it,spokenName,session::announced)}}
+        // Positioning guidance, once a problem has lasted a moment (#177); the screen already shows it in words.
+        val gate=remember(player) {GuidanceGate()}
+        LaunchedEffect(player,exercise.metrics.quality) {
+            val quality=exercise.metrics.quality
+            gate.update(quality,SystemClock.elapsedRealtime())?.let(player::guide)
+            delay(1600)
+            gate.update(quality,SystemClock.elapsedRealtime())?.let(player::guide)
+        }
     } else {
         // Nothing to wait for: the countdown to the next side starts straight away.
         LaunchedEffect(exercise.switching?.stage) {if(exercise.switching?.stage==SwitchStage.ANNOUNCING) session.announced()}
@@ -497,7 +506,7 @@ private class ActiveRecording {
     }
 }
 
-private fun TrackingQuality.label()=when(this) {
+internal fun TrackingQuality.label()=when(this) {
     TrackingQuality.NO_PERSON -> R.string.quality_no_person
     TrackingQuality.MULTIPLE_PEOPLE -> R.string.quality_multiple
     TrackingQuality.LOW_CONFIDENCE -> R.string.quality_confidence

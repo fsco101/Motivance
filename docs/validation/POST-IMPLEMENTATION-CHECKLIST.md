@@ -425,6 +425,15 @@ Automated: `supabase/tests/guide_figure.test.sql`; Android `GuideFigureTest` and
 - [ ] #179: On a physical phone, choose Female in Profile with TalkBack at twice the font size in Filipino, confirm Home, the exercise list and the session show her, then open the web app on the same account and confirm it matches. Repeat the reverse, and check that the phone keeps the choice in airplane mode.
 - [ ] #179: The owner reviews both drawings and the wording, and decides whether to ask patients the first time they open an exercise.
 
+## Tagalog voice-over (#177, 2026-11-30)
+
+Automated: `supabase/tests/voice_language.test.sql`; Android `NarrationTest` and the Compose `VoiceLanguageCardTest` (English, and Filipino at twice the font size); web `narration.test.ts` and `web/tests/e2e/voice-language.spec.ts` (stand-in browser voices with and without Tagalog; nothing spoken aloud). Built on the owner's starting points, still open in #177: device voices rather than recorded clips, the option labelled "Tagalog", the choice kept on the account, and instructions read only on Listen. Positioning guidance is checked by unit tests of its timing rules; no automated test hears it during a real camera session. The hosted database needs `202611300002_voice_language.sql` before this reaches the live site.
+
+- [ ] #177: On a physical phone with Google's Filipino voice installed, choose Tagalog while the app is in English, run a prescribed session, and listen to Listen, the positioning guidance (step out of view, lean the trunk) and the repetition results. Repeat on a phone without a Tagalog voice: the card says so, Get a Tagalog voice opens the download, and everything is spoken in English meanwhile.
+- [ ] #177: In Chrome and Edge on Windows and on a Mac, with and without a Filipino system voice, do the same on the web.
+- [ ] #177: A native Tagalog speaker reviews every spoken line (cues, guidance messages, and the catalogue's Filipino instructions) as heard from the device voices, and the owner decides whether recorded clips are needed.
+- [ ] #177: A therapist judges whether spoken guidance helps or distracts during a real session, and whether the 1.5 s and 10 s timings suit patients.
+
 ## Recording results
 
 For each check record tester/date, app commit/version, device/OS, setup, expected/actual result and de-identified evidence. Store reports in `docs/validation/`. Keep private camera/participant images out of the public repository. Open corrective issues for failures and update sprint JSON with executed evidence; do not mark a deferred physical check as passed by substituting a unit test.

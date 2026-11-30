@@ -16,6 +16,7 @@ export function cueWords(bundle: Bundle): CueWords {
     targetReached: cue.targetReached, sideDone: cue.sideDone, go: cue.go, complete: cue.complete,
     sides: { LEFT: cue.left, RIGHT: cue.right },
     finishTarget: cue.finishTarget, finishShort: cue.finishShort, dayDone: cue.dayDone,
+    quality: bundle.quality,
   }
 }
 
