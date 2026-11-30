@@ -3,6 +3,8 @@ import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useSignedIn } from '@/auth/AuthProvider'
+import { demoVideoLink, loadDemoVideos, removeDemoVideo, uploadDemoVideo } from '@/data/demoVideos'
+import type { DemoActions } from './demo/DemoVideos'
 import { EmptyState, PageHeader } from '@/components/Display'
 import { toast } from '@/components/Toast'
 import { supabase } from '@/data/client'
@@ -304,6 +306,32 @@ export function AssignExercisePage() {
   )
 }
 
+/** The therapist's own demonstration videos (#178), and what the Exercises page can do with them. */
+function useDemoVideos() {
+  const { t } = useTranslation()
+  const { userId } = useSignedIn()
+  const client = useQueryClient()
+  const videos = useQuery({ queryKey: ['demo-videos', userId], queryFn: () => loadDemoVideos(supabase()) })
+  const refresh = () => client.invalidateQueries({ queryKey: ['demo-videos'] })
+  const actions: DemoActions = {
+    upload: async (exercise, file, progress) => {
+      // Converting needs Mediabunny, which loads only when a therapist actually uploads.
+      const { prepareDemoVideo } = await import('./demo/prepare')
+      const draft = await prepareDemoVideo(file, (share) => progress('preparing', share))
+      progress('uploading', 0)
+      await uploadDemoVideo(supabase(), exercise.exerciseId, draft, crypto.randomUUID(), (share) => progress('uploading', share))
+      await refresh()
+      toast.show(t('demo.saved'))
+    },
+    remove: async (exercise) => {
+      try { await removeDemoVideo(supabase(), exercise.exerciseId); await refresh(); toast.show(t('demo.removed')) }
+      catch { toast.show(t('demo.errorFailed'), 'error') }
+    },
+    link: (video) => demoVideoLink(supabase(), video.mediaPath),
+  }
+  return videos.data ? { videos: videos.data, actions } : undefined
+}
+
 export function ExercisesPage() {
   const { t } = useTranslation()
   const workspace = useWorkspace()
@@ -314,8 +342,9 @@ export function ExercisesPage() {
     onSuccess: async () => { await refresh(); toast.show(t('toast.exerciseRemoved')) },
     onError: (failure) => toast.show(t(failureKey(failure)), 'error'),
   })
+  const demo = useDemoVideos()
   return (
-    <ExercisesView load={state.status === 'ready' ? ready(state.data.catalogue) : state} onRemove={(item) => remove.mutate(item.exerciseId)}
+    <ExercisesView load={state.status === 'ready' ? ready(state.data.catalogue) : state} onRemove={(item) => remove.mutate(item.exerciseId)} demo={demo}
       onCreate={async (draft: CustomExerciseDraft) => {
         await createCustomExercise(supabase(), draft)
         await refresh()

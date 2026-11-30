@@ -9,10 +9,13 @@ import type { CatalogueExercise } from '@/data/catalogue'
 import type { CustomExerciseDraft } from '@/data/therapist'
 import { Loadable, SkeletonLines, type Load } from '@/features/shared'
 import { CustomExerciseForm } from './CustomExerciseForm'
+import type { DemoVideo } from '@/data/demoVideos'
+import { DemoVideoCell, type DemoActions } from './demo/DemoVideos'
 
-type Props = { load: Load<CatalogueExercise[]>; onCreate: (draft: CustomExerciseDraft) => Promise<void>; onRemove: (exercise: CatalogueExercise) => void }
+/** `demo` adds the therapist's own demonstration video to each exercise (#178). */
+type Props = { load: Load<CatalogueExercise[]>; onCreate: (draft: CustomExerciseDraft) => Promise<void>; onRemove: (exercise: CatalogueExercise) => void; demo?: { videos: DemoVideo[]; actions: DemoActions } }
 
-export function ExercisesView({ load, onCreate, onRemove }: Props) {
+export function ExercisesView({ load, onCreate, onRemove, demo }: Props) {
   const { t } = useTranslation()
   const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState<CatalogueExercise | null>(null)
@@ -25,14 +28,16 @@ export function ExercisesView({ load, onCreate, onRemove }: Props) {
           const name: Column<CatalogueExercise> = { key: 'name', header: t('exercises.columnName'), cell: (item) => <h3 className="flex flex-wrap items-center gap-2 font-sans text-sm font-semibold">{item.name}{item.joint && <StatusPill tone="primary">{t(`joints.${item.joint}`)}</StatusPill>}</h3> }
           const instructions: Column<CatalogueExercise> = { key: 'instructions', header: t('exercises.columnInstructions'), hideBelow: 'desk', cell: (item) => <p className="line-clamp-2 max-w-[72ch] text-slate">{item.instructions}</p> }
           const mine = choices.filter((item) => item.custom)
+          const video: Column<CatalogueExercise>[] = demo ? [{ key: 'video', header: t('demo.column'), align: 'end',
+            cell: (item) => <DemoVideoCell exercise={item} video={demo.videos.find((one) => one.exerciseId === item.exerciseId)} actions={demo.actions} /> }] : []
           return (
             <div className="flex flex-col gap-5">
               <Panel title={t('exercises.mine')} flush>
                 <DataTable caption={t('exercises.mine')} rows={mine} rowKey={(item) => item.id} empty={<EmptyState title={t('exercises.emptyTitle')} detail={t('exercises.emptyDetail')} />}
-                  columns={[name, instructions, { key: 'remove', header: t('patients.columnActions'), align: 'end', cell: (item) => <Button variant="quiet" size="sm" onClick={() => setRemoving(item)}>{t('custom.remove')}</Button> }]} />
+                  columns={[name, instructions, ...video, { key: 'remove', header: t('patients.columnActions'), align: 'end', cell: (item) => <Button variant="quiet" size="sm" onClick={() => setRemoving(item)}>{t('custom.remove')}</Button> }]} />
               </Panel>
               <Panel title={t('exercises.standard')} flush>
-                <DataTable caption={t('exercises.standard')} rows={choices.filter((item) => !item.custom)} rowKey={(item) => item.id} columns={[name, instructions]} />
+                <DataTable caption={t('exercises.standard')} rows={choices.filter((item) => !item.custom)} rowKey={(item) => item.id} columns={[name, instructions, ...video]} />
               </Panel>
             </div>
           )

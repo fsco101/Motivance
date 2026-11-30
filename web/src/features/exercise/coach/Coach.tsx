@@ -1,6 +1,6 @@
 import { CheckCircleIcon, InfoIcon, StarIcon } from '@phosphor-icons/react'
 import { AnimatePresence, m as motion } from 'motion/react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/Button'
 import { cn } from '@/lib/cn'
@@ -9,7 +9,8 @@ import { repetitionGuide } from '../assessment'
 import { useDuration } from '../camera/CameraStage'
 import type { SessionController, SessionState } from '../session/controller'
 import { ChimePlayer } from './chime'
-import { CuePlayer, readSound, SOUND_KEYS, writeSound, type CueUtterance, type Speaker } from './cues'
+import { chooseVoice, CuePlayer, GuidanceGate, readSound, SOUND_KEYS, writeSound, type CueUtterance, type Speaker } from './cues'
+import { useBrowserVoices, useVoiceLanguage } from './useVoiceLanguage'
 import { wordsIn } from './words'
 
 /** How long a counted or missed result, or a cue shown as text, stays on screen. */
@@ -21,7 +22,7 @@ const FINISH_SHOWN_MS = 2900
 /** The finish never waits longer than this for a slow save before going on. */
 const SAVE_WAIT_MS = 6000
 
-function browserSpeaker(): { speaker: Speaker | null; make: (text: string) => CueUtterance } {
+export function browserSpeaker(): { speaker: Speaker | null; make: (text: string) => CueUtterance } {
   const synth = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined' ? window.speechSynthesis : null
   return {
     speaker: synth as unknown as Speaker | null,
@@ -34,24 +35,22 @@ function browserSpeaker(): { speaker: Speaker | null; make: (text: string) => Cu
  * come from the controller. With the voice off, or no voice in the browser, nothing is waited for between sides.
  */
 export function useCoach(controller: SessionController, state: SessionState, exerciseName: string) {
-  const { i18n } = useTranslation()
-  const language = i18n.language === 'fil' ? 'fil' : 'en'
+  // The patient's voice-over language, which can differ from the page's (#177).
+  const language = useVoiceLanguage()
   const [voice, setVoiceState] = useState(() => readSound(SOUND_KEYS.voice))
   const [finishSound, setFinishState] = useState(() => readSound(SOUND_KEYS.finish))
-  const [player] = useState(() => { const { speaker, make } = browserSpeaker(); return new CuePlayer(speaker, make, language, wordsIn) })
+  // Browsers load their voices after the page, and can add or remove some later; a new language makes a new player.
+  const voices = useBrowserVoices()
+  const player = useMemo(() => { const { speaker, make } = browserSpeaker(); return new CuePlayer(speaker, make, language, wordsIn) }, [language])
   const [chime] = useState(() => new ChimePlayer())
-  const [speaks, setSpeaks] = useState(player.speaks)
+  const speaks = useMemo(() => voices.length > 0 && chooseVoice(language, voices) !== null, [language, voices])
   const [caption, setCaption] = useState<{ text: string; key: number } | null>(null)
   const settings = useRef({ voice, finishSound, exerciseName })
   useLayoutEffect(() => { settings.current = { voice, finishSound, exerciseName } })
 
-  useEffect(() => {
-    // Browsers load their voices after the page, and can add or remove some later.
-    const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
-    const refresh = () => { player.refresh(); setSpeaks(player.speaks) }
-    synth?.addEventListener('voiceschanged', refresh)
-    return () => { synth?.removeEventListener('voiceschanged', refresh); player.stop(); chime.release() }
-  }, [player, chime])
+  useEffect(() => { player.refresh() }, [player, voices])
+  useEffect(() => () => player.stop(), [player])
+  useEffect(() => () => chime.release(), [chime])
 
   const show = useCallback((text: string) => { if (!player.speaks) setCaption({ text, key: Date.now() }) }, [player])
   useEffect(() => {
@@ -76,6 +75,16 @@ export function useCoach(controller: SessionController, state: SessionState, exe
     const line = player.announce(cue, exerciseName, announced)
     if (cue.type !== 'count') show(line)
   }), [controller, player, show])
+
+  // Positioning guidance is spoken once a problem has lasted a moment (#177); the screen already shows it in words.
+  const [gate] = useState(() => new GuidanceGate())
+  const quality = state.snapshot.quality
+  useEffect(() => {
+    const check = () => { const problem = gate.update(quality, performance.now()); if (problem && settings.current.voice) player.guide(problem) }
+    check()
+    const id = window.setTimeout(check, 1600)
+    return () => window.clearTimeout(id)
+  }, [quality, gate, player])
 
   /** Call from every press, so sound is allowed once the patient has pressed something. */
   const unlock = useCallback(() => { player.unlock(); chime.unlock() }, [player, chime])

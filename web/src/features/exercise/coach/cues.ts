@@ -1,4 +1,4 @@
-import type { BodySide, RepOutcome } from '../assessment'
+import type { BodySide, RepOutcome, TrackingQuality } from '../assessment'
 import type { SetCue } from '../session/controller'
 
 /** The phrases in one language (cue_* and cue_finish_* on Android). `sideDone` and `finishShort` are filled in here. */
@@ -15,6 +15,8 @@ export interface CueWords {
   /** Takes {{done}} and {{target}}. */
   finishShort: string
   dayDone: string
+  /** The positioning messages shown on screen, spoken as guidance (#177). */
+  quality: Record<TrackingQuality, string>
 }
 
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/{{\s*(\w+)\s*}}/g, (_, key: string) => String(values[key] ?? ''))
@@ -62,19 +64,26 @@ export interface Speaker {
 }
 
 const tag = (lang: string) => lang.replace('_', '-').toLowerCase()
+const isTagalog = (lang: string) => { const t = tag(lang); return t === 'fil-ph' || t === 'tl-ph' || t === 'fil' || t === 'tl' }
+
+/** The voice-over language (#177): the patient's choice, or until they choose, the app's language as before. */
+export const voiceLanguage = (chosen: 'en' | 'fil' | null | undefined, appLanguage: string): 'en' | 'fil' => chosen ?? (appLanguage === 'fil' ? 'fil' : 'en')
+
+/** Whether this browser can speak Tagalog; settings say so when it cannot. */
+export const hasTagalogVoice = (voices: readonly CueVoice[]) => voices.some((voice) => isTagalog(voice.lang))
 
 /**
- * The voice to use: the app's language when the browser can speak it, else English, as on Android (CueVoice). `text`
+ * The voice to use: the voice-over language when the browser can speak it, else English, as on Android (CueVoice). `text`
  * is the language of the phrases. Null when the browser has no voice for either, and the cues are shown as text.
  */
-export function chooseVoice(appLanguage: string, voices: readonly CueVoice[]): { voice: CueVoice; text: 'en' | 'fil' } | null {
+export function chooseVoice(language: string, voices: readonly CueVoice[]): { voice: CueVoice; text: 'en' | 'fil' } | null {
   const pick = (match: (lang: string) => boolean) => {
     const found = voices.filter((voice) => match(tag(voice.lang)))
     // A voice on the device speaks at once and offline; a network voice is the fallback.
     return found.find((voice) => voice.localService) ?? found[0] ?? null
   }
-  if (appLanguage === 'fil') {
-    const filipino = pick((lang) => lang === 'fil-ph' || lang === 'tl-ph' || lang === 'fil' || lang === 'tl')
+  if (language === 'fil') {
+    const filipino = pick(isTagalog)
     if (filipino) return { voice: filipino, text: 'fil' }
   }
   const english = pick((lang) => lang === 'en-us') ?? pick((lang) => lang.startsWith('en'))
@@ -95,21 +104,25 @@ export class CuePlayer {
   constructor(
     private readonly speaker: Speaker | null,
     private readonly make: (text: string) => CueUtterance,
-    private readonly appLanguage: string,
+    /** The voice-over language, 'en' or 'fil'. */
+    private language: string,
     private readonly wordsIn: (language: 'en' | 'fil') => CueWords,
     private readonly random: () => number = Math.random,
   ) { this.refresh() }
 
   /** Picks the voice again; browsers load their voices after the page. */
   refresh() {
-    this.choice = this.speaker ? chooseVoice(this.appLanguage, this.speaker.getVoices()) : null
+    this.choice = this.speaker ? chooseVoice(this.language, this.speaker.getVoices()) : null
     this.script = new RepCueScript(this.words, this.random)
   }
 
+  /** A new voice-over language, from the patient's choice once it has loaded. */
+  setLanguage(language: string) { if (language !== this.language) { this.language = language; this.refresh() } }
+
   /** True when the browser can say the cues. */
   get speaks() { return this.choice !== null }
-  /** The phrases in the language being spoken, or the app's language when shown as text. */
-  get words() { return this.wordsIn(this.choice?.text ?? (this.appLanguage === 'fil' ? 'fil' : 'en')) }
+  /** The phrases in the language being spoken, or the voice-over language when shown as text. */
+  get words() { return this.wordsIn(this.choice?.text ?? (this.language === 'fil' ? 'fil' : 'en')) }
 
   /** Called from a press, so later speech is allowed. */
   unlock() { this.unlocked = true }
@@ -150,8 +163,53 @@ export class CuePlayer {
     return line
   }
 
+  /**
+   * Reads an exercise's instructions aloud (#177), over anything playing: in Tagalog when that is what is spoken and the exercise
+   * has Tagalog text, else in English. Returns what was read, or '' when there is nothing to read.
+   */
+  narrate(instructions: { en: string; fil: string }, done?: () => void) {
+    const tagalog = this.choice?.text === 'fil' || (!this.choice && this.language === 'fil')
+    const line = (tagalog && instructions.fil.trim() ? instructions.fil : instructions.en).trim() || instructions.fil.trim()
+    if (line) this.say(line, true, done); else done?.()
+    return line
+  }
+
+  /** Says a positioning problem as it is shown on screen (#177), after whatever is playing. */
+  guide(quality: TrackingQuality) {
+    const line = this.words.quality[quality]
+    this.say(line, false)
+    return line
+  }
+
   /** Stops anything being said, as the page closes. The player can still speak again if it is shown again. */
   stop() { this.speaker?.cancel() }
+}
+
+/** Problems a patient can fix by moving. Brief states while tracking settles, and ready or paused, are not spoken. */
+const SPOKEN_GUIDANCE: ReadonlySet<TrackingQuality> = new Set(['NO_PERSON', 'MULTIPLE_PEOPLE', 'LOW_CONFIDENCE', 'OUT_OF_FRAME', 'DEGENERATE', 'TRUNK_LEAN'])
+
+/**
+ * When to speak positioning guidance (#177; GuidanceGate on Android): once a problem has lasted `settleMs`, once each time it
+ * happens, and never the same problem again within `repeatMs`, so flickering tracking does not chatter.
+ */
+export class GuidanceGate {
+  private current: TrackingQuality | null = null
+  private since = 0
+  private said = false
+  private readonly last = new Map<TrackingQuality, number>()
+  constructor(private readonly settleMs = 1500, private readonly repeatMs = 10_000) {}
+
+  /** The problem to speak now, if any. */
+  update(quality: TrackingQuality, now: number): TrackingQuality | null {
+    if (!SPOKEN_GUIDANCE.has(quality)) { this.current = null; return null }
+    if (quality !== this.current) { this.current = quality; this.since = now; this.said = false; return null }
+    if (this.said || now - this.since < this.settleMs) return null
+    const before = this.last.get(quality)
+    if (before !== undefined && now - before < this.repeatMs) return null
+    this.said = true
+    this.last.set(quality, now)
+    return quality
+  }
 }
 
 /** The patient's two sound choices, kept in this browser like Android keeps them on the phone. Both start on. */

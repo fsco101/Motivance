@@ -38,7 +38,7 @@ const jpeg = (canvas: HTMLCanvasElement, quality: number) => new Promise<Blob>((
 })
 
 /** Draws a picture at a size, as JPEG, lowering quality and then size until it fits under `limit`. */
-async function encode(source: CanvasImageSource, width: number, height: number, limit: number) {
+export async function encode(source: CanvasImageSource, width: number, height: number, limit: number) {
   let size = { width, height }
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const canvas = canvasOf(size.width, size.height)

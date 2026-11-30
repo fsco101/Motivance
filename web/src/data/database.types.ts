@@ -895,6 +895,21 @@ export type Database = {
           },
         ]
       }
+      demo_video_trash: {
+        Row: {
+          path: string
+          queued_at: string
+        }
+        Insert: {
+          path: string
+          queued_at?: string
+        }
+        Update: {
+          path?: string
+          queued_at?: string
+        }
+        Relationships: []
+      }
       device_tokens: {
         Row: {
           platform: string
@@ -1021,6 +1036,105 @@ export type Database = {
           },
           {
             foreignKeyName: "exercise_day_results_therapist_id_fkey"
+            columns: ["therapist_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exercise_demo_choices: {
+        Row: {
+          exercise_id: string
+          patient_id: string
+          source: string
+          updated_at: string
+        }
+        Insert: {
+          exercise_id: string
+          patient_id: string
+          source: string
+          updated_at?: string
+        }
+        Update: {
+          exercise_id?: string
+          patient_id?: string
+          source?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_demo_choices_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exercise_demo_choices_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exercise_demo_videos: {
+        Row: {
+          bytes: number | null
+          created_at: string
+          duration_ms: number
+          exercise_id: string
+          height: number
+          id: string
+          media_path: string
+          preview_bytes: number | null
+          preview_path: string
+          published_at: string | null
+          removed_at: string | null
+          therapist_id: string
+          width: number
+        }
+        Insert: {
+          bytes?: number | null
+          created_at?: string
+          duration_ms: number
+          exercise_id: string
+          height: number
+          id: string
+          media_path: string
+          preview_bytes?: number | null
+          preview_path: string
+          published_at?: string | null
+          removed_at?: string | null
+          therapist_id: string
+          width: number
+        }
+        Update: {
+          bytes?: number | null
+          created_at?: string
+          duration_ms?: number
+          exercise_id?: string
+          height?: number
+          id?: string
+          media_path?: string
+          preview_bytes?: number | null
+          preview_path?: string
+          published_at?: string | null
+          removed_at?: string | null
+          therapist_id?: string
+          width?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_demo_videos_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exercise_demo_videos_therapist_id_fkey"
             columns: ["therapist_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1552,6 +1666,7 @@ export type Database = {
           locale: string
           photo_url: string | null
           preferred_language: string
+          voice_language: string | null
         }
         Insert: {
           active?: boolean
@@ -1561,6 +1676,7 @@ export type Database = {
           locale?: string
           photo_url?: string | null
           preferred_language?: string
+          voice_language?: string | null
         }
         Update: {
           active?: boolean
@@ -1570,6 +1686,7 @@ export type Database = {
           locale?: string
           photo_url?: string | null
           preferred_language?: string
+          voice_language?: string | null
         }
         Relationships: []
       }
@@ -2355,6 +2472,42 @@ export type Database = {
         Args: { p_id: string }
         Returns: Json
       }
+      demo_video_due: {
+        Args: { p_limit?: number }
+        Returns: string[]
+      }
+      demo_video_json: {
+        Args: { v: Database["public"]["Tables"]["exercise_demo_videos"]["Row"] }
+        Returns: Json
+      }
+      demo_video_limit: {
+        Args: { p_kind: string }
+        Returns: number
+      }
+      demo_video_ms: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      demo_video_readable: {
+        Args: { p_path: string }
+        Returns: boolean
+      }
+      demo_video_removed: {
+        Args: { p_paths: string[] }
+        Returns: number
+      }
+      demo_video_usage: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      demo_video_viewer: {
+        Args: { v: Database["public"]["Tables"]["exercise_demo_videos"]["Row"] }
+        Returns: boolean
+      }
+      demo_video_writable: {
+        Args: { p_path: string }
+        Returns: boolean
+      }
       dispatch_notifications: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -2463,6 +2616,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      my_exercise_demos: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       my_notification_settings: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -2567,6 +2724,10 @@ export type Database = {
         Args: { p_user: string; p_metadata: Json }
         Returns: undefined
       }
+      publish_demo_video: {
+        Args: { p_id: string }
+        Returns: Json
+      }
       publish_prescription: {
         Args: {
           p_assignment: string
@@ -2623,6 +2784,10 @@ export type Database = {
       }
       release_therapist_bookings: {
         Args: { p_therapist: string }
+        Returns: undefined
+      }
+      remove_demo_video: {
+        Args: { p_exercise: string }
         Returns: undefined
       }
       remove_device_tokens: {
@@ -2997,6 +3162,10 @@ export type Database = {
         Args: { p_conversation: string; p_muted: boolean }
         Returns: boolean
       }
+      set_demo_choice: {
+        Args: { p_exercise: string; p_source: string }
+        Returns: undefined
+      }
       set_my_language: {
         Args: { p_language: string }
         Returns: undefined
@@ -3060,6 +3229,16 @@ export type Database = {
           p_width: number
           p_height: number
           p_duration_ms?: number
+        }
+        Returns: Json
+      }
+      start_demo_video: {
+        Args: {
+          p_id: string
+          p_exercise: string
+          p_width: number
+          p_height: number
+          p_duration_ms: number
         }
         Returns: Json
       }

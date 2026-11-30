@@ -9,6 +9,7 @@ import kotlinx.coroutines.sync.withLock
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
 import org.json.JSONObject
@@ -29,7 +30,7 @@ import java.time.OffsetDateTime
     private val allowLocalDevelopment: Boolean = BuildConfig.DEBUG,
     private val cache:SessionStore?=null,
     private val vault:SessionSecrets?=null,
-) : AuthRepository, RehabilitationRepository, AdministrationRepository, BookingRepository, NotificationRepository, ChatRepository, SessionVideoRepository, ColleagueRepository, PreferenceRepository {
+) : AuthRepository, RehabilitationRepository, AdministrationRepository, BookingRepository, NotificationRepository, ChatRepository, SessionVideoRepository, ColleagueRepository, PreferenceRepository, DemoVideoRepository, ExerciseDemoRepository {
     @Inject constructor(store:SessionStore,vault:SessionVault) : this(OkHttpClient(), BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLISHABLE_KEY,BuildConfig.DEBUG,store,vault)
     private val mutex = Mutex()
     private var access: String? = null
@@ -268,6 +269,11 @@ import java.time.OffsetDateTime
         JSONArray(call("/rest/v1/profiles?select=guide_figure&id=eq.$id",null,t,"GET")).optJSONObject(0)?.let {if(it.isNull("guide_figure")) null else GuideFigure.of(it.optString("guide_figure"))}
     }
     override suspend fun saveGuideFigure(figure:GuideFigure) {authorized {t,id -> call("/rest/v1/profiles?id=eq.$id",JSONObject().put("guide_figure",figure.wire),t,"PATCH")}}
+    /** #177: the voice-over language, on the account's own row like the model. */
+    override suspend fun loadVoiceLanguage()=authorized {t,id ->
+        JSONArray(call("/rest/v1/profiles?select=voice_language&id=eq.$id",null,t,"GET")).optJSONObject(0)?.let {if(it.isNull("voice_language")) null else VoiceLanguage.of(it.optString("voice_language"))}
+    }
+    override suspend fun saveVoiceLanguage(language:VoiceLanguage) {authorized {t,id -> call("/rest/v1/profiles?id=eq.$id",JSONObject().put("voice_language",language.code),t,"PATCH")}}
     override suspend fun loadColleagueSharing()=authorized {t,_ -> JSONObject(call("/rest/v1/rpc/my_colleague_sharing",JSONObject(),t)).optBoolean("granted")}
     override suspend fun setColleagueSharing(granted:Boolean)=authorized {t,_ -> JSONObject(call("/rest/v1/rpc/set_colleague_sharing",JSONObject().put("p_granted",granted),t)).optBoolean("granted")}
     override suspend fun setLink(therapist:String,patient:String,active:Boolean) {authorized {t,_ -> call("/rest/v1/rpc/admin_set_link",JSONObject().put("p_therapist",therapist).put("p_patient",patient).put("p_active",active),t)}}
@@ -349,6 +355,36 @@ import java.time.OffsetDateTime
         val signed=JSONObject(storage("/storage/v1/object/sign/$VIDEO_BUCKET/$path",JSONObject().put("expiresIn",seconds).toString().toRequestBody("application/json".toMediaType()),token)).getString("signedURL")
         baseUrl.trimEnd('/')+"/storage/v1"+signed
     }
+    // #178: the therapist's own demonstration videos, in their own private bucket.
+    override suspend fun loadDemoVideos()=authorized {token,_ ->
+        DemoVideoJson.list(JSONArray(call("/rest/v1/exercise_demo_videos?select=${DemoVideoJson.SELECT}",null,token,"GET")))
+    }
+    override suspend fun startDemoVideo(id:String,exerciseId:String,width:Int,height:Int,durationMs:Long)=authorized {token,_ ->
+        ChatJson.places(call("/rest/v1/rpc/start_demo_video",JSONObject().put("p_id",id).put("p_exercise",exerciseId).put("p_width",width).put("p_height",height)
+            .put("p_duration_ms",durationMs),token))
+    }
+    /** Streamed from the file, so a 50 MB video is never held in memory whole. */
+    override suspend fun uploadDemoFile(path:String,file:String,mime:String) {
+        authorized {token,_ -> storage("/storage/v1/object/$DEMO_BUCKET/$path",java.io.File(file).asRequestBody(mime.toMediaType()),token,upload=true)}
+    }
+    override suspend fun publishDemoVideo(id:String)=authorized {token,_ ->
+        val result=JSONObject(call("/rest/v1/rpc/publish_demo_video",JSONObject().put("p_id",id),token))
+        result.optString("refused").takeIf {it.isNotBlank()}?.let {throw RemoteFailure(400,it)}
+        DemoVideoJson.video(result)
+    }
+    /** #180: the patient's prescriptions that have a video from their own therapist, with their choice. */
+    override suspend fun loadMyExerciseDemos()=authorized {token,_ ->
+        val rows=JSONArray(call("/rest/v1/rpc/my_exercise_demos",JSONObject(),token))
+        (0 until rows.length()).map {val j=rows.getJSONObject(it)
+            ExerciseDemo(j.getString("prescription_version_id"),j.getString("exercise_id"),DemoVideoJson.video(j.getJSONObject("video")),
+                if(j.isNull("choice")) null else DemoChoice.of(j.getString("choice")))}
+    }
+    override suspend fun setDemoChoice(exerciseId:String,choice:DemoChoice) {authorized {token,_ -> call("/rest/v1/rpc/set_demo_choice",JSONObject().put("p_exercise",exerciseId).put("p_source",choice.wire),token)}}
+    override suspend fun removeDemoVideo(exerciseId:String) {authorized {token,_ -> call("/rest/v1/rpc/remove_demo_video",JSONObject().put("p_exercise",exerciseId),token)}}
+    override suspend fun demoVideoLink(path:String,seconds:Int)=authorized {token,_ ->
+        val signed=JSONObject(storage("/storage/v1/object/sign/$DEMO_BUCKET/$path",JSONObject().put("expiresIn",seconds).toString().toRequestBody("application/json".toMediaType()),token)).getString("signedURL")
+        baseUrl.trimEnd('/')+"/storage/v1"+signed
+    }
     /** Storage takes raw files, so it has its own call. Paths come from the server and are checked before they are used. */
     private suspend fun storage(path:String,body:RequestBody,bearer:String,upload:Boolean=false,cacheControl:String?=null):String = withContext(Dispatchers.IO) {
         requireSafeBase()
@@ -420,11 +456,12 @@ private fun JSONObject.text(key:String):String?=if(isNull(key)) null else getStr
 
 private const val CHAT_BUCKET="chat-media"
 private const val VIDEO_BUCKET="session-videos"
+private const val DEMO_BUCKET="exercise-demo-videos"
 /**
  * conversation/attachment/media.ext or preview.jpg under the chat bucket, or patient/video/media.mp4 or preview.jpg under the session
  * video bucket (#129), for upload or for a link; or a profile photo upload.
  */
-private val STORAGE_PATH=Regex("/storage/v1/object/((sign/)?chat-media/[0-9a-f-]{36}/[0-9a-f-]{36}/(media\\.(jpg|webp|mp4|webm)|preview\\.jpg)|(sign/)?session-videos/[0-9a-f-]{36}/[0-9a-f-]{36}/(media\\.mp4|preview\\.jpg)|avatars/[0-9a-f-]{36}/[0-9a-f]{32}\\.webp)")
+private val STORAGE_PATH=Regex("/storage/v1/object/((sign/)?chat-media/[0-9a-f-]{36}/[0-9a-f-]{36}/(media\\.(jpg|webp|mp4|webm)|preview\\.jpg)|(sign/)?(session-videos|exercise-demo-videos)/[0-9a-f-]{36}/[0-9a-f-]{36}/(media\\.mp4|preview\\.jpg)|avatars/[0-9a-f-]{36}/[0-9a-f]{32}\\.webp)")
 private const val AVATAR_BUCKET="avatars"
 private const val PHOTO_MIME="image/webp"
 /** Every photo gets a new name, so a stored file never changes and can be cached for a year. */

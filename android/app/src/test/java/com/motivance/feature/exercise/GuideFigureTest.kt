@@ -23,6 +23,8 @@ class GuideFigureTest {
         val saved=mutableListOf<GuideFigure>()
         override suspend fun loadGuideFigure()=stored
         override suspend fun saveGuideFigure(figure:GuideFigure) {if(refuse) throw RemoteFailure(503); saved+=figure; stored=figure}
+        override suspend fun loadVoiceLanguage():com.motivance.domain.VoiceLanguage?=null
+        override suspend fun saveVoiceLanguage(language:com.motivance.domain.VoiceLanguage) {}
     }
     private class Memory:GuideFigureCache {
         val values=mutableMapOf<String,GuideFigure>()

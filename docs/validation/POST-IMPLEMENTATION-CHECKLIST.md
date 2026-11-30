@@ -425,6 +425,31 @@ Automated: `supabase/tests/guide_figure.test.sql`; Android `GuideFigureTest` and
 - [ ] #179: On a physical phone, choose Female in Profile with TalkBack at twice the font size in Filipino, confirm Home, the exercise list and the session show her, then open the web app on the same account and confirm it matches. Repeat the reverse, and check that the phone keeps the choice in airplane mode.
 - [ ] #179: The owner reviews both drawings and the wording, and decides whether to ask patients the first time they open an exercise.
 
+## Tagalog voice-over (#177, 2026-11-30)
+
+Automated: `supabase/tests/voice_language.test.sql`; Android `NarrationTest` and the Compose `VoiceLanguageCardTest` (English, and Filipino at twice the font size); web `narration.test.ts` and `web/tests/e2e/voice-language.spec.ts` (stand-in browser voices with and without Tagalog; nothing spoken aloud). Built on the owner's starting points, still open in #177: device voices rather than recorded clips, the option labelled "Tagalog", the choice kept on the account, and instructions read only on Listen. Positioning guidance is checked by unit tests of its timing rules; no automated test hears it during a real camera session. The hosted database needs `202611300002_voice_language.sql` before this reaches the live site.
+
+- [ ] #177: On a physical phone with Google's Filipino voice installed, choose Tagalog while the app is in English, run a prescribed session, and listen to Listen, the positioning guidance (step out of view, lean the trunk) and the repetition results. Repeat on a phone without a Tagalog voice: the card says so, Get a Tagalog voice opens the download, and everything is spoken in English meanwhile.
+- [ ] #177: In Chrome and Edge on Windows and on a Mac, with and without a Filipino system voice, do the same on the web.
+- [ ] #177: A native Tagalog speaker reviews every spoken line (cues, guidance messages, and the catalogue's Filipino instructions) as heard from the device voices, and the owner decides whether recorded clips are needed.
+- [ ] #177: A therapist judges whether spoken guidance helps or distracts during a real session, and whether the 1.5 s and 10 s timings suit patients.
+
+## Therapist demonstration videos (#178, 2026-11-30)
+
+Automated: `supabase/tests/demo_videos.test.sql` (who can watch, limits, replace, remove, refusal); web `plan.test.ts` and `web/tests/e2e/demo-videos.spec.ts` (add, watch, a refusal, replace, remove, who sees it, Filipino; the browser's conversion stood in for), and a one-off check that the real Mediabunny conversion turns a 1920×1080 MP4 into 1280×720 with a still in Chromium; Android `DemoVideoTest`, the Compose `DemoVideosScreenTest` (Filipino at twice the font size) and `SessionVideoPrepareTest` (the real Transformer conversion at 720p on the emulator). Built on the owner's starting points, still open in #178: 2 minutes and 50 MB at 720p, kept on the phone only while uploading, no administrator or colleague access, and no mirroring. The patient's side, choosing the video or the animation, is #180. The hosted database needs `202611300003_demo_videos.sql`.
+
+- [ ] #178: On a physical phone, as a therapist, record a demonstration in the app (the camera asked for the first time), and choose a long clip from the gallery; confirm both are made smaller, upload, play back from Watch, and that a clip over two minutes is cut. Replace one and remove one.
+- [ ] #178: In Chrome, Edge and Safari, upload a phone video (portrait, with sound), a screen recording and a non-video file; confirm the conversion, the refusal wording and playback.
+- [ ] #178: A privacy review of the notice ("Never show another patient") and of whether therapists need to confirm consent for anyone else filmed.
+- [ ] #178: Run `python scripts/cleanup_chat_media.py --target hosted` after replacing a video and confirm the old files are removed.
+
+## Demonstration source (#180, 2026-11-30)
+
+Automated: `supabase/tests/demo_choices.test.sql`; web `source.test.ts` and `web/tests/e2e/demo-source.spec.ts` (a real one-second MP4 played from the private bucket, muted; choice remembered across reloads; a link that fails and a file that fails to load both fall back without retrying; removal hides the choice; Filipino); Android `DemoSourceTest`, `ExerciseDemoTest` and the Compose `DemoSourceCardTest` (a real device recording plays with its Sound button; a missing file falls back). Built on the owner's starting points, still open in #180: the choice is kept on the account, the video shows first, and the therapist cannot mark a recommended source. Android plays the video only with a connection; offline it shows the animation with the note. The hosted database needs `202611300004_demo_choices.sql`.
+
+- [ ] #180: On a physical phone and in a browser, follow a real therapist video through a session, switch to the animated guide and back, then open the same exercise on the other app and confirm the choice matches. Turn the connection off and confirm the animation and the note, and that Start still works.
+- [ ] #180: With TalkBack and a screen reader, confirm the choice reads as two options with the selected one announced, the video's Sound control is reachable, and nothing plays sound until asked.
+
 ## Recording results
 
 For each check record tester/date, app commit/version, device/OS, setup, expected/actual result and de-identified evidence. Store reports in `docs/validation/`. Keep private camera/participant images out of the public repository. Open corrective issues for failures and update sprint JSON with executed evidence; do not mark a deferred physical check as passed by substituting a unit test.

@@ -21,6 +21,7 @@ A patient can turn on **Record this session** before an exercise. It is off for 
 | Which video belongs to which sessions, and the agreement | The app's own preferences, per account | Kept across sign-out; a pointer only, never the video |
 | A copy the patient sends in a conversation | As for any chat video: made smaller first, `chat-media`, removed 15 days after sending | The phone's gallery copy is not affected |
 | A copy shared with the therapist (#129) | Made smaller on the phone (480p, about 500 kbps, the first five minutes), then the private bucket `session-videos`, with a row in `session_videos` | 15 days from sharing, or at once when the patient stops sharing. After that no link is issued, and `scripts/cleanup_chat_media.py` removes the file. The phone's gallery copy is not affected |
+| A therapist's demonstration video (#178) | Made smaller on the phone or in the browser (720p, about 2.5 Mbps, the first two minutes), then the private bucket `exercise-demo-videos`, with a row in `exercise_demo_videos` | Until the therapist replaces or removes it. Then no link is issued, and `scripts/cleanup_chat_media.py` removes the file. Seen only by the therapist and their linked patients with that exercise |
 
 Before Android 10 the gallery is a shared folder, so the app asks for the storage permission (declared only up to Android 9) when recording is turned on there.
 

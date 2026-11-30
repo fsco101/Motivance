@@ -28,8 +28,10 @@ import { MoveClosedView, RescheduleView } from './RescheduleView'
 import { ConnectPanel, PrivacyPanel, type PrivacyState } from './PatientCareView'
 import { PatientExercisesView } from './PatientExercisesView'
 import { GuideFigurePanel } from './GuideFigurePanel'
+import { VoiceLanguagePanel } from './VoiceLanguagePanel'
+import { voiceLanguageKey } from '@/features/exercise/coach/useVoiceLanguage'
 import { guideFigureKey, useGuideFigure } from '@/features/exercise/guide/useGuideFigure'
-import { loadGuideFigure, saveGuideFigure } from '@/data/preferences'
+import { loadGuideFigure, loadVoiceLanguage, saveGuideFigure, saveVoiceLanguage } from '@/data/preferences'
 import { PatientHomeView, type PatientHome } from './PatientHomeView'
 import { UseThePhone } from './UseThePhone'
 import { cameraSupport } from '@/features/exercise/pose/support'
@@ -245,7 +247,7 @@ export function PatientProgressPage() {
 }
 
 export function PatientProfilePage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { userId } = useSignedIn()
   const client = useQueryClient()
   const privacy = useQuery({
@@ -258,6 +260,7 @@ export function PatientProfilePage() {
   const messages = useChatAgreement(true)
   const sharing = useQuery({ queryKey: ['colleague-sharing', userId], queryFn: () => loadColleagueSharing(supabase()) })
   const figure = useQuery({ queryKey: guideFigureKey(userId), queryFn: () => loadGuideFigure(supabase(), userId), staleTime: Infinity })
+  const voice = useQuery({ queryKey: voiceLanguageKey(userId), queryFn: () => loadVoiceLanguage(supabase(), userId), staleTime: Infinity })
   // Reports the result here, so the panels only have to show they are working.
   const act = async (work: () => Promise<void>, done: string) => {
     try {
@@ -281,6 +284,8 @@ export function PatientProfilePage() {
           t(granted ? 'colleagues.sharingTurnedOn' : 'colleagues.sharingTurnedOff'))} />
         <GuideFigurePanel load={asLoad(figure)} onChange={(chosen) => act(async () => { await saveGuideFigure(supabase(), userId, chosen); await client.invalidateQueries({ queryKey: guideFigureKey(userId) }) },
           t('guideFigure.saved'))} />
+        <VoiceLanguagePanel load={asLoad(voice)} appLanguage={i18n.language === 'fil' ? 'fil' : 'en'} onChange={(chosen) => act(async () => { await saveVoiceLanguage(supabase(), userId, chosen); await client.invalidateQueries({ queryKey: voiceLanguageKey(userId) }) },
+          t('voiceLanguage.saved'))} />
       </div>
     </>
   )

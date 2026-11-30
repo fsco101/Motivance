@@ -53,6 +53,8 @@ interface ChatMediaStore {
     suspend fun prepare(owner:String,uri:String,onProgress:(Float)->Unit):MediaDraft
     /** A session recording made smaller for sharing with the therapist (#129): 480p, its first five minutes, about 500 kbps. */
     suspend fun prepareSessionVideo(owner:String,uri:String,onProgress:(Float)->Unit):MediaDraft {throw UnsupportedOperationException()}
+    /** A therapist's demonstration video (#178): 720p, its first two minutes, about 2.5 Mbps, with its sound. */
+    suspend fun prepareDemoVideo(owner:String,uri:String,onProgress:(Float)->Unit):MediaDraft {throw UnsupportedOperationException()}
     suspend fun read(path:String):ByteArray
     /** Once sent, the files become the phone's copy of that message. */
     suspend fun keep(owner:String,id:String,draft:MediaDraft)
@@ -95,6 +97,17 @@ interface ChatMediaStore {
         val name=UUID.randomUUID().toString()
         val out=folder("session-share",owner)
         return video(uri.toUri(),File(out,"$name.mp4"),File(out,"$name-preview.jpg"),onProgress,SESSION_VIDEO)
+    }
+
+    override suspend fun prepareDemoVideo(owner:String,uri:String,onProgress:(Float)->Unit):MediaDraft {
+        val name=UUID.randomUUID().toString()
+        val out=folder("demo-upload",owner)
+        val source=uri.toUri()
+        try {return video(source,File(out,"$name.mp4"),File(out,"$name-preview.jpg"),onProgress,DEMO_VIDEO)}
+        finally {
+            // A video recorded in the app was only a step on the way: once made smaller, the original goes.
+            if(source.authority=="${context.packageName}.files") withContext(Dispatchers.IO) {runCatching {context.contentResolver.delete(source,null,null)}}
+        }
     }
 
     override suspend fun read(path:String)=withContext(Dispatchers.IO) {File(path).readBytes()}
@@ -168,10 +181,12 @@ interface ChatMediaStore {
     // Video: 480p H.264 with AAC sound, then a still from its first frame. For chat, about 1 Mbps and the first 30 seconds; a
     // shared session video (#129) is about 500 kbps and keeps its first five minutes.
 
-    private class VideoLimits(val longestMs:Long,val bits:Int,val bytes:Long)
+    private class VideoLimits(val longestMs:Long,val bits:Int,val bytes:Long,val plan:(Int,Int,Long)->VideoPlan)
     private companion object {
-        val CHAT_VIDEO=VideoLimits(MediaLimits.VIDEO_MS,MediaLimits.VIDEO_BITS,MediaLimits.VIDEO)
-        val SESSION_VIDEO=VideoLimits(SessionVideoLimits.VIDEO_MS,SessionVideoLimits.VIDEO_BITS,SessionVideoLimits.VIDEO)
+        val CHAT_VIDEO=VideoLimits(MediaLimits.VIDEO_MS,MediaLimits.VIDEO_BITS,MediaLimits.VIDEO) {w,h,ms -> videoPlan(w,h,ms,MediaLimits.VIDEO_MS)}
+        val SESSION_VIDEO=VideoLimits(SessionVideoLimits.VIDEO_MS,SessionVideoLimits.VIDEO_BITS,SessionVideoLimits.VIDEO) {w,h,ms -> videoPlan(w,h,ms,SessionVideoLimits.VIDEO_MS)}
+        // A demonstration is watched closely, so it keeps 720p (#178).
+        val DEMO_VIDEO=VideoLimits(DemoVideoLimits.VIDEO_MS,DemoVideoLimits.VIDEO_BITS,DemoVideoLimits.VIDEO,::demoVideoPlan)
     }
 
     @OptIn(UnstableApi::class)
@@ -189,7 +204,7 @@ interface ChatMediaStore {
                 } catch(_:Exception) {throw MediaProblem("chat_media_unreadable")} finally {release()}
             }
         }
-        val plan=runCatching {videoPlan(width,height,length,limits.longestMs)}.getOrElse {throw MediaProblem("chat_media_unreadable")}
+        val plan=runCatching {limits.plan(width,height,length)}.getOrElse {throw MediaProblem("chat_media_unreadable")}
         val result=withContext(Dispatchers.Main) {
             coroutineScope {
                 var transformer:Transformer?=null

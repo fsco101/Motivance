@@ -16,3 +16,15 @@ export async function loadGuideFigure(db: Db, account: string): Promise<GuideFig
 export async function saveGuideFigure(db: Db, account: string, figure: GuideFigure) {
   must(await db.from('profiles').update({ guide_figure: figure }).eq('id', account))
 }
+
+/** The patient's voice-over language (#177): 'en' or 'fil', kept on the account like the model. Null until chosen. */
+export async function loadVoiceLanguage(db: Db, account: string): Promise<'en' | 'fil' | null> {
+  const { data, error } = await db.from('profiles').select('voice_language').eq('id', account).maybeSingle()
+  if (error) throw error
+  const value = data?.voice_language
+  return value === 'en' || value === 'fil' ? value : null
+}
+
+export async function saveVoiceLanguage(db: Db, account: string, language: 'en' | 'fil') {
+  must(await db.from('profiles').update({ voice_language: language }).eq('id', account))
+}

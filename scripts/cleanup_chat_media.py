@@ -25,10 +25,12 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 # Each bucket: what to call its files, its database functions, and the only shape of path ever sent to the delete call.
-# Chat media are conversation/attachment/media.ext or preview.jpg; session videos are patient/video/media.mp4 or preview.jpg.
+# Chat media are conversation/attachment/media.ext or preview.jpg; session videos are patient/video/media.mp4 or preview.jpg;
+# therapist demonstration videos (#178) are therapist/video/media.mp4 or preview.jpg.
 KINDS = (
     ('chat file(s)', 'chat-media', 'chat_media', re.compile(r'[0-9a-f-]{36}/[0-9a-f-]{36}/(media\.(jpg|webp|mp4|webm)|preview\.jpg)')),
     ('session video file(s)', 'session-videos', 'session_video', re.compile(r'[0-9a-f-]{36}/[0-9a-f-]{36}/(media\.mp4|preview\.jpg)')),
+    ('demonstration video file(s)', 'exercise-demo-videos', 'demo_video', re.compile(r'[0-9a-f-]{36}/[0-9a-f-]{36}/(media\.mp4|preview\.jpg)')),
 )
 
 
