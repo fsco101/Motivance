@@ -5,6 +5,7 @@ import { publishPrescription } from '../../src/data/therapist'
 import { loadCatalogue } from '../../src/data/workspace'
 import { fakeBodyAndVoice } from '../support/camera'
 import { createUser, link, removeUsers, signedIn, sql, type TestUser } from '../support/stack'
+import { confirmSafety } from '../support/safety'
 
 /**
  * A full exercise session on the web (#137) against the local backend: Start from Exercises, consent, measure, finish,
@@ -57,6 +58,7 @@ test('a patient does today\'s exercise in the browser, and it is saved like a ph
   await expect(page.getByRole('button', { name: /the guide$/ })).toHaveCount(0)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.getByRole('button', { name: 'Open camera' }).click()
+  await confirmSafety(page)
   // A patient who was never asked is asked to record as the session opens (#175); Not now leaves this session unrecorded.
   const ask = page.getByRole('dialog', { name: 'Record your sessions?' })
   await expect(ask).toContainText('Your therapist can watch how you move')
@@ -67,6 +69,7 @@ test('a patient does today\'s exercise in the browser, and it is saved like a ph
   await page.getByRole('switch', { name: /Voice on/ }).click()
   await page.reload()
   await page.getByRole('button', { name: 'Open camera' }).click()
+  await confirmSafety(page)
   await page.getByRole('button', { name: 'Allow camera access' }).click()
   await expect(page.getByRole('switch', { name: /Voice off/ })).toHaveAttribute('aria-checked', 'false')
   await page.getByRole('switch', { name: /Voice off/ }).click()

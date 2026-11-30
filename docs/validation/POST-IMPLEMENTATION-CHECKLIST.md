@@ -409,6 +409,14 @@ Automated: `supabase/tests/therapist_colleagues.test.sql`, `web/tests/e2e/collea
 - [ ] #173: With a real patient, turn sharing on and off in Profile on Android and the web at twice the font size in Filipino and with TalkBack and a screen reader, and confirm the own therapist's "Colleagues who can see progress" updates.
 - [ ] #173: As an administrator on Android and the web, link two therapists and end the link; confirm the activity feed records it.
 
+## Before you start safety checklist (#181, 2026-11-30)
+
+Automated: Android `SafetyCheckTest` and the Compose `BeforeYouStartTest` (English, and Filipino at twice the font size with 48 dp actions); web `safety.test.ts` and `web/tests/e2e/safety-check.spec.ts` (axe, English and Filipino, local stack only). Built on the owner's starting points, still open in #181: the patient may Continue anyway after the warning, it is asked each time the camera is opened for a prescribed exercise, and the answers are not recorded. This is not clinical validation.
+
+- [ ] #181: A therapist reviews the three items, the warning and the Filipino wording, and in particular whether "My blood pressure is within a safe range" suits patients who cannot measure it at home.
+- [ ] #181: On a physical phone at twice the font size in Filipino and with TalkBack, open a prescribed exercise, leave an item unchecked, and confirm the warning is read once with what is unchecked; try Rest for now, Message my therapist (with messages turned on, and confirm it is absent with them off) and Continue anyway. Repeat in airplane mode.
+- [ ] #181: In a browser with a screen reader and keyboard only, do the same on the web.
+
 ## Recording results
 
 For each check record tester/date, app commit/version, device/OS, setup, expected/actual result and de-identified evidence. Store reports in `docs/validation/`. Keep private camera/participant images out of the public repository. Open corrective issues for failures and update sprint JSON with executed evidence; do not mark a deferred physical check as passed by substituting a unit test.

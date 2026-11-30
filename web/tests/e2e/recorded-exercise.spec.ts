@@ -7,6 +7,7 @@ import { publishPrescription } from '../../src/data/therapist'
 import { loadCatalogue } from '../../src/data/workspace'
 import { framePath, makeExerciseVideo, TOTAL_FRAMES, VIDEO, videoDir } from '../support/exerciseVideo'
 import { createUser, link, removeUsers, signedIn, sql, type TestUser } from '../support/stack'
+import { confirmSafety } from '../support/safety'
 
 /**
  * The web camera regression (#141). Chromium's fake camera plays a recorded exercise (tests/support/exerciseVideo.ts),
@@ -69,6 +70,7 @@ test('the browser runs a both-sides session on the recording with real MediaPipe
     await page.goto('/patient/exercises')
     await page.getByRole('button', { name: 'Start exercise' }).first().click()
     await page.getByRole('button', { name: 'Open camera' }).click()
+    await confirmSafety(page)
     await page.getByRole('button', { name: 'Allow camera access' }).click()
     await expect(page.getByText('Tracking ready. Use a controlled movement.')).toBeVisible({ timeout: 60_000 })
     await page.getByLabel(/I consent to saving movement summaries/).check()

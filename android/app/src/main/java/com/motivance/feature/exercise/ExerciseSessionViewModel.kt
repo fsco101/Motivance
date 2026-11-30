@@ -45,6 +45,8 @@ data class ExerciseSessionState(
     val video:SessionVideo?=null,
     /** A recording is being finished and saved to the gallery. */
     val videoSaving:Boolean=false,
+    /** The patient went through "Before you start" for this run of a prescribed exercise (#181). */
+    val safetyConfirmed:Boolean=false,
 )
 @HiltViewModel class ExerciseSessionViewModel @Inject constructor(private val store:SessionStore,@ApplicationContext private val context:Context,private val toasts:Toaster=Toaster()):ViewModel() {
     private val mutable=MutableStateFlow(ExerciseSessionState())
@@ -145,8 +147,10 @@ data class ExerciseSessionState(
     fun usePrescription(p:CachedPrescription) {
         if(mutable.value.id!=null || mutable.value.switching!=null) return
         val rules=prescribed(p) ?: return
-        engine=MovementAssessment(rules); mutable.value=mutable.value.copy(rules=rules,metrics=engine.snapshot,error=false)
+        engine=MovementAssessment(rules); mutable.value=mutable.value.copy(rules=rules,metrics=engine.snapshot,error=false,safetyConfirmed=false)
     }
+    /** "Before you start" is done for this run; the camera setup follows. */
+    fun confirmSafety() {mutable.value=mutable.value.copy(safetyConfirmed=true)}
     fun frame(people:List<List<Landmark>>,width:Int,height:Int,time:Long) {
         if(owner.isBlank() || mutable.value.saving || mutable.value.saved) return
         val before=engine.snapshot
@@ -333,6 +337,6 @@ data class ExerciseSessionState(
         val current=mutable.value
         val rules=assigned(current.cached,current.rules.prescriptionVersionId) ?: ExerciseRules()
         engine=MovementAssessment(rules)
-        mutable.value=current.copy(id=null,rules=rules,metrics=engine.snapshot,saved=false,error=false,result=null,startRefused=false,switching=null,sides=emptyList(),video=null)
+        mutable.value=current.copy(id=null,rules=rules,metrics=engine.snapshot,saved=false,error=false,result=null,startRefused=false,switching=null,sides=emptyList(),video=null,safetyConfirmed=false)
     }
 }

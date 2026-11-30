@@ -66,6 +66,7 @@ import com.motivance.feature.auth.*
 import com.motivance.feature.booking.*
 import com.motivance.feature.notifications.*
 import com.motivance.feature.exercise.CameraPrototype
+import com.motivance.feature.exercise.BeforeYouStart
 import com.motivance.feature.exercise.SessionVideo
 import com.motivance.feature.exercise.AskToRecord
 import com.motivance.feature.colleagues.*
@@ -352,7 +353,18 @@ private const val NOTIFICATION_CHECK_MS=60_000L
         }
         else Column(Modifier.widthIn(max=720.dp).fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal=20.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(20.dp)) {
             when(page) {
-                "SETUP" -> CameraSetup(local.rules) { route="CAMERA" }
+                // Opening the camera for a prescribed exercise first asks "Before you start" (#181), as on the web; the camera check
+                // and demonstrations do not. It is asked again for each new run.
+                "SETUP" -> {
+                    val needsSafety=!local.rules.demo && local.id==null && !local.safetyConfirmed
+                    var asking by rememberSaveable(local.rules.prescriptionVersionId) {mutableStateOf(false)}
+                    if(asking && needsSafety) {
+                        val therapistChat=chatState.conversations.firstOrNull {it.asPatient && it.open}
+                            ?.takeIf {actualRole==UserRole.PATIENT && chatState.consent?.granted==true}
+                        BeforeYouStart({exercise.confirmSafety(); route="CAMERA"},{route="HOME"},therapistChat?.let {c -> {openConversationWith(c.otherId)}})
+                    }
+                    else CameraSetup(local.rules) {if(needsSafety) asking=true else route="CAMERA"}
+                }
                 "CHECK_COMPLETE" -> SessionComplete(local.saved,local.metrics.completed,local.rules.targetRepetitions,local.metrics.romDegrees,
                     local.metrics.incomplete,local.metrics.durationMs,connected.outbox.firstOrNull {it.sessionId==local.id}?.state,local.sides,
                     again={exercise.newSession(); route="SETUP"},history={route="LOCAL_HISTORY"},done={route=if(auth.session!=null) "HOME" else "LANDING"}) {

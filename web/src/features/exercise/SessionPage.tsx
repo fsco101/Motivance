@@ -27,6 +27,7 @@ import { BigCount, CameraPicture, ExerciseModeFrame, ExitButton, FullscreenButto
 import { cameraSupport } from './pose/support'
 import { SessionController, type SessionState, type SideResult } from './session/controller'
 import { sideRemainingMs } from './session/sideSet'
+import { BeforeYouStart } from './safety/BeforeYouStart'
 import { RecordConsentDialog, SessionVideoPanel, useRecordChoice, useRecordingSupport, useSessionRecording } from './video/SessionVideo'
 
 const degrees = (value: number | null) => (value !== null && Number.isFinite(value) ? `${value.toFixed(1)}°` : '—')
@@ -38,7 +39,9 @@ export function ExerciseSessionPage({ base }: { base: string }) {
   const { versionId = '' } = useParams()
   const support = useMemo(() => cameraSupport(), [])
   const exercise = useQuery({ queryKey: ['patient', 'session', userId, versionId, i18n.language], queryFn: () => loadSessionRules(supabase(), userId, versionId, i18n.language), staleTime: Infinity })
-  const [step, setStep] = useState<'setup' | 'live'>('setup')
+  const navigate = useNavigate()
+  // "Before you start" comes between the setup and the camera, each time the camera is opened from here (#181).
+  const [step, setStep] = useState<'setup' | 'safety' | 'live'>('setup')
   usePreparedTracking()
   const back = <ButtonLink to={`${base}/exercises`} variant="secondary">{t('session.back')}</ButtonLink>
   if (!support.ok) return <NarrowPage><PageHeader title={t('session.title')} /><UsePhoneInstead message={t('camera.trackingFailed')} /></NarrowPage>
@@ -47,10 +50,16 @@ export function ExerciseSessionPage({ base }: { base: string }) {
   if (!exercise.data) return <NarrowPage><PageHeader title={t('session.title')} /><Panel><p className="mb-4 max-w-[60ch]">{t('session.notFound')}</p>{back}</Panel></NarrowPage>
   const { rules, name } = exercise.data
   if (step === 'live') return <LiveSession rules={rules} name={name} owner={userId} base={base} />
+  if (step === 'safety') return (
+    <>
+      <PageHeader title={name} description={t('session.title')} />
+      <BeforeYouStart base={base} onReady={() => setStep('live')} onBack={() => navigate(base)} />
+    </>
+  )
   return (
     <>
       <PageHeader title={name} description={t('session.title')} />
-      <Setup exercise={exercise.data} onOpen={() => setStep('live')} back={back} />
+      <Setup exercise={exercise.data} onOpen={() => setStep('safety')} back={back} />
     </>
   )
 }
