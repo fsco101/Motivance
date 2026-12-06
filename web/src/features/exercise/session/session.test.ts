@@ -93,7 +93,7 @@ describe('prescribedRules', () => {
     expect(prescribedRules(prescription({ side: 'up' }))).toBeNull()
     expect(prescribedRules(prescription({ maximum_degrees: 25 }))).toBeNull()
     expect(prescribedRules(prescription({ exercise_versions: { id: 'x', algorithm_key: 'squat-v9', definition: {} } }))).toBeNull()
-    expect(prescribedRules(prescription({ exercise_versions: { id: 'x', algorithm_key: 'joint-angle-v1', definition: { measurement_convention: '2d_joint_degrees', measured_joint: 'NECK', name: 'n', instructions_en: 'x' } } }))).toBeNull()
+    expect(prescribedRules(prescription({ exercise_versions: { id: 'x', algorithm_key: 'joint-angle-v1', definition: { measurement_convention: '2d_joint_degrees', measured_joint: 'NOSE', name: 'n', instructions_en: 'x' } } }))).toBeNull()
   })
   it('keeps instructions only in English when there is no Filipino', () => {
     expect(prescribedRules(prescription({}, { instructions: { en: 'Old style.' }, instructions_en: '' }))).not.toBeNull()

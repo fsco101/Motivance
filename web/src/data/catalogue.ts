@@ -1,5 +1,7 @@
-export type Joint = 'SHOULDER' | 'ELBOW' | 'WRIST' | 'HIP' | 'KNEE' | 'ANKLE'
-export const JOINTS: readonly Joint[] = ['SHOULDER', 'ELBOW', 'WRIST', 'HIP', 'KNEE', 'ANKLE']
+export type Joint = 'SHOULDER' | 'ELBOW' | 'WRIST' | 'HIP' | 'KNEE' | 'ANKLE' | 'NECK'
+export const JOINTS: readonly Joint[] = ['SHOULDER', 'ELBOW', 'WRIST', 'HIP', 'KNEE', 'ANKLE', 'NECK']
+/** The joints a therapist can pick for their own exercise or as a visual focus. The neck is for built-in exercises only. */
+export const LIMB_JOINTS: readonly Joint[] = ['SHOULDER', 'ELBOW', 'WRIST', 'HIP', 'KNEE', 'ANKLE']
 
 export const CUSTOM_ALGORITHM = 'joint-angle-v1'
 export const CATALOGUE_SELECT = 'id,version,algorithm_key,definition,exercises(id,owner_id)'

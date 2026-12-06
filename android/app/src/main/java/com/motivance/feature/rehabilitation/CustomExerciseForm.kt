@@ -33,7 +33,7 @@ import java.util.UUID
                 label={Text(stringResource(R.string.custom_exercise_name))})
             Text(stringResource(R.string.custom_exercise_joint),style=MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                BodyJoint.entries.forEach {item ->
+                BodyJoint.LIMBS.forEach {item ->
                     val selected=joint==item
                     FilterChip(selected,{joint=item; changed()},enabled=enabled,label={Text(stringResource(item.label()))},
                         leadingIcon=if(selected) {{Icon(Icons.Default.Check,null,Modifier.size(18.dp))}} else null)

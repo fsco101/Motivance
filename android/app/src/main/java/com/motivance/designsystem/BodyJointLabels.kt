@@ -14,6 +14,7 @@ internal fun BodyJoint.label()=when(this) {
     BodyJoint.HIP -> R.string.skeleton_hip
     BodyJoint.KNEE -> R.string.skeleton_knee
     BodyJoint.ANKLE -> R.string.skeleton_ankle
+    BodyJoint.NECK -> R.string.skeleton_neck
 }
 
 /** Where this joint's measurement starts, so a therapist can choose sensible target angles. */

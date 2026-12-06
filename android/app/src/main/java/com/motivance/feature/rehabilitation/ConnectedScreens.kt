@@ -374,7 +374,7 @@ internal fun RehabAction.loadingLabel()=when(this) {
         }
         Text(stringResource(R.string.prescription_focus),style=MaterialTheme.typography.labelLarge,modifier=Modifier.padding(top=4.dp))
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-            (listOf("" to R.string.focus_automatic)+BodyJoint.entries.map {it.name to it.label()}).forEach {(value,label) ->
+            (listOf("" to R.string.focus_automatic)+BodyJoint.LIMBS.map {it.name to it.label()}).forEach {(value,label) ->
                 val selected=focusJoint==value
                 FilterChip(selected,{focusJoint=value; changed()},enabled=enabled,label={Text(stringResource(label))},
                     leadingIcon=if(selected) {{Icon(Icons.Default.Check,null,Modifier.size(18.dp))}} else null)

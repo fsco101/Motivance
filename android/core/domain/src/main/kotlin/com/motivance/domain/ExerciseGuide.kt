@@ -61,6 +61,7 @@ private fun anatomical(joint:BodyJoint)=when(joint) {
     BodyJoint.HIP -> 0.0..120.0
     BodyJoint.KNEE -> 0.0..130.0
     BodyJoint.ANKLE -> 60.0..125.0
+    BodyJoint.NECK -> 0.0..70.0
 }
 private fun typical(joint:BodyJoint)=when(joint) {
     BodyJoint.SHOULDER -> 15.0 to 110.0
@@ -69,6 +70,7 @@ private fun typical(joint:BodyJoint)=when(joint) {
     BodyJoint.HIP -> 10.0 to 80.0
     BodyJoint.KNEE -> 15.0 to 90.0
     BodyJoint.ANKLE -> 90.0 to 115.0
+    BodyJoint.NECK -> 10.0 to 30.0
 }
 
 /** Sitting upright already bends the hip to 90 degrees, so a seated thigh can only lift from the chair. */
@@ -157,11 +159,13 @@ object GuideBody {
         val relaxed=if(seated) arm(shoulder,14.0,62.0,66.0,f) else arm(shoulder,-4.0,6.0,10.0,f)
         val farLeg=if(seated) rest else leg(hips,-3.0,-7.0,83.0,f)
         val farArm=if(seated) arm(shoulder,10.0,58.0,62.0,f) else arm(shoulder,5.0,14.0,18.0,f)
+        val head=shoulders+GuidePoint(1.2*f,-11.0)
         var nearArm=relaxed
         var nearLeg=rest
         var pivot=rest.middle
         var reach=rest.end
         when(motion.joint) {
+            BodyJoint.NECK -> {pivot=shoulders;reach=head}
             BodyJoint.ELBOW -> {nearArm=arm(shoulder,0.0,angle,angle,f);pivot=nearArm.middle;reach=nearArm.end}
             BodyJoint.WRIST -> {nearArm=arm(shoulder,10.0,90.0,90.0+angle,f);pivot=nearArm.end;reach=nearArm.tip}
             BodyJoint.HIP -> {
@@ -178,6 +182,6 @@ object GuideBody {
             BodyJoint.ANKLE -> {nearLeg=leg(hips,restThigh,restShank,restShank+angle,f);pivot=nearLeg.end;reach=nearLeg.tip}
             BodyJoint.SHOULDER -> error("The shoulder is shown from the front")
         }
-        return GuidePose(GuideView.SIDE,f,motion.posture,shoulders+GuidePoint(1.2*f,-11.0),shoulders+GuidePoint(.6*f,-3.5),shoulders,hips,nearArm,farArm,nearLeg,farLeg,pivot,reach)
+        return GuidePose(GuideView.SIDE,f,motion.posture,head,shoulders+GuidePoint(.6*f,-3.5),shoulders,hips,nearArm,farArm,nearLeg,farLeg,pivot,reach)
     }
 }

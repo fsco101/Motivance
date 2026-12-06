@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/Button'
 import { Notice } from '@/components/Display'
 import { TextArea, TextField } from '@/components/Field'
-import { JOINTS, type Joint } from '@/data/catalogue'
+import { LIMB_JOINTS, type Joint } from '@/data/catalogue'
 import { failureKey } from '@/data/errors'
 import { INSTRUCTIONS_LIMIT, NAME_LIMIT, validDraft, type CustomExerciseDraft } from '@/data/therapist'
 import { cn } from '@/lib/cn'
@@ -43,7 +43,7 @@ export function CustomExerciseForm({ onSave, onCancel }: { onSave: (draft: Custo
       <div>
         <p id="custom-joint" className="mb-1.5 text-sm font-semibold">{t('custom.joint')}</p>
         <div role="radiogroup" aria-labelledby="custom-joint" className="flex flex-wrap gap-2">
-          {JOINTS.map((item) => (
+          {LIMB_JOINTS.map((item) => (
             <button key={item} type="button" role="radio" aria-checked={joint === item} disabled={busy} onClick={() => setJoint(item)}
               className={cn('min-h-9 rounded-control border px-3 text-sm font-semibold transition-colors transition-quick', joint === item ? 'border-lagoon bg-tide' : 'border-line-strong bg-paper hover:border-lagoon')}>
               {t(`joints.${item}`)}

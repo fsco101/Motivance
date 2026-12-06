@@ -6,13 +6,18 @@ enum class BodySide { LEFT, RIGHT }
 /**
  * A joint the camera can follow, as a visual focus or as the measured joint of a custom exercise.
  * [straightIsZero]: 0° is the limb continuing straight through the joint. The shoulder instead reads 0° with the arm
- * resting against the trunk.
+ * resting against the trunk. The neck is measured at the shoulder, from the line of the trunk to the ear, so it reads
+ * 0° with the ear straight above the shoulder.
  */
 enum class BodyJoint(private val leftPoint:Int,private val leftChain:List<Int>,val straightIsZero:Boolean=true) {
     SHOULDER(11,listOf(23,11,13),straightIsZero=false), ELBOW(13,listOf(11,13,15)), WRIST(15,listOf(13,15,19)),
-    HIP(23,listOf(11,23,25)), KNEE(25,listOf(23,25,27)), ANKLE(27,listOf(25,27,31));
+    HIP(23,listOf(11,23,25)), KNEE(25,listOf(23,25,27)), ANKLE(27,listOf(25,27,31)), NECK(7,listOf(23,11,7));
     fun landmark(side:BodySide)=leftPoint+if(side==BodySide.RIGHT) 1 else 0
     fun chain(side:BodySide)=leftChain.map {it+if(side==BodySide.RIGHT) 1 else 0}
+    companion object {
+        /** The joints a therapist can pick for their own exercise or as a visual focus. The neck is for built-in exercises only. */
+        val LIMBS=listOf(SHOULDER,ELBOW,WRIST,HIP,KNEE,ANKLE)
+    }
 }
 val ExerciseKind.measurementJoint:BodyJoint get()=when(this) {
     ExerciseKind.ELBOW_FLEXION -> BodyJoint.ELBOW

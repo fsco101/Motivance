@@ -9,11 +9,15 @@ export const f32 = Math.fround
 
 export type ExerciseKind = 'ELBOW_FLEXION' | 'SHOULDER_ABDUCTION' | 'CUSTOM'
 export type BodySide = 'LEFT' | 'RIGHT'
-export type BodyJoint = 'SHOULDER' | 'ELBOW' | 'WRIST' | 'HIP' | 'KNEE' | 'ANKLE'
-export const BODY_JOINTS: readonly BodyJoint[] = ['SHOULDER', 'ELBOW', 'WRIST', 'HIP', 'KNEE', 'ANKLE']
+export type BodyJoint = 'SHOULDER' | 'ELBOW' | 'WRIST' | 'HIP' | 'KNEE' | 'ANKLE' | 'NECK'
+export const BODY_JOINTS: readonly BodyJoint[] = ['SHOULDER', 'ELBOW', 'WRIST', 'HIP', 'KNEE', 'ANKLE', 'NECK']
 
-/** MediaPipe pose landmark indices on the left side; the right side is one higher. */
+/**
+ * MediaPipe pose landmark indices on the left side; the right side is one higher. The neck is measured at the shoulder,
+ * from the line of the trunk to the ear, so it reads 0° with the ear straight above the shoulder.
+ */
 const JOINTS: Record<BodyJoint, { point: number; chain: [number, number, number]; straightIsZero: boolean }> = {
+  NECK: { point: 7, chain: [23, 11, 7], straightIsZero: true },
   SHOULDER: { point: 11, chain: [23, 11, 13], straightIsZero: false },
   ELBOW: { point: 13, chain: [11, 13, 15], straightIsZero: true },
   WRIST: { point: 15, chain: [13, 15, 19], straightIsZero: true },

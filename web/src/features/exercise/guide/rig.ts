@@ -49,8 +49,8 @@ export function guideProgress(time: number) {
 /** Where the character is at `time`, from 0 to 1 through one repetition. */
 export const motionAngleAt = (m: GuideMotion, time: number) => m.low + (m.high - m.low) * guideProgress(time)
 
-const ANATOMICAL: Record<BodyJoint, [number, number]> = { SHOULDER: [0, 175], ELBOW: [0, 150], WRIST: [0, 80], HIP: [0, 120], KNEE: [0, 130], ANKLE: [60, 125] }
-const TYPICAL: Record<BodyJoint, [number, number]> = { SHOULDER: [15, 110], ELBOW: [20, 120], WRIST: [5, 60], HIP: [10, 80], KNEE: [15, 90], ANKLE: [90, 115] }
+const ANATOMICAL: Record<BodyJoint, [number, number]> = { SHOULDER: [0, 175], ELBOW: [0, 150], WRIST: [0, 80], HIP: [0, 120], KNEE: [0, 130], ANKLE: [60, 125], NECK: [0, 70] }
+const TYPICAL: Record<BodyJoint, [number, number]> = { SHOULDER: [15, 110], ELBOW: [20, 120], WRIST: [5, 60], HIP: [10, 80], KNEE: [15, 90], ANKLE: [90, 115], NECK: [10, 30] }
 /** Sitting upright already bends the hip to 90°, so a seated thigh can only lift from the chair. */
 const SEATED_HIP: [number, number] = [90, 120]
 const SEATED_HIP_LIFT = 115
@@ -122,8 +122,10 @@ function side(m: GuideMotion, angle: number): GuidePose {
   const relaxed = seated ? arm(shoulder, 14, 62, 66, f) : arm(shoulder, -4, 6, 10, f)
   const farLeg = seated ? rest : leg(hips, -3, -7, 83, f)
   const farArm = seated ? arm(shoulder, 10, 58, 62, f) : arm(shoulder, 5, 14, 18, f)
+  const head = add(shoulders, { x: 1.2 * f, y: -11 })
   let nearArm = relaxed, nearLeg = rest, pivot = rest.middle, reach = rest.end
   switch (m.joint) {
+    case 'NECK': pivot = shoulders; reach = head; break
     case 'ELBOW': nearArm = arm(shoulder, 0, angle, angle, f); pivot = nearArm.middle; reach = nearArm.end; break
     case 'WRIST': nearArm = arm(shoulder, 10, 90, 90 + angle, f); pivot = nearArm.end; reach = nearArm.tip; break
     case 'HIP': {
@@ -140,7 +142,7 @@ function side(m: GuideMotion, angle: number): GuidePose {
     case 'SHOULDER': throw new Error('The shoulder is shown from the front')
   }
   return {
-    view: 'SIDE', facing: f, posture: m.posture, head: add(shoulders, { x: 1.2 * f, y: -11 }), neck: add(shoulders, { x: 0.6 * f, y: -3.5 }),
+    view: 'SIDE', facing: f, posture: m.posture, head, neck: add(shoulders, { x: 0.6 * f, y: -3.5 }),
     shoulders, hips, nearArm, farArm, nearLeg, farLeg, pivot, reach,
   }
 }

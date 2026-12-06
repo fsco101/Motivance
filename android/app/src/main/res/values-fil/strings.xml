@@ -557,6 +557,7 @@
     <string name="skeleton_hip">Balakang</string>
     <string name="skeleton_knee">Tuhod</string>
     <string name="skeleton_ankle">Bukung-bukong</string>
+    <string name="skeleton_neck">Leeg</string>
     <string name="prescription_focus">Bahaging pagtutuunan ng balangkas</string>
     <string name="prescription_focus_help">Piliin ang bahaging iha-highlight sa itinakdang panig. Biswal na gabay ito; ang pagsukat ng anggulo at pagbilang ay ayon pa rin sa napiling sinusuportahang ehersisyo.</string>
     <string name="focus_automatic">Kasukasuan ng ehersisyo (awtomatiko)</string>

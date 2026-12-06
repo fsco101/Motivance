@@ -46,6 +46,9 @@ def chain_points(joint: str, angle: float) -> dict[int, tuple[float, float]]:
         return {11: (.5, .15), 23: (.5, .45), 25: (.5, .65), 27: (.5 + s * .2, .65 + c * .2)}
     if joint == "ANKLE":
         return {11: (.5, .1), 23: (.5, .4), 25: (.5, .5), 27: (.5, .7), 31: (.5 + s * .15, .7 + c * .15)}
+    if joint == "NECK":
+        # 0° is the ear straight up the line of the trunk, from hip through shoulder.
+        return {11: (.5, .4), 23: (.5, .8), 7: (.5 + s * .15, .4 - c * .15)}
     raise ValueError(joint)
 
 
@@ -109,7 +112,7 @@ def build() -> list[str]:
 
     # Every built-in and custom joint, on both sides, counts one full repetition.
     joints = [("ELBOW", "kind=ELBOW_FLEXION"), ("SHOULDER", "kind=SHOULDER_ABDUCTION")]
-    joints += [(j, f"kind=CUSTOM joint={j} name=Custom") for j in ("WRIST", "HIP", "KNEE", "ANKLE", "ELBOW", "SHOULDER")]
+    joints += [(j, f"kind=CUSTOM joint={j} name=Custom") for j in ("WRIST", "HIP", "KNEE", "ANKLE", "ELBOW", "SHOULDER", "NECK")]
     for joint, rules in joints:
         for side in ("LEFT", "RIGHT"):
             name = f"{joint.lower()}-{side.lower()}-{'custom' if 'CUSTOM' in rules else 'builtin'}"

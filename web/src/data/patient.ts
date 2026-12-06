@@ -18,7 +18,7 @@ export type MyExercise = {
   joint: string | null
 }
 
-const JOINTS = ['SHOULDER', 'ELBOW', 'WRIST', 'HIP', 'KNEE', 'ANKLE']
+const JOINTS = ['SHOULDER', 'ELBOW', 'WRIST', 'HIP', 'KNEE', 'ANKLE', 'NECK']
 /** The joint each built-in exercise measures; a therapist's own exercise names its own (as session/rules.ts reads them). */
 function measuredJoint(algorithm: string, definition: Record<string, unknown>) {
   if (algorithm === 'elbow-flexion-v1') return 'ELBOW'

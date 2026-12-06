@@ -7,7 +7,7 @@ import { Dialog } from '@/components/Dialog'
 import { Avatar, Notice, PageHeader, StatusPill } from '@/components/Display'
 import { TextField } from '@/components/Field'
 import type { CatalogueExercise, Joint } from '@/data/catalogue'
-import { JOINTS } from '@/data/catalogue'
+import { LIMB_JOINTS } from '@/data/catalogue'
 import { clock, readTiming, secondsText, SIDE_SECONDS, validRange, validRepetitions, validSideSeconds, type CustomExerciseDraft, type PrescriptionDraft } from '@/data/therapist'
 import type { PlanSummary } from '@/data/workspace'
 import { Loadable, SkeletonLines, type Load } from '@/features/shared'
@@ -112,7 +112,7 @@ function Editor({ context, existing, busy, onPublish, onCreateExercise }: Editor
                   <h3 className="mb-2 mt-4 text-sm font-semibold">{t('assign.focus')}</h3>
                   <div role="radiogroup" aria-label={t('assign.focus')} className="flex flex-wrap gap-2">
                     <Choice selected={focus === ''} onClick={() => setFocus('')}>{t('record.focusAutomatic')}</Choice>
-                    {JOINTS.map((joint) => <Choice key={joint} selected={focus === joint} onClick={() => setFocus(joint)}>{t(`joints.${joint}`)}</Choice>)}
+                    {LIMB_JOINTS.map((joint) => <Choice key={joint} selected={focus === joint} onClick={() => setFocus(joint)}>{t(`joints.${joint}`)}</Choice>)}
                   </div>
                 </Step>
                 <Step number={3} title={t('assign.targets')} help={t('assign.targetsHelp')} done={!rangeError && !repsError}>

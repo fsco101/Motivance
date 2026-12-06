@@ -34,7 +34,12 @@ describe('therapist catalogue, matching Android', () => {
   it('drops rows the app cannot measure', () => {
     expect(decodeCatalogue([
       { id: 'future', version: 1, algorithm_key: 'gait-v9', definition: { name: 'Gait' }, exercises: { id: 'e4', owner_id: null } },
-      { id: 'broken', version: 1, algorithm_key: 'joint-angle-v1', definition: { ...knee, measured_joint: 'NECK' }, exercises: { id: 'e5', owner_id: 'therapist' } },
+      { id: 'broken', version: 1, algorithm_key: 'joint-angle-v1', definition: { ...knee, measured_joint: 'NOSE' }, exercises: { id: 'e5', owner_id: 'therapist' } },
     ], 'therapist')).toEqual([])
+  })
+
+  it('decodes a built-in neck exercise', () => {
+    const [neck] = decodeCatalogue([{ id: 'n', version: 1, algorithm_key: 'joint-angle-v1', definition: { ...knee, measured_joint: 'NECK' }, exercises: { id: 'e9', owner_id: null } }], 'therapist')
+    expect(neck?.joint).toBe('NECK')
   })
 })

@@ -22,7 +22,9 @@ class CustomJointMeasurementTest {
         }
         val vertex=points[chain.vertex]
         val radians=Math.toRadians(angle)
-        points[chain.distal]=Landmark((vertex.x+.15*sin(radians)).toFloat(),(vertex.y+.15*cos(radians)).toFloat(),1f)
+        // The neck turns at the shoulder with the ear above it: 0° is straight up the trunk, not down the limb.
+        val down=if(rules.measuredJoint==BodyJoint.NECK) -1 else 1
+        points[chain.distal]=Landmark((vertex.x+.15*sin(radians)).toFloat(),(vertex.y+down*.15*cos(radians)).toFloat(),1f)
         return points
     }
 
