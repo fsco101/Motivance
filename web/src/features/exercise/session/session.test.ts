@@ -86,6 +86,14 @@ describe('prescribedRules', () => {
     const rules = prescribedRules(prescription({ side: 'right', exercise_versions: { id: 'custom-1', algorithm_key: 'joint-angle-v1', definition: { measurement_convention: '2d_joint_degrees', measured_joint: 'KNEE', name: ' Knee bend ', instructions_en: 'Bend.' } } }))
     expect(rules).toMatchObject({ kind: 'CUSTOM', side: 'RIGHT', measuredJoint: 'KNEE', focusJoint: 'KNEE', exerciseName: 'Knee bend' })
   })
+  it('reads the guide view from a built-in neck exercise, and never uploads it', () => {
+    const definition = { measurement_convention: '2d_joint_degrees', measured_joint: 'NECK', name: 'Seated neck side tilt', instructions_en: 'Tilt.', camera_view: 'front' }
+    const rules = prescribedRules(prescription({ minimum_degrees: 35, maximum_degrees: 50, exercise_versions: { id: 'neck', algorithm_key: 'joint-angle-v1', definition } }))
+    expect(rules).toMatchObject({ measuredJoint: 'NECK', guideView: 'FRONT' })
+    expect(prescribedRules(prescription({ exercise_versions: { id: 'neck', algorithm_key: 'joint-angle-v1', definition: { ...definition, camera_view: 'above' } } }))?.guideView).toBeNull()
+    const payload = sessionPayload({ sessionId: 's', ownerId: 'o', consentId: 'c', rules: rules!, snapshot: EMPTY_SNAPSHOT, startedAt: 0, endedAt: 1 })
+    expect(payload.rules).not.toHaveProperty('guideView')
+  })
   it('refuses what Android refuses', () => {
     expect(prescribedRules(prescription({ exercise_versions: null }))).toBeNull()
     expect(prescribedRules(prescription({}, { measurement_convention: '2d_joint_degrees' }))).toBeNull()
@@ -93,7 +101,7 @@ describe('prescribedRules', () => {
     expect(prescribedRules(prescription({ side: 'up' }))).toBeNull()
     expect(prescribedRules(prescription({ maximum_degrees: 25 }))).toBeNull()
     expect(prescribedRules(prescription({ exercise_versions: { id: 'x', algorithm_key: 'squat-v9', definition: {} } }))).toBeNull()
-    expect(prescribedRules(prescription({ exercise_versions: { id: 'x', algorithm_key: 'joint-angle-v1', definition: { measurement_convention: '2d_joint_degrees', measured_joint: 'NECK', name: 'n', instructions_en: 'x' } } }))).toBeNull()
+    expect(prescribedRules(prescription({ exercise_versions: { id: 'x', algorithm_key: 'joint-angle-v1', definition: { measurement_convention: '2d_joint_degrees', measured_joint: 'NOSE', name: 'n', instructions_en: 'x' } } }))).toBeNull()
   })
   it('keeps instructions only in English when there is no Filipino', () => {
     expect(prescribedRules(prescription({}, { instructions: { en: 'Old style.' }, instructions_en: '' }))).not.toBeNull()

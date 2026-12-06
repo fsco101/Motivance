@@ -7,7 +7,7 @@ import { Dialog } from '@/components/Dialog'
 import { Avatar, Notice, PageHeader, StatusPill } from '@/components/Display'
 import { TextField } from '@/components/Field'
 import type { CatalogueExercise, Joint } from '@/data/catalogue'
-import { JOINTS } from '@/data/catalogue'
+import { LIMB_JOINTS } from '@/data/catalogue'
 import { clock, readTiming, secondsText, SIDE_SECONDS, validRange, validRepetitions, validSideSeconds, type CustomExerciseDraft, type PrescriptionDraft } from '@/data/therapist'
 import type { PlanSummary } from '@/data/workspace'
 import { Loadable, SkeletonLines, type Load } from '@/features/shared'
@@ -17,6 +17,7 @@ import { RangeArc } from '@/motion/RangeArc'
 import { RangeDial } from '@/motion/RangeDial'
 import { duration, ease, spring } from '@/motion/tokens'
 import { CustomExerciseForm } from './CustomExerciseForm'
+import { startingValues } from './startingValues'
 
 export type AssignmentContext = {
   patient: { id: string; name: string; photo?: string | null }; catalogue: CatalogueExercise[]
@@ -75,6 +76,16 @@ function Editor({ context, existing, busy, onPublish, onCreateExercise }: Editor
   const [hold, setHold] = useState(secondsText(number(parameters.peak_hold_ms, 100)))
   const [lean, setLean] = useState(String(number(parameters.max_trunk_lean_degrees, 20)))
   const [adding, setAdding] = useState(false)
+  const [suggestionApplied, setSuggestionApplied] = useState(false)
+  /** Choosing a built-in exercise for a new plan fills in its suggested starting values; the therapist changes them as needed. */
+  const choose = (item: CatalogueExercise) => {
+    setExercise(item.id)
+    const start = startingValues(item, Boolean(existing))
+    setSuggestionApplied(start !== null)
+    if (!start) return
+    setLow(start.low); setHigh(start.high); setRepetitions(start.repetitions)
+    setMinimum(start.minimum); setMaximum(start.maximum); setHold(start.hold); setLean(start.lean)
+  }
 
   const rangeError = validRange(low, high) ? null : t('assign.rangeError')
   const repsError = validRepetitions(repetitions) ? null : t('assign.repsError')
@@ -96,10 +107,11 @@ function Editor({ context, existing, busy, onPublish, onCreateExercise }: Editor
                   {chosen?.retired && <div className="mb-3"><Notice tone="info">{t('assign.removedHint')}</Notice></div>}
                   <div role="radiogroup" aria-label={t('assign.exercise')} className="grid gap-2 tablet:grid-cols-2">
                     {options.map((item) => (
-                      <button key={item.id} type="button" role="radio" aria-checked={exercise === item.id} onClick={() => setExercise(item.id)}
+                      <button key={item.id} type="button" role="radio" aria-checked={exercise === item.id} onClick={() => choose(item)}
                         className={cn('rounded-control border p-3 text-left transition-colors transition-quick', exercise === item.id ? 'border-lagoon bg-tide' : 'border-line bg-paper hover:border-lagoon')}>
                         <span className="flex flex-wrap items-center gap-2 text-sm font-bold">{item.name}{!item.selectable && <StatusPill tone="caution">{t(item.retired ? 'assign.removed' : 'assign.pinned')}</StatusPill>}</span>
                         <span className="line-clamp-2 text-sm text-slate">{item.instructions}</span>
+                        {item.limitedReading && <span className="mt-1 block text-sm font-semibold text-slate">{t('assign.limitedReading')}</span>}
                       </button>
                     ))}
                   </div>
@@ -112,10 +124,11 @@ function Editor({ context, existing, busy, onPublish, onCreateExercise }: Editor
                   <h3 className="mb-2 mt-4 text-sm font-semibold">{t('assign.focus')}</h3>
                   <div role="radiogroup" aria-label={t('assign.focus')} className="flex flex-wrap gap-2">
                     <Choice selected={focus === ''} onClick={() => setFocus('')}>{t('record.focusAutomatic')}</Choice>
-                    {JOINTS.map((joint) => <Choice key={joint} selected={focus === joint} onClick={() => setFocus(joint)}>{t(`joints.${joint}`)}</Choice>)}
+                    {LIMB_JOINTS.map((joint) => <Choice key={joint} selected={focus === joint} onClick={() => setFocus(joint)}>{t(`joints.${joint}`)}</Choice>)}
                   </div>
                 </Step>
                 <Step number={3} title={t('assign.targets')} help={t('assign.targetsHelp')} done={!rangeError && !repsError}>
+                  {suggestionApplied && <div className="mb-3"><Notice tone="info">{t('assign.suggestedApplied')}</Notice></div>}
                   <div className="grid items-center gap-8 tablet:grid-cols-[minmax(0,1fr)_12rem]">
                     <RangeArc low={low} high={high} description={t('assign.rangeLabel', { low, high })} lowLabel={t('assign.low')} highLabel={t('assign.high')} onChange={(nextLow, nextHigh) => { setLow(nextLow); setHigh(nextHigh) }} />
                     <div className="flex flex-col gap-3">
@@ -182,7 +195,8 @@ function Editor({ context, existing, busy, onPublish, onCreateExercise }: Editor
                   <div className="flex justify-between gap-4"><dt className="text-night-ink">{timeLabel}</dt><dd className="numeric font-semibold">{sideSeconds === null ? t('assign.noTime') : clock(sideSeconds)}</dd></div>
                   {context.schedule !== undefined && <div className="flex justify-between gap-4"><dt className="text-night-ink">{t('schedule.inSchedule')}</dt><dd className="text-right font-semibold">{context.schedule ?? t('schedule.everyDay')}</dd></div>}
                 </motion.dl>
-                {existing && <p className="mt-4 text-sm text-night-ink">{t('assign.nextVersion', { version: existing.version + 1 })}</p>}
+                {chosen?.limitedReading && <p className="mt-4 text-sm text-night-ink">{t('assign.limitedReading')}</p>}
+                {existing &&<p className="mt-4 text-sm text-night-ink">{t('assign.nextVersion', { version: existing.version + 1 })}</p>}
                 <Button variant="bright" className="mt-5 w-full" disabled={!publishable} busy={busy} busyLabel={t('common.working')}
                   onClick={() => { if (parsed) onPublish({ ...parsed, exerciseId: exercise, side, sideSeconds, focus: focus || null, low, high, repetitions, confidence: number(parameters.confidence, 0.7) }) }}>{t('assign.publish')}</Button>
                 {!exercise && <p className="mt-2 text-sm text-night-ink">{t('assign.publishHint')}</p>}
@@ -192,6 +206,7 @@ function Editor({ context, existing, busy, onPublish, onCreateExercise }: Editor
               <CustomExerciseForm onCancel={() => setAdding(false)} onSave={async (draft) => {
                 const version = await onCreateExercise(draft)
                 setExercise(version)
+                setSuggestionApplied(false)
                 setAdding(false)
               }} />
             </Dialog>

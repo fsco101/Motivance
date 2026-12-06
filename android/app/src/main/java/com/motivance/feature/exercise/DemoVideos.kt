@@ -131,7 +131,7 @@ fun demoRefusal(error:Throwable)=when {
             val working=state.working?.takeIf {it.exerciseId==exercise.exerciseId}
             val busy=state.working!=null
             ClinicalCard(Modifier.testTag("demo_${exercise.exerciseId}")) {
-                Text(exercise.name,style=MaterialTheme.typography.titleLarge,modifier=Modifier.semantics {heading()})
+                Text(exercise.displayName(),style=MaterialTheme.typography.titleLarge,modifier=Modifier.semantics {heading()})
                 Text(if(video!=null) stringResource(R.string.demo_has_video,durationText(video.durationMs)) else stringResource(R.string.demo_no_video),
                     style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
                 if(working!=null) {
@@ -149,7 +149,7 @@ fun demoRefusal(error:Throwable)=when {
         }
     }
     removing?.let {exercise ->
-        AlertDialog(onDismissRequest={removing=null},title={Text(stringResource(R.string.demo_remove_title,exercise.name))},text={Text(stringResource(R.string.demo_remove_detail))},
+        AlertDialog(onDismissRequest={removing=null},title={Text(stringResource(R.string.demo_remove_title,exercise.displayName()))},text={Text(stringResource(R.string.demo_remove_detail))},
             confirmButton={TextButton({removing=null; remove(exercise)}) {Text(stringResource(R.string.demo_remove))}},
             dismissButton={TextButton({removing=null}) {Text(stringResource(R.string.cancel_action))}})
     }

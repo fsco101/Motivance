@@ -63,6 +63,21 @@ describe('the guide drawing', () => {
     expect(guideShapes(motion, 60, ON_LIGHT, 300, 300, true)).toEqual(guideShapes(motion, 60, ON_LIGHT, 300, 300, true, 'male'))
   })
 
+  it('turns the head with the neck instead of sliding it upright', () => {
+    // The face is the first skin shape drawn after the shirt; its outline points turn about their middle with the head.
+    const face = (angle: number) => {
+      const shapes = guideShapes(guideMotion('NECK', 'LEFT', 'Seated neck side tilt', 35, 50, 'FRONT'), angle, ON_LIGHT, 300, 300, false)
+      const shirt = shapes.findIndex((shape) => shape.kind === 'path' && shape.fill === ON_LIGHT.top)
+      const found = shapes.slice(shirt + 1).find((shape) => shape.kind === 'path' && shape.fill === ON_LIGHT.skin)
+      const values = found?.kind === 'path' ? (found.d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number) : []
+      const points = values.filter((_, i) => i < 2 || (i - 2) % 6 >= 4).reduce<number[][]>((list, v, i) => (i % 2 ? list[list.length - 1]!.push(v) : list.push([v]), list), [])
+      const cx = points.reduce((s, p) => s + p[0]!, 0) / points.length, cy = points.reduce((s, p) => s + p[1]!, 0) / points.length
+      return Math.atan2(points[0]![1]! - cy, points[0]![0]! - cx) * 180 / Math.PI
+    }
+    // Upright at the 30° resting reading; 50° tilts 20°, the top of the head away from the measured (left, picture-right) side.
+    expect(face(50) - face(30)).toBeCloseTo(-20, 0)
+  })
+
   it('shows the prescribed range as a sweep, filled to where the person is', () => {
     const motion = guideMotion('ELBOW', 'LEFT', null, 20, 120)
     const at = (time: number) => guideShapes(motion, motionAngleAt(motion, time), ON_LIGHT, 300, 300, true)

@@ -39,9 +39,9 @@ export async function loadPatients(db: Db, account: string): Promise<LinkedPatie
   return rows.filter((row) => row.id !== account).map((row) => ({ id: row.id, name: row.profiles?.display_name ?? '', photoUrl: row.profiles?.photo_url ?? null }))
 }
 
-export async function loadCatalogue(db: Db, account: string) {
+export async function loadCatalogue(db: Db, account: string, language: string) {
   const rows = must(await db.from('exercise_versions').select(CATALOGUE_SELECT).eq('published', true))
-  return decodeCatalogue(rows, account)
+  return decodeCatalogue(rows, account, language)
 }
 
 export type PlanSummary = {

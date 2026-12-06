@@ -12,7 +12,7 @@ const session = (id: string, patientId: string, startedAt: string, m = measureme
   prescription: { id: 'rx', assignmentId: 'a', version: 1, exerciseVersionId: 'v', exerciseName: 'Elbow flexion', algorithm: 'elbow-flexion-v1', side: 'left', low: 20, high: 120, targetRepetitions: 5 },
 })
 const plan: PlanSummary = { assignmentId: 'a', scheduleId: null, versionId: 'pv', patientId: 'p1', therapistId: 't1', exerciseId: 'v', version: 1, side: 'left', low: 30, high: 90, repetitions: 5, parameters: {}, sideSeconds: null }
-const catalogue: CatalogueExercise[] = [{ id: 'v', name: 'Shoulder abduction', algorithm: 'shoulder-abduction-v1', instructions: '', exerciseId: 'e', custom: false, selectable: true, retired: false, joint: null }]
+const catalogue: CatalogueExercise[] = [{ id: 'v', name: 'Shoulder abduction', algorithm: 'shoulder-abduction-v1', instructions: '', exerciseId: 'e', custom: false, selectable: true, retired: false, joint: null, guideName: 'Shoulder abduction', suggested: null, limitedReading: false, guideView: null }]
 
 describe('patient cards', () => {
   it('show the newest usable measurement, rounded as Android does', () => {

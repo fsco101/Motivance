@@ -52,7 +52,15 @@
     "202611170006_missed_exercise_days.sql",
     "202611170007_session_videos.sql",
     "202611200001_session_client.sql",
-    "202611230001_google_sign_in.sql"
+    "202611230001_google_sign_in.sql",
+    "202611240001_rejection_reasons.sql",
+    "202611250001_ask_to_record.sql",
+    "202611250002_therapist_colleagues.sql",
+    "202611300001_guide_figure.sql",
+    "202611300002_voice_language.sql",
+    "202611300003_demo_videos.sql",
+    "202611300004_demo_choices.sql",
+    "202612060001_stroke_exercise_presets.sql"
   ],
   "scheduled_jobs_resolved": [
     "booking-reminders",

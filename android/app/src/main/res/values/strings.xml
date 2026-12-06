@@ -557,6 +557,7 @@
     <string name="skeleton_hip">Hip</string>
     <string name="skeleton_knee">Knee</string>
     <string name="skeleton_ankle">Ankle</string>
+    <string name="skeleton_neck">Neck</string>
     <string name="prescription_focus">Skeleton focus body part</string>
     <string name="prescription_focus_help">Choose the part to highlight on the prescribed side. This changes visual guidance; angle and repetition assessment still follow the selected supported exercise.</string>
     <string name="focus_automatic">Exercise joint (automatic)</string>
@@ -844,6 +845,9 @@
     <string name="custom_exercise_saving">Saving exercise</string>
     <string name="custom_exercise_cancel">Cancel</string>
     <string name="custom_exercise_measures">Custom · measures %1$s</string>
+    <string name="exercise_measures">Measures %1$s</string>
+    <string name="exercise_limited_reading">The camera may read this exercise less reliably.</string>
+    <string name="exercise_suggested_applied">Suggested starting values filled in. Change them for this patient.</string>
     <string name="custom_exercise_remove">Remove from my exercises</string>
     <string name="custom_exercise_remove_title">Remove %1$s?</string>
     <string name="custom_exercise_remove_detail">You can no longer assign it. Patients who already have it keep it, and their results stay in their history.</string>

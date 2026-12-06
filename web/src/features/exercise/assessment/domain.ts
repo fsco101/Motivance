@@ -9,11 +9,17 @@ export const f32 = Math.fround
 
 export type ExerciseKind = 'ELBOW_FLEXION' | 'SHOULDER_ABDUCTION' | 'CUSTOM'
 export type BodySide = 'LEFT' | 'RIGHT'
-export type BodyJoint = 'SHOULDER' | 'ELBOW' | 'WRIST' | 'HIP' | 'KNEE' | 'ANKLE'
-export const BODY_JOINTS: readonly BodyJoint[] = ['SHOULDER', 'ELBOW', 'WRIST', 'HIP', 'KNEE', 'ANKLE']
+/** How the guide character faces the camera: facing it, or side-on with the working side nearest. */
+export type GuideView = 'FRONT' | 'SIDE'
+export type BodyJoint = 'SHOULDER' | 'ELBOW' | 'WRIST' | 'HIP' | 'KNEE' | 'ANKLE' | 'NECK'
+export const BODY_JOINTS: readonly BodyJoint[] = ['SHOULDER', 'ELBOW', 'WRIST', 'HIP', 'KNEE', 'ANKLE', 'NECK']
 
-/** MediaPipe pose landmark indices on the left side; the right side is one higher. */
+/**
+ * MediaPipe pose landmark indices on the left side; the right side is one higher. The neck is measured at the shoulder,
+ * from the line of the trunk to the ear, so it reads 0° with the ear straight above the shoulder.
+ */
 const JOINTS: Record<BodyJoint, { point: number; chain: [number, number, number]; straightIsZero: boolean }> = {
+  NECK: { point: 7, chain: [23, 11, 7], straightIsZero: true },
   SHOULDER: { point: 11, chain: [23, 11, 13], straightIsZero: false },
   ELBOW: { point: 13, chain: [11, 13, 15], straightIsZero: true },
   WRIST: { point: 15, chain: [13, 15, 19], straightIsZero: true },
@@ -64,6 +70,8 @@ export interface ExerciseRules {
   readonly bilateral: boolean
   /** The therapist's time for each side. Null means no limit. */
   readonly sideSeconds: number | null
+  /** The exercise's camera view for the guide character; null keeps the joint's usual view. Shown only, never uploaded. */
+  readonly guideView: GuideView | null
 }
 
 type Overrides = { [K in keyof ExerciseRules]?: ExerciseRules[K] | undefined }
@@ -76,7 +84,7 @@ export function createRules(overrides: Overrides = {}): ExerciseRules {
   const rules: ExerciseRules = {
     kind, side: 'LEFT', lowDegrees: 20, highDegrees: 90, targetRepetitions: 5, confidence: f32(0.7), stableFrames: 5,
     minimumCycleMs: 600, maximumCycleMs: 30_000, peakHoldMs: 100, maxTrunkLeanDegrees: 20, maxSpeedDegreesPerSecond: 600,
-    version: 'demo-v1', prescriptionVersionId: null, demo: true, exerciseName: null, bilateral: false, sideSeconds: null,
+    version: 'demo-v1', prescriptionVersionId: null, demo: true, exerciseName: null, bilateral: false, sideSeconds: null, guideView: null,
     ...given, measuredJoint, focusJoint: given.focusJoint ?? measuredJoint,
   }
   const confidence = f32(rules.confidence)

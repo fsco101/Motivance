@@ -33,7 +33,7 @@ import org.json.JSONObject
             val row=LocalSession(id,owner,ExerciseJson.rules(rules),ExerciseJson.snapshot(snapshot),status,startedAt,now,if(status=="COMPLETED") now else null,grant)
             dao.put(row)
             if(status=="COMPLETED") {
-                val payload=JSONObject().put("schemaVersion",2).put("consentId",grant ?: JSONObject.NULL).put("sessionId",id).put("ownerId",owner).put("rules",JSONObject(row.rulesJson)).put("metrics",JSONObject(row.snapshotJson)).put("startedAt",startedAt).put("endedAt",now).toString()
+                val payload=JSONObject().put("schemaVersion",2).put("consentId",grant ?: JSONObject.NULL).put("sessionId",id).put("ownerId",owner).put("rules",ExerciseJson.uploadRules(row.rulesJson)).put("metrics",JSONObject(row.snapshotJson)).put("startedAt",startedAt).put("endedAt",now).toString()
                 dao.enqueue(OutboxEntry(id,owner,if(rules.demo) "LOCAL_ONLY" else "PENDING",payload))
             }
         }

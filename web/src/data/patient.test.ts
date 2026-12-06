@@ -8,6 +8,16 @@ const version = (number: number, definition: Record<string, unknown>, parameters
 const plan = (...versions: RawPlan['prescription_versions']): RawPlan => ({ id: 'a1', prescription_versions: versions })
 
 describe('a patient\'s exercises', () => {
+  it('names a built-in exercise in Filipino and keeps the English name and view for the guide', () => {
+    const definition = { name: 'Seated neck side tilt', name_fil: 'Pagkiling ng ulo sa gilid, nakaupo', measured_joint: 'NECK', camera_view: 'front', instructions_en: 'Tilt.' }
+    const neck = (language: string, extra: Record<string, unknown> = {}) =>
+      decodeExercises([plan({ ...version(1, definition), exercise_versions: { id: 'e', algorithm_key: 'joint-angle-v1', definition: { ...definition, ...extra } } })], language)[0]
+    expect(neck('fil')).toMatchObject({ name: 'Pagkiling ng ulo sa gilid, nakaupo', guideName: 'Seated neck side tilt', guideView: 'FRONT', joint: 'NECK' })
+    expect(neck('en')?.name).toBe('Seated neck side tilt')
+    expect(neck('fil', { name_fil: ' ' })?.name).toBe('Seated neck side tilt')
+    expect(neck('en', { camera_view: undefined })?.guideView).toBeNull()
+  })
+
   it('uses the newest version of each assignment', () => {
     const [exercise] = decodeExercises([plan(version(1, { name: 'Old' }), version(3, { name: 'Elbow bend' }), version(2, { name: 'Middle' }))], 'en')
     expect(exercise).toMatchObject({ assignmentId: 'a1', versionId: 'v3', name: 'Elbow bend', version: 3, low: 20, high: 90, repetitions: 8 })

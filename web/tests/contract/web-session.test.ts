@@ -49,7 +49,7 @@ describe('a session measured on the web', () => {
     users.push(therapist, patient)
     await link(therapist, patient)
     const staff = await signedIn(therapist)
-    const elbow = (await loadCatalogue(staff, therapist.id)).find((item) => item.algorithm === 'elbow-flexion-v1' && item.selectable)!
+    const elbow = (await loadCatalogue(staff, therapist.id, 'en')).find((item) => item.algorithm === 'elbow-flexion-v1' && item.selectable)!
     const versionId = randomUUID()
     await publishPrescription(staff, { ...timing, assignmentId: randomUUID(), requestId: versionId, patientId: patient.id, exerciseId: elbow.id, side: 'left', focus: null, low: 20, high: 90, repetitions: 2 })
 
@@ -99,7 +99,7 @@ describe('a session measured on the web', () => {
     users.push(therapist, patient)
     await link(therapist, patient)
     const staff = await signedIn(therapist)
-    const elbow = (await loadCatalogue(staff, therapist.id)).find((item) => item.algorithm === 'elbow-flexion-v1' && item.selectable)!
+    const elbow = (await loadCatalogue(staff, therapist.id, 'en')).find((item) => item.algorithm === 'elbow-flexion-v1' && item.selectable)!
     const versionId = randomUUID()
     await publishPrescription(staff, { ...timing, assignmentId: randomUUID(), requestId: versionId, patientId: patient.id, exerciseId: elbow.id, side: 'right', focus: null, low: 20, high: 90, repetitions: 1 })
     const db = await signedIn(patient)
@@ -118,7 +118,7 @@ describe('a session measured on the web', () => {
     users.push(therapist, patient)
     await link(therapist, patient)
     const staff = await signedIn(therapist)
-    const elbow = (await loadCatalogue(staff, therapist.id)).find((item) => item.algorithm === 'elbow-flexion-v1' && item.selectable)!
+    const elbow = (await loadCatalogue(staff, therapist.id, 'en')).find((item) => item.algorithm === 'elbow-flexion-v1' && item.selectable)!
     const versionId = randomUUID()
     await publishPrescription(staff, { ...timing, assignmentId: randomUUID(), requestId: versionId, patientId: patient.id, exerciseId: elbow.id, side: 'left', focus: null, low: 20, high: 90, repetitions: 1 })
     const db = await signedIn(patient)

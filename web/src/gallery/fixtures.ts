@@ -60,9 +60,12 @@ export const record: PatientRecord = {
 }
 
 export const catalogue: CatalogueExercise[] = [
-  { id: 'v1', name: elbow, algorithm: 'elbow-flexion-v1', instructions: 'Place the camera at chest height, side-on to the arm being measured.', exerciseId: 'e1', custom: false, selectable: true, retired: false, joint: null },
-  { id: 'v2', name: shoulder, algorithm: 'shoulder-abduction-v1', instructions: 'Face the camera and raise the arm out to the side, keeping your trunk upright.', exerciseId: 'e2', custom: false, selectable: true, retired: false, joint: null },
-  { id: 'v3', name: knee, algorithm: 'joint-angle-v1', instructions: 'Sit tall on a firm chair and straighten the knee, then lower it slowly.', exerciseId: 'e3', custom: true, selectable: true, retired: false, joint: 'KNEE' },
+  { id: 'v20', name: 'Seated chin to chest', guideName: 'Seated chin to chest', algorithm: 'joint-angle-v1', exerciseId: 'e20', custom: false, selectable: true, retired: false, joint: 'NECK',
+    instructions: 'Sit tall with the camera beside you. Slowly lower your chin toward your chest, hold, then lift your head back up.', limitedReading: true, guideView: 'SIDE',
+    suggested: { low: 15, high: 30, repetitions: 5, holdMs: 2000, leanDegrees: 15, minimumCycleMs: 1000, maximumCycleMs: 30000 } },
+  { id: 'v1', name: elbow, algorithm: 'elbow-flexion-v1', instructions: 'Place the camera at chest height, side-on to the arm being measured.', exerciseId: 'e1', custom: false, selectable: true, retired: false, joint: null, guideName: elbow, suggested: null, limitedReading: false, guideView: null },
+  { id: 'v2', name: shoulder, algorithm: 'shoulder-abduction-v1', instructions: 'Face the camera and raise the arm out to the side, keeping your trunk upright.', exerciseId: 'e2', custom: false, selectable: true, retired: false, joint: null, guideName: shoulder, suggested: null, limitedReading: false, guideView: null },
+  { id: 'v3', name: knee, algorithm: 'joint-angle-v1', instructions: 'Sit tall on a firm chair and straighten the knee, then lower it slowly.', exerciseId: 'e3', custom: true, selectable: true, retired: false, joint: 'KNEE', guideName: knee, suggested: null, limitedReading: false, guideView: null },
 ]
 
 const prescription = (id: string, version: number): NonNullable<HistoricalSession['prescription']> => ({
@@ -78,8 +81,8 @@ export const sessions: HistoricalSession[] = days.map((day, index): HistoricalSe
 export const exerciseActivity = activitySummary(sessions, new Date(2026, 10, 6, 12))
 
 export const myExercises: MyExercise[] = [
-  { assignmentId: 'a1', versionId: 'pv1', exerciseVersionId: 'v1', name: 'Elbow flexion', instructions: 'Sit tall, keep your upper arm still, and bend your elbow slowly.', side: 'left', low: 20, high: 120, repetitions: 10, focus: 'ELBOW', version: 2, sideSeconds: null, joint: 'ELBOW' },
-  { assignmentId: 'a2', versionId: 'pv2', exerciseVersionId: 'v2', name: 'Shoulder abduction', instructions: 'Raise your arm out to the side, then lower it with control.', side: 'right', low: 15, high: 90, repetitions: 8, focus: null, version: 1, sideSeconds: null, joint: 'SHOULDER' },
+  { assignmentId: 'a1', versionId: 'pv1', exerciseVersionId: 'v1', name: 'Elbow flexion', instructions: 'Sit tall, keep your upper arm still, and bend your elbow slowly.', side: 'left', low: 20, high: 120, repetitions: 10, focus: 'ELBOW', version: 2, sideSeconds: null, joint: 'ELBOW', guideName: 'Elbow flexion', guideView: null },
+  { assignmentId: 'a2', versionId: 'pv2', exerciseVersionId: 'v2', name: 'Shoulder abduction', instructions: 'Raise your arm out to the side, then lower it with control.', side: 'right', low: 15, high: 90, repetitions: 8, focus: null, version: 1, sideSeconds: null, joint: 'SHOULDER', guideName: 'Shoulder abduction', guideView: null },
 ]
 const today = new Date()
 const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7))

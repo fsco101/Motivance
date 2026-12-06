@@ -21,6 +21,14 @@ class SharedCasesTest {
         fail("Shared case answer ${first+1} differs.\nexpected: ${expected.getOrNull(first)}\nactual:   ${actual.getOrNull(first)}")
     }
 
+    /** Every built-in preset, moved through its own suggested targets, counts exactly one repetition (generate_assessment_cases.py PRESETS). */
+    @Test fun presetCasesCountOneRepetition() {
+        val answers=SharedCaseRunner.run(File(sharedFolder(),"cases.txt").readLines())
+        val last=answers.filter {it.startsWith("preset-")}.groupBy {it.substringBefore(" ")}.mapValues {it.value.last()}
+        if(last.isEmpty()) fail("No preset-* cases in cases.txt")
+        for((case,answer) in last) if(!answer.contains(" done=1 inc=0 ")) fail("$case did not count one clean repetition: $answer")
+    }
+
     private fun sharedFolder():File {
         var dir:File?=File(System.getProperty("user.dir")).absoluteFile
         while(dir!=null) { val candidate=File(dir,"shared/assessment"); if(File(candidate,"cases.txt").exists()) return candidate; dir=dir.parentFile }

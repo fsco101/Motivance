@@ -450,6 +450,16 @@ Automated: `supabase/tests/demo_choices.test.sql`; web `source.test.ts` and `web
 - [ ] #180: On a physical phone and in a browser, follow a real therapist video through a session, switch to the animated guide and back, then open the same exercise on the other app and confirm the choice matches. Turn the connection off and confirm the animation and the note, and that Start still works.
 - [ ] #180: With TalkBack and a screen reader, confirm the choice reads as two options with the selected one announced, the video's Sound control is reachable, and nothing plays sound until asked.
 
+## Built-in mild-stroke neck exercises (2026-12-06)
+
+Automated: `supabase/tests/stroke_presets.test.sql`; the shared assessment cases `preset-20` and `preset-21` (`presetCasesCountOneRepetition`) and the neck cases; web `catalogue.test.ts`, `startingValues.test.ts`, `rig.test.ts`, `draw.test.ts` and `tests/e2e/suggested-targets.spec.ts`; Android `CustomExerciseJsonTest`, `StartingValuesTest`, `ExerciseGuideTest`, `GuideHeadTest` and `ExerciseNameTest`. See [stroke exercise presets](STROKE-EXERCISE-PRESETS.md). The hosted database needs `202612060001_stroke_exercise_presets.sql`. Presets 03 to 19 from the design are not built yet.
+
+- [ ] Stroke presets: run the Compose `SuggestedTargetsEditorTest` on the Pixel 6 AVD or a phone (compiled, never run: no device was attached).
+- [ ] Stroke presets: a therapist reviews every suggested value (range, repetitions, hold, lean, cycle times) and instruction for Seated chin to chest and Seated neck side tilt, and whether they suit mild-stroke patients.
+- [ ] Stroke presets: a Filipino speaker reviews both Filipino names and instructions.
+- [ ] Stroke presets: with a real camera, check both neck exercises on each side: whether the ear is found reliably side-on and facing, whether the facing upright neck really reads about 30°, and whether a slow repetition at the suggested targets counts once.
+- [ ] Stroke presets: a patient-facing check that the animated head bend and tilt are understood, and the owner decides whether the range arc drawn across the face should move.
+
 ## Recording results
 
 For each check record tester/date, app commit/version, device/OS, setup, expected/actual result and de-identified evidence. Store reports in `docs/validation/`. Keep private camera/participant images out of the public repository. Open corrective issues for failures and update sprint JSON with executed evidence; do not mark a deferred physical check as passed by substituting a unit test.
