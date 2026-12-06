@@ -28,6 +28,7 @@ These are enforced on the server by migration `202611050001_custom_exercises.sql
 - **Ankle starting angle.** The ankle reads about 90° with the foot flat, so the default 20°-90° targets do not suit it. The form states this and the therapist must change them.
 - **No editing.** A therapist corrects a mistake by removing the exercise and adding it again. An administrator can publish a corrected version.
 - **Accuracy.** Wrist and ankle use the index finger and foot landmarks, which have had no real-person check.
+- **No neck.** The app can measure the neck (hip, shoulder, ear), but only built-in exercises use it; therapists cannot choose it. Built-in `joint-angle-v1` exercises have no owner and are not custom. See [stroke exercise presets](STROKE-EXERCISE-PRESETS.md).
 
 ## Deployment order
 

@@ -22,6 +22,8 @@ import { PatientHomeView } from '@/features/patient/PatientHomeView'
 import { UseThePhone } from '@/features/patient/UseThePhone'
 import { ready, type Load } from '@/features/shared'
 import { AssignmentEditorView } from '@/features/therapist/AssignmentEditorView'
+import { GuideStage } from '@/features/exercise/guide/ExerciseGuide'
+import { guideMotion } from '@/features/exercise/guide/rig'
 import { ProfileView, type ProfileActions } from '@/features/profile/ProfileView'
 import { ExercisesView } from '@/features/therapist/ExercisesView'
 import { CameraCheckPage } from '@/features/exercise/CameraCheckPage'
@@ -79,6 +81,13 @@ const many = data.patients.flatMap((patient, index) => Array.from({ length: 9 },
 const Patients = () => <PatientsView base={THERAPIST} load={useDemo(useSearchParams()[0].has('many') ? many : data.patients, [])} onInvite={async () => 'f3a9c1d27b6e4c0588a1d2e3f4a5b6c7d8e9f0a1b2c3d4e5'} onRevoke={said('Access revoked')} />
 const Record = () => <PatientRecordView base={THERAPIST} load={useDemo(data.record, { ...data.record, schedules: [], everyDay: [], ended: [], missed: [], trend: null })}
   actions={{ onSaveSchedule: async () => toast.show('Schedule saved'), onEndSchedule: async () => toast.show('Schedule ended'), onRemovePlan: async () => toast.show('Exercise removed'), onSendExercise: said('Sent to chat') }} />
+/** The built-in neck exercises' guide characters, side-on and facing (stroke presets 20 and 21), for review screenshots. */
+const NeckGuides = () => (
+  <div className="grid gap-6 p-6 tablet:grid-cols-2">
+    <GuideStage motion={guideMotion('NECK', 'LEFT', 'Seated chin to chest', 15, 30, 'SIDE')} name="Seated chin to chest" className="h-80" />
+    <GuideStage motion={guideMotion('NECK', 'LEFT', 'Seated neck side tilt', 35, 50, 'FRONT')} name="Seated neck side tilt" className="h-80" />
+  </div>
+)
 const Assign = () => <AssignmentEditorView load={useDemo({ patient: { id: 'p1', name: 'Ana Dela Cruz' }, catalogue: data.catalogue }, { patient: { id: 'p1', name: 'Ana Dela Cruz' }, catalogue: [] })} onPublish={said('Prescription published')} onCreateExercise={async () => 'v3'} />
 function Progress() {
   const [filters, setFilters] = useState(NO_FILTERS)
@@ -250,6 +259,7 @@ export const galleryRoutes: RouteObject[] = [{
   children: [
     { index: true, element: <Index /> },
     { path: 'components', element: <ComponentGallery /> },
+    { path: 'neck-guides', element: <NeckGuides /> },
     { path: 'sign-in', element: <SignInPage /> },
     { path: 'sign-up', element: <SignUpPage /> },
     { path: 'landing', element: <LandingPage /> },
