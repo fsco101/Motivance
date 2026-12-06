@@ -25,7 +25,12 @@ export function ExercisesView({ load, onCreate, onRemove, demo }: Props) {
       <Loadable load={load} skeleton={<SkeletonLines />}>
         {(catalogue) => {
           const choices = catalogue.filter((item) => item.selectable)
-          const name: Column<CatalogueExercise> = { key: 'name', header: t('exercises.columnName'), cell: (item) => <h3 className="flex flex-wrap items-center gap-2 font-sans text-sm font-semibold">{item.name}{item.joint && <StatusPill tone="primary">{t(`joints.${item.joint}`)}</StatusPill>}</h3> }
+          const name: Column<CatalogueExercise> = { key: 'name', header: t('exercises.columnName'), cell: (item) => (
+            <>
+              <h3 className="flex flex-wrap items-center gap-2 font-sans text-sm font-semibold">{item.name}{item.joint && <StatusPill tone="primary">{t(`joints.${item.joint}`)}</StatusPill>}</h3>
+              {item.limitedReading && <p className="mt-1 text-sm text-slate">{t('assign.limitedReading')}</p>}
+            </>
+          ) }
           const instructions: Column<CatalogueExercise> = { key: 'instructions', header: t('exercises.columnInstructions'), hideBelow: 'desk', cell: (item) => <p className="line-clamp-2 max-w-[72ch] text-slate">{item.instructions}</p> }
           const mine = choices.filter((item) => item.custom)
           const video: Column<CatalogueExercise>[] = demo ? [{ key: 'video', header: t('demo.column'), align: 'end',

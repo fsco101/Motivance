@@ -165,6 +165,7 @@
     }
   },
   "assign": {
+    "limitedReading": "Maaaring hindi gaanong tumpak ang pagbasa ng camera sa ehersisyong ito.", "suggestedApplied": "Nailagay na ang mungkahing panimulang halaga. Baguhin ayon sa pasyente.",
     "editing": "Ine-edit ang bersyon {{version}}", "nextVersion": "Ang paglalathala ay gagawa ng bersyon {{version}}. Mananatili sa mga naunang sesyon ang target na ginamit noon.", "removed": "Inalis", "removedHint": "Inalis ang ehersisyong ito sa iyong listahan, kaya mailalathala lamang ang planong ito gamit ang ibang ehersisyo.",
     "pinned": "Bersiyon sa planong ito",
     "title": "Magtalaga ng ehersisyo", "exercise": "Ehersisyo", "exerciseHelp": "Pumili ng galaw. Susundan ng pagbilang ng anggulo at ulit ang ehersisyong ito.",

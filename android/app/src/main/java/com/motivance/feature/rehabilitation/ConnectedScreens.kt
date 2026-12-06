@@ -318,7 +318,16 @@ internal fun RehabAction.loadingLabel()=when(this) {
     var advanced by rememberSaveable {mutableStateOf(false)}
     var addingExercise by rememberSaveable {mutableStateOf(false)}
     var removing by remember {mutableStateOf<CatalogueExercise?>(null)}
+    var suggestionApplied by rememberSaveable {mutableStateOf(false)}
     fun changed() {requestId=UUID.randomUUID().toString()}
+    /** Choosing a built-in exercise for a new plan fills in its suggested starting values; the therapist changes them as needed. */
+    fun choose(item:CatalogueExercise) {
+        exercise=item.id; changed()
+        val start=startingFields(item,existing!=null)
+        suggestionApplied=start!=null
+        if(start==null) return
+        low=start.low; high=start.high; reps=start.reps; minimum=start.minimum; maximum=start.maximum; hold=start.hold; lean=start.lean
+    }
     val enabled=!state.busy
     val patients=state.workspace.patients.filter {it.id!=state.owner}
     val chosenPatient=patients.firstOrNull {it.id==patient}
@@ -344,14 +353,15 @@ internal fun RehabAction.loadingLabel()=when(this) {
             color=MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.selectableGroup(),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             choices.forEach {item ->
-                val measures=item.joint?.let {stringResource(R.string.custom_exercise_measures,stringResource(it.label()))}
-                SelectionTile(exercise==item.id,{exercise=item.id; changed()},item.displayName(),Modifier.fillMaxWidth(),
-                    description=listOfNotNull(measures,item.instructions.ifBlank {null}).joinToString("\n").ifBlank {null},enabled=enabled,leading={ExerciseGlyph(item.guide())})
+                val measures=item.joint?.let {stringResource(if(item.custom) R.string.custom_exercise_measures else R.string.exercise_measures,stringResource(it.label()))}
+                val limited=if(item.limitedReading) stringResource(R.string.exercise_limited_reading) else null
+                SelectionTile(exercise==item.id,{choose(item)},item.displayName(),Modifier.fillMaxWidth(),
+                    description=listOfNotNull(measures,item.instructions.ifBlank {null},limited).joinToString("\n").ifBlank {null},enabled=enabled,leading={ExerciseGlyph(item.guide())})
                 if(item.custom) TextButton({removing=item},enabled=enabled,modifier=Modifier.heightIn(min=48.dp)) {Text(stringResource(R.string.custom_exercise_remove))}
             }
         }
         if(addingExercise) CustomExerciseForm(enabled,state.activeAction==RehabAction.CREATE_EXERCISE,{addingExercise=false}) {draft ->
-            onCreateExercise(draft) {version -> exercise=version; addingExercise=false; changed()}
+            onCreateExercise(draft) {version -> exercise=version; suggestionApplied=false; addingExercise=false; changed()}
         } else OutlinedButton({addingExercise=true},Modifier.fillMaxWidth().heightIn(min=48.dp),enabled=enabled,shape=MaterialTheme.shapes.medium) {
             Icon(Icons.Default.Add,null,Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.custom_exercise_add))
         }
@@ -384,6 +394,7 @@ internal fun RehabAction.loadingLabel()=when(this) {
     }
 
     StepCard(3,R.string.ui_step_targets,R.string.ui_step_targets_help,complete=rangeValid && repsValid) {
+        if(suggestionApplied) FeedbackNotice(R.string.exercise_suggested_applied)
         chosenExercise?.joint?.let {Text(stringResource(it.zeroHint()),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)}
         chosenExercise?.let {item ->
             GuideStage(item.guide(if(side=="right") BodySide.RIGHT else BodySide.LEFT,l.takeIf {rangeValid},h.takeIf {rangeValid}),item.displayName(),Modifier.height(220.dp))
@@ -440,7 +451,8 @@ internal fun RehabAction.loadingLabel()=when(this) {
         val sideText=sideText(side)
         val focusText=stringResource(focusJoint.takeIf {it.isNotBlank()}?.let {BodyJoint.valueOf(it).label()} ?: R.string.focus_automatic)
         DetailRow(stringResource(R.string.ui_review_patient),chosenPatient?.name?.ifBlank {null} ?: patient.take(8).ifBlank {"—"})
-        DetailRow(stringResource(R.string.ui_review_exercise),chosenExercise?.name ?: "—")
+        DetailRow(stringResource(R.string.ui_review_exercise),chosenExercise?.displayName() ?: "—")
+        if(chosenExercise?.limitedReading==true) Text(stringResource(R.string.exercise_limited_reading),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         DetailRow(stringResource(R.string.ui_review_side),"$sideText · $focusText")
         DetailRow(stringResource(R.string.ui_review_targets),
             if(rangeValid && repsValid) stringResource(R.string.ui_review_targets_value,degrees(l!!),degrees(h!!),r!!) else "—")
@@ -552,6 +564,18 @@ internal fun CatalogueExercise.guide(side:BodySide=BodySide.LEFT,low:Double?=nul
         }
         DropdownMenu(expanded,{expanded=false}) {options.forEach {(id,name) -> DropdownMenuItem(text={Text(name)},onClick={choose(id);expanded=false})}}
     }
+}
+
+/** The assign form's fields, as the therapist sees them: timing is typed in seconds. */
+internal data class StartingFields(val low:String,val high:String,val reps:String,val minimum:String,val maximum:String,val hold:String,val lean:String)
+
+/**
+ * The values a built-in exercise suggests for a new assignment, or null to leave the form as it is: when editing a saved
+ * plan, whose values are the therapist's, or when the exercise suggests nothing. Mirrors startingValues on the web.
+ */
+internal fun startingFields(chosen:CatalogueExercise?,editing:Boolean):StartingFields? {
+    val s=chosen?.suggested?.takeUnless {editing} ?: return null
+    return StartingFields(degrees(s.low),degrees(s.high),s.repetitions.toString(),Seconds.text(s.minimumCycleMs),Seconds.text(s.maximumCycleMs),Seconds.text(s.holdMs),degrees(s.leanDegrees))
 }
 
 private fun degrees(value:Double):String=if(value==Math.floor(value) && !value.isInfinite()) value.toLong().toString() else String.format(Locale.US,"%.1f",value)

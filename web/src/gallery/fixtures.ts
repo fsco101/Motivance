@@ -60,6 +60,9 @@ export const record: PatientRecord = {
 }
 
 export const catalogue: CatalogueExercise[] = [
+  { id: 'v20', name: 'Seated chin to chest', guideName: 'Seated chin to chest', algorithm: 'joint-angle-v1', exerciseId: 'e20', custom: false, selectable: true, retired: false, joint: 'NECK',
+    instructions: 'Sit tall with the camera beside you. Slowly lower your chin toward your chest, hold, then lift your head back up.', limitedReading: true, guideView: 'SIDE',
+    suggested: { low: 15, high: 30, repetitions: 5, holdMs: 2000, leanDegrees: 15, minimumCycleMs: 1000, maximumCycleMs: 30000 } },
   { id: 'v1', name: elbow, algorithm: 'elbow-flexion-v1', instructions: 'Place the camera at chest height, side-on to the arm being measured.', exerciseId: 'e1', custom: false, selectable: true, retired: false, joint: null, guideName: elbow, suggested: null, limitedReading: false, guideView: null },
   { id: 'v2', name: shoulder, algorithm: 'shoulder-abduction-v1', instructions: 'Face the camera and raise the arm out to the side, keeping your trunk upright.', exerciseId: 'e2', custom: false, selectable: true, retired: false, joint: null, guideName: shoulder, suggested: null, limitedReading: false, guideView: null },
   { id: 'v3', name: knee, algorithm: 'joint-angle-v1', instructions: 'Sit tall on a firm chair and straighten the knee, then lower it slowly.', exerciseId: 'e3', custom: true, selectable: true, retired: false, joint: 'KNEE', guideName: knee, suggested: null, limitedReading: false, guideView: null },

@@ -845,6 +845,9 @@
     <string name="custom_exercise_saving">Sine-save ang ehersisyo</string>
     <string name="custom_exercise_cancel">Kanselahin</string>
     <string name="custom_exercise_measures">Custom · sinusukat ang %1$s</string>
+    <string name="exercise_measures">Sinusukat ang %1$s</string>
+    <string name="exercise_limited_reading">Maaaring hindi gaanong tumpak ang pagbasa ng camera sa ehersisyong ito.</string>
+    <string name="exercise_suggested_applied">Nailagay na ang mungkahing panimulang halaga. Baguhin ayon sa pasyente.</string>
     <string name="custom_exercise_remove">Alisin sa aking mga ehersisyo</string>
     <string name="custom_exercise_remove_title">Alisin ang %1$s?</string>
     <string name="custom_exercise_remove_detail">Hindi mo na ito maitatalaga. Mananatili ito sa mga pasyenteng mayroon na nito, at mananatili ang kanilang mga resulta sa kasaysayan.</string>

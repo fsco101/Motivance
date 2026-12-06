@@ -165,6 +165,7 @@
     }
   },
   "assign": {
+    "limitedReading": "The camera may read this exercise less reliably.", "suggestedApplied": "Suggested starting values filled in. Change them for this patient.",
     "editing": "Editing version {{version}}", "nextVersion": "Publishing creates version {{version}}. Earlier sessions keep the targets they were recorded with.", "removed": "Removed", "removedHint": "This exercise was removed from your list, so this plan can only be published with another exercise.",
     "pinned": "Version on this plan",
     "title": "Assign exercise", "exercise": "Exercise", "exerciseHelp": "Choose a movement. Angle and repetition counting follow this exercise.",
