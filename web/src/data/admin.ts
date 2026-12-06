@@ -69,7 +69,7 @@ export async function loadLinks(db: Db): Promise<AdminLink[]> {
     patientName: row.patient_name ?? '', patientPhoto: row.patient_photo ?? null, active: row.active }))
 }
 
-type RawExercise = { id: string; code: string; active: boolean; exercise_versions: Array<{ version: number; algorithm_key: string; definition: unknown }> }
+type RawExercise = { id: string; code: string; active: boolean; owner_id: string | null; exercise_versions: Array<{ version: number; algorithm_key: string; definition: unknown }> }
 
 export function decodeExercises(rows: readonly RawExercise[]): AdminExercise[] {
   return rows.map((row) => {
@@ -78,14 +78,15 @@ export function decodeExercises(rows: readonly RawExercise[]): AdminExercise[] {
     const text = (key: string) => (typeof definition[key] === 'string' ? definition[key] : '')
     return {
       id: row.id, code: row.code, active: row.active, version: latest?.version ?? 0, name: text('name'), english: text('instructions_en'), filipino: text('instructions_fil'),
-      custom: latest?.algorithm_key === CUSTOM_ALGORITHM,
+      // A therapist's own exercise; a built-in joint-angle exercise is owned by nobody.
+      custom: latest?.algorithm_key === CUSTOM_ALGORITHM && row.owner_id !== null,
     }
   })
 }
 
 /** Administrators read every exercise, including inactive ones and therapists' own, through their row policy. */
 export async function loadAdminCatalogue(db: Db) {
-  const rows = must(await db.from('exercises').select('id,code,active,exercise_versions(version,algorithm_key,definition)').order('code').limit(CATALOGUE_LIMIT))
+  const rows = must(await db.from('exercises').select('id,code,active,owner_id,exercise_versions(version,algorithm_key,definition)').order('code').limit(CATALOGUE_LIMIT))
   return decodeExercises(rows)
 }
 

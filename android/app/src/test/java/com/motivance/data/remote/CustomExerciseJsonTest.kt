@@ -1,6 +1,7 @@
 package com.motivance.data.remote
 
 import com.motivance.data.local.ExerciseJson
+import com.motivance.designsystem.ownName
 import com.motivance.domain.*
 import org.json.JSONArray
 import org.json.JSONObject
@@ -87,6 +88,41 @@ class CustomExerciseJsonTest {
         assertEquals(listOf("retired","theirs"),list.map {it.id})
         assertTrue(list.none {it.selectable})
         assertTrue(list.all {it.name=="Seated knee extension"})
+    }
+
+    /** The same preset cases as the web's catalogue.test.ts. */
+    private val suggested="""{"low_degrees":15,"high_degrees":30,"target_repetitions":5,"peak_hold_ms":2000,"max_trunk_lean_degrees":15,"minimum_cycle_ms":1000,"maximum_cycle_ms":30000}"""
+    private fun preset(suggestion:String=suggested,reading:String="limited",filipino:String="Baba papunta sa dibdib, nakaupo")=
+        """{"name":"Seated chin to chest","name_fil":"$filipino","measurement_convention":"2d_joint_degrees","measured_joint":"NECK","instructions_en":"Lower.","camera_view":"side","reading":"$reading","suggested":$suggestion}"""
+    private fun presetRow(definition:String=preset(),owner:String="null")=catalogue(row("p","joint-angle-v1",definition,"""{"id":"e","owner_id":$owner}"""))
+
+    @Test fun aBuiltInJointAngleExerciseIsNotCustom() {
+        val item=CatalogueJson.decode(presetRow(),"therapist").single()
+        assertFalse(item.custom); assertTrue(item.selectable)
+        assertEquals(BodyJoint.NECK,item.joint); assertEquals(GuideView.SIDE,item.guideView)
+        assertTrue(CatalogueJson.decode(presetRow(owner="\"therapist\""),"therapist").single().custom)
+    }
+
+    @Test fun readsTheSuggestedStartingValues() {
+        assertEquals(SuggestedTargets(15.0,30.0,5,2000,15.0,1000,30000),CatalogueJson.decode(presetRow(),"t").single().suggested)
+    }
+
+    @Test fun ignoresASuggestionTheServerWouldRefuse() {
+        for(bad in listOf(suggested.replace("\"high_degrees\":30","\"high_degrees\":25"),suggested.replace("\"low_degrees\":15","\"low_degrees\":\"15\""),
+            suggested.replace("\"peak_hold_ms\":2000","\"peak_hold_ms\":-1"),suggested.replace("\"target_repetitions\":5","\"target_repetitions\":2.5"),suggested.replace("\"peak_hold_ms\":2000","\"peak_hold_ms\":2000.5"),
+            suggested.replace("\"maximum_cycle_ms\":30000","\"maximum_cycle_ms\":1000"),"""{"low_degrees":15}""","\"x\"","null"))
+            assertNull(bad,CatalogueJson.decode(presetRow(preset(bad)),"t").single().suggested)
+    }
+
+    @Test fun namesAPresetInFilipinoAndMarksLimitedReading() {
+        val item=CatalogueJson.decode(presetRow(),"t").single()
+        assertEquals("Seated chin to chest",item.name)
+        assertEquals("Baba papunta sa dibdib, nakaupo",item.nameFil)
+        assertTrue(item.limitedReading)
+        assertEquals("Baba papunta sa dibdib, nakaupo",item.ownName(filipino=true))
+        assertEquals("Seated chin to chest",item.ownName(filipino=false))
+        assertEquals("Seated chin to chest",CatalogueJson.decode(presetRow(preset(filipino=" ")),"t").single().ownName(filipino=true))
+        assertFalse(CatalogueJson.decode(presetRow(preset(reading="standard")),"t").single().limitedReading)
     }
 
     @Test fun unsupportedCatalogueRowsAreDropped() {

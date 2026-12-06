@@ -194,7 +194,7 @@ internal fun RehabAction.loadingLabel()=when(this) {
             val side=if(p.side=="right") BodySide.RIGHT else BodySide.LEFT
             ExerciseGlyph(exercise?.guide(side,p.low,p.high) ?: guideMotion(BodyJoint.ELBOW,side,low=p.low,high=p.high))
             Column(Modifier.weight(1f)) {
-                Text(exercise?.name ?: stringResource(R.string.history_unknown_exercise),style=MaterialTheme.typography.titleMedium)
+                Text(exercise?.displayName() ?: stringResource(R.string.history_unknown_exercise),style=MaterialTheme.typography.titleMedium)
                 Text(sideText(p.side),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             StatusPill(stringResource(R.string.ui_version_label,p.version),PillTone.PRIMARY)
@@ -345,7 +345,7 @@ internal fun RehabAction.loadingLabel()=when(this) {
         Column(Modifier.selectableGroup(),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             choices.forEach {item ->
                 val measures=item.joint?.let {stringResource(R.string.custom_exercise_measures,stringResource(it.label()))}
-                SelectionTile(exercise==item.id,{exercise=item.id; changed()},item.name,Modifier.fillMaxWidth(),
+                SelectionTile(exercise==item.id,{exercise=item.id; changed()},item.displayName(),Modifier.fillMaxWidth(),
                     description=listOfNotNull(measures,item.instructions.ifBlank {null}).joinToString("\n").ifBlank {null},enabled=enabled,leading={ExerciseGlyph(item.guide())})
                 if(item.custom) TextButton({removing=item},enabled=enabled,modifier=Modifier.heightIn(min=48.dp)) {Text(stringResource(R.string.custom_exercise_remove))}
             }
@@ -357,7 +357,7 @@ internal fun RehabAction.loadingLabel()=when(this) {
         }
     }
     removing?.let {item ->
-        AlertDialog(onDismissRequest={removing=null},title={Text(stringResource(R.string.custom_exercise_remove_title,item.name))},
+        AlertDialog(onDismissRequest={removing=null},title={Text(stringResource(R.string.custom_exercise_remove_title,item.displayName()))},
             text={Text(stringResource(R.string.custom_exercise_remove_detail))},
             confirmButton={TextButton({
                 if(exercise==item.id) {exercise=""; changed()}
@@ -386,7 +386,7 @@ internal fun RehabAction.loadingLabel()=when(this) {
     StepCard(3,R.string.ui_step_targets,R.string.ui_step_targets_help,complete=rangeValid && repsValid) {
         chosenExercise?.joint?.let {Text(stringResource(it.zeroHint()),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)}
         chosenExercise?.let {item ->
-            GuideStage(item.guide(if(side=="right") BodySide.RIGHT else BodySide.LEFT,l.takeIf {rangeValid},h.takeIf {rangeValid}),item.name,Modifier.height(220.dp))
+            GuideStage(item.guide(if(side=="right") BodySide.RIGHT else BodySide.LEFT,l.takeIf {rangeValid},h.takeIf {rangeValid}),item.displayName(),Modifier.height(220.dp))
         }
         val arcDescription=stringResource(R.string.ui_range_preview,low.ifBlank {"--"},high.ifBlank {"--"})
         Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally) {
@@ -538,7 +538,7 @@ internal fun RehabAction.loadingLabel()=when(this) {
 
 /** A catalogue entry has no prescribed range until it is assigned, so the guide then shows a typical one. */
 internal fun CatalogueExercise.guide(side:BodySide=BodySide.LEFT,low:Double?=null,high:Double?=null)=
-    guideMotion(joint ?: if(algorithm.startsWith("shoulder")) BodyJoint.SHOULDER else BodyJoint.ELBOW,side,name,low,high)
+    guideMotion(joint ?: if(algorithm.startsWith("shoulder")) BodyJoint.SHOULDER else BodyJoint.ELBOW,side,name,low,high,guideView)
 
 @Composable private fun Choice(label:Int,options:List<Pair<String,String>>,selected:String,enabled:Boolean,choose:(String)->Unit) {
     var expanded by remember {mutableStateOf(false)}

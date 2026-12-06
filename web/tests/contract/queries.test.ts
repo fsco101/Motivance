@@ -139,11 +139,11 @@ describe('web queries on the local backend', () => {
   it('keeps one therapist’s patients and custom exercises from another', async () => {
     const other = await signedIn(otherTherapist)
     expect(await loadPatients(other, otherTherapist.id)).toEqual([])
-    expect((await loadCatalogue(other, otherTherapist.id)).some((item) => item.id === customVersion)).toBe(false)
+    expect((await loadCatalogue(other, otherTherapist.id, 'en')).some((item) => item.id === customVersion)).toBe(false)
   })
 
   it('reads the catalogue with exercises(id,owner_id)', async () => {
-    const catalogue = await loadCatalogue(await signedIn(therapist), therapist.id)
+    const catalogue = await loadCatalogue(await signedIn(therapist), therapist.id, 'en')
     expect(catalogue.find((item) => item.id === customVersion)).toMatchObject({ custom: true, selectable: true, joint: 'KNEE', name: 'Seated knee extension' })
     // The seed publishes a newer elbow version, so this one stays readable for existing plans but cannot be chosen.
     expect(catalogue.find((item) => item.id === ELBOW)).toMatchObject({ custom: false, selectable: false })

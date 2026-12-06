@@ -24,7 +24,7 @@ describe('what the web publishes, Android can run', () => {
     users.push(therapist, patient)
     await link(therapist, patient)
     const db = await signedIn(therapist)
-    const catalogue = await loadCatalogue(db, therapist.id)
+    const catalogue = await loadCatalogue(db, therapist.id, 'en')
     const elbow = catalogue.find((item) => item.algorithm === 'elbow-flexion-v1' && item.selectable)!
     const custom = await createCustomExercise(db, { id: randomUUID(), name: 'Seated knee extension', joint: 'KNEE', english: 'Sit tall and straighten the knee.', filipino: 'Umupo nang tuwid at ituwid ang tuhod.' })
     const standardVersion = randomUUID()

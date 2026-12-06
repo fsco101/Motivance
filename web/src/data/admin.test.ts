@@ -92,7 +92,7 @@ describe('paging', () => {
 describe('the catalogue', () => {
   it('shows each exercise at its newest version, and marks therapists’ own', () => {
     const [custom] = decodeExercises([{
-      id: 'e', code: 'custom-1', active: false, exercise_versions: [
+      id: 'e', code: 'custom-1', active: false, owner_id: 't', exercise_versions: [
         { version: 1, algorithm_key: 'joint-angle-v1', definition: { name: 'Old', instructions_en: 'a', instructions_fil: 'b' } },
         { version: 2, algorithm_key: 'joint-angle-v1', definition: { name: 'New', instructions_en: 'c', instructions_fil: 'd' } },
       ],
@@ -101,6 +101,12 @@ describe('the catalogue', () => {
   })
 
   it('survives an exercise with no version', () => {
-    expect(decodeExercises([{ id: 'e', code: 'x', active: true, exercise_versions: [] }])[0]).toMatchObject({ version: 0, name: '', custom: false })
+    expect(decodeExercises([{ id: 'e', code: 'x', active: true, owner_id: null, exercise_versions: [] }])[0]).toMatchObject({ version: 0, name: '', custom: false })
+  })
+
+  it('a built-in joint-angle exercise, owned by nobody, is standard', () => {
+    const [preset] = decodeExercises([{ id: 'e', code: 'stroke-neck-flexion', active: true, owner_id: null,
+      exercise_versions: [{ version: 1, algorithm_key: 'joint-angle-v1', definition: { name: 'Seated chin to chest' } }] }])
+    expect(preset?.custom).toBe(false)
   })
 })

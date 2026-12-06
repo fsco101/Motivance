@@ -38,7 +38,7 @@ test.beforeAll(async ({ browser }) => {
 
   const mine = await signedIn(therapist)
   const theirs = await signedIn(colleague)
-  const catalogue = await loadCatalogue(mine, therapist.id)
+  const catalogue = await loadCatalogue(mine, therapist.id, 'en')
   const elbow = catalogue.find((item) => item.algorithm === 'elbow-flexion-v1' && item.selectable)!.id
   const shoulder = catalogue.find((item) => item.algorithm === 'shoulder-abduction-v1' && item.selectable)!.id
 

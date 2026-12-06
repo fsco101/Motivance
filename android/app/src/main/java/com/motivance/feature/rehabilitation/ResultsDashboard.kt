@@ -77,7 +77,8 @@ fun ColumnScope.ResultsDashboard(workspace: RehabWorkspace, owner: String, patie
     if (patientId == null) PatientChoice(choosable, patient) { patient = it }
     TextButton({filtersExpanded=!filtersExpanded}) {Text(stringResource(if(filtersExpanded) R.string.ui_hide_filters else R.string.ui_show_filters)); Icon(Icons.Default.KeyboardArrowDown,null)}
     if(filtersExpanded) {
-    val exercises = (workspace.catalogue.map { it.id to it.name } + rows.mapNotNull { it.prescription }
+    val filipino = appInFilipino()
+    val exercises = (workspace.catalogue.map { it.id to it.ownName(filipino) } + rows.mapNotNull { it.prescription }
         .map { it.exerciseVersionId to it.exerciseName }).distinctBy { it.first }
     // A therapist may need to tell two versions of one exercise apart; a patient only needs its name.
     HistoryChoice(R.string.select_exercise, listOf("" to stringResource(R.string.history_all_exercises)) +

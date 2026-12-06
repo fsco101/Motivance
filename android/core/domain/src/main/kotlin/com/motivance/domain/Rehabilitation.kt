@@ -2,7 +2,15 @@ package com.motivance.domain
 
 data class LinkedPatient(val id:String,val name:String,val profile:PatientProfile?=null,val photoUrl:String?=null)
 /** [id] is the published version. [selectable] is false for exercises that stay named on existing plans but cannot be newly assigned. */
-data class CatalogueExercise(val id:String,val name:String,val algorithm:String,val instructions:String,val exerciseId:String="",val custom:Boolean=false,val selectable:Boolean=true,val joint:BodyJoint?=null)
+/**
+ * [custom] is a therapist's own exercise; a built-in joint-angle exercise (owned by nobody) is not. [name] is English and
+ * [nameFil] a built-in exercise's Filipino name, blank when it has none. [limitedReading] warns that the camera reads the
+ * movement less reliably.
+ */
+data class CatalogueExercise(val id:String,val name:String,val algorithm:String,val instructions:String,val exerciseId:String="",val custom:Boolean=false,val selectable:Boolean=true,val joint:BodyJoint?=null,
+    val suggested:SuggestedTargets?=null,val limitedReading:Boolean=false,val nameFil:String="",val guideView:GuideView?=null)
+/** A built-in exercise's suggested starting targets, which the assign forms fill in. */
+data class SuggestedTargets(val low:Double,val high:Double,val repetitions:Int,val holdMs:Long,val leanDegrees:Double,val minimumCycleMs:Long,val maximumCycleMs:Long)
 /** [id] is chosen once per draft, so retrying after a lost response cannot create a duplicate. */
 data class CustomExerciseDraft(val id:String,val name:String,val joint:BodyJoint,val english:String,val filipino:String="") {
     val valid get()=name.trim().length in 1..NAME_LIMIT && english.trim().length in 1..INSTRUCTIONS_LIMIT && filipino.trim().length<=INSTRUCTIONS_LIMIT

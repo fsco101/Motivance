@@ -39,11 +39,14 @@ export function TherapistSchedulePage() {
 /** Everything the list pages share, read once, for this therapist's linked patients. */
 function useWorkspace() {
   const { userId } = useSignedIn()
+  const { i18n } = useTranslation()
   return useQuery({
-    queryKey: ['workspace', userId],
+    // Keyed by language so a built-in exercise is renamed when the therapist switches language.
+    queryKey: ['workspace', userId, i18n.language],
     queryFn: async () => {
       const db = supabase()
-      const [overview, patients, plans, catalogue, sessions] = await Promise.all([loadOverview(db, userId), loadPatients(db, userId), loadPlans(db, userId), loadCatalogue(db, userId), loadLatestSessions(db, userId)])
+      const [overview, patients, plans, catalogue, sessions] = await Promise.all([loadOverview(db, userId), loadPatients(db, userId), loadPlans(db, userId),
+        loadCatalogue(db, userId, i18n.language), loadLatestSessions(db, userId)])
       return { overview, patients, plans, catalogue, sessions }
     },
   })
