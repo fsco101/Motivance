@@ -22,7 +22,7 @@ class CustomExerciseJsonTest {
     }
 
     @Test fun aCustomAssignmentThatCannotBeMeasuredIsNotCached() {
-        assertTrue(PrescriptionCache.decode("patient",assignment(knee.replace("KNEE","NECK")),100).isEmpty())
+        assertTrue(PrescriptionCache.decode("patient",assignment(knee.replace("KNEE","NOSE")),100).isEmpty())
         assertTrue(PrescriptionCache.decode("patient",assignment(knee.replace("\"measured_joint\":\"KNEE\",","")),100).isEmpty())
         assertTrue(PrescriptionCache.decode("patient",assignment(knee.replace("2d_joint_degrees","2d_flexion_degrees")),100).isEmpty())
         assertTrue(PrescriptionCache.decode("patient",assignment(knee.replace("Seated knee extension"," ")),100).isEmpty())
@@ -67,7 +67,7 @@ class CustomExerciseJsonTest {
 
     @Test fun unsupportedCatalogueRowsAreDropped() {
         val rows=catalogue(row("future","gait-v9","""{"name":"Gait"}""","""{"id":"e4","owner_id":null}"""),
-            row("broken","joint-angle-v1",knee.replace("KNEE","NECK"),"""{"id":"e5","owner_id":"therapist"}"""))
+            row("broken","joint-angle-v1",knee.replace("KNEE","NOSE"),"""{"id":"e5","owner_id":"therapist"}"""))
         assertTrue(CatalogueJson.decode(rows,"therapist").isEmpty())
     }
 }
