@@ -16,7 +16,7 @@ import { Loadable, SkeletonCards, useFormat, type Load } from '@/features/shared
 /** The model person doing this exercise through its prescribed range, as Android's lists show it (#150). */
 function exerciseMotion(exercise: MyExercise) {
   if (!exercise.joint || !BODY_JOINTS.includes(exercise.joint as BodyJoint)) return null
-  return guideMotion(exercise.joint as BodyJoint, exercise.side === 'right' ? 'RIGHT' : 'LEFT', exercise.name, exercise.low, exercise.high)
+  return guideMotion(exercise.joint as BodyJoint, exercise.side === 'right' ? 'RIGHT' : 'LEFT', exercise.guideName, exercise.low, exercise.high, exercise.guideView)
 }
 
 function ExerciseCard({ exercise, figure, onStart }: { exercise: MyExercise; figure: GuideFigure; onStart: () => void }) {

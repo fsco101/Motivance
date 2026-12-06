@@ -1,4 +1,4 @@
-import { BODY_JOINTS, createRules, kindJoint, type BodyJoint, type ExerciseKind, type ExerciseRules } from '../assessment'
+import { BODY_JOINTS, createRules, kindJoint, type BodyJoint, type ExerciseKind, type ExerciseRules, type GuideView } from '../assessment'
 
 /** A prescription version as the web reads it, with its exercise version. */
 export interface RawPrescription {
@@ -16,6 +16,8 @@ const CONVENTIONS: Record<ExerciseKind, string> = { ELBOW_FLEXION: '2d_flexion_d
 const text = (value: unknown) => (typeof value === 'string' ? value : '')
 const joint = (value: unknown) => (BODY_JOINTS.includes(value as BodyJoint) ? (value as BodyJoint) : null)
 const num = (value: unknown, fallback: number) => (typeof value === 'number' && Number.isFinite(value) ? value : fallback)
+/** A built-in exercise's `camera_view`, as the guide character shows it (PrescriptionCache.kt reads it the same way). */
+export const guideView = (value: unknown): GuideView | null => (value === 'front' ? 'FRONT' : value === 'side' ? 'SIDE' : null)
 
 /**
  * The rules a session measures with, read from the prescription exactly as Android reads them (PrescriptionCache.kt):
@@ -46,6 +48,7 @@ export function prescribedRules(p: RawPrescription): ExerciseRules | null {
       version: exercise.id, prescriptionVersionId: p.id, demo: false, focusJoint: focus, measuredJoint: measured,
       exerciseName: kind === 'CUSTOM' ? text(definition.name).trim() : null,
       bilateral: p.side === 'bilateral', sideSeconds: typeof parameters.side_seconds === 'number' ? parameters.side_seconds : null,
+      guideView: guideView(definition.camera_view),
     })
   } catch {
     return null

@@ -98,3 +98,34 @@ describe('the guide rig', () => {
     expect(motionFrame(guideMotion('SHOULDER', 'LEFT', null, 15, 170))).toEqual({ centerX: 0, centerY: 41, span: 124 })
   })
 })
+
+describe('the neck guide', () => {
+  const trunkUp = (pose: ReturnType<typeof posed>) => ({ x: pose.shoulders.x, y: pose.hips.y })
+  it('bends the head forward side-on, measured at the shoulder from the trunk as the camera does', () => {
+    const motion = guideMotion('NECK', 'LEFT', 'Seated chin to chest', 15, 30)
+    expect(motion).toMatchObject({ view: 'SIDE', posture: 'SEATED' })
+    for (const a of [0, 15, 30, 60]) { const pose = posed(motion, a); angle(180 - a, interior(trunkUp(pose), pose.shoulders, pose.head)) }
+    const up = posed(motion, 15), down = posed(motion, 30)
+    expect((down.head.x - up.head.x) * down.facing).toBeGreaterThan(0)
+    expect(down.headTilt * down.facing).toBeGreaterThan(up.headTilt * up.facing)
+  })
+  it('tilts the head away from the measured side facing the camera, upright at the 30° resting reading', () => {
+    const motion = guideMotion('NECK', 'LEFT', 'Seated neck side tilt', 35, 50, 'FRONT')
+    expect(motion.view).toBe('FRONT')
+    expect(posed(motion, 30).head.x).toBeCloseTo(0, 5)
+    expect(posed(motion, 30).headTilt).toBeCloseTo(0, 5)
+    const tilted = posed(motion, 50)
+    expect(Math.sign(tilted.head.x)).toBe(-tilted.facing)
+    expect(length(tilted.head, tilted.shoulders)).toBeCloseTo(length(posed(motion, 30).head, posed(motion, 30).shoulders), 5)
+  })
+  it('shows facing only for the joints the camera can read that way', () => {
+    expect(guideMotion('NECK').view).toBe('SIDE')
+    expect(guideMotion('SHOULDER').view).toBe('FRONT')
+    expect(guideMotion('ELBOW', 'LEFT', null, 20, 90, 'FRONT').view).toBe('SIDE')
+    expect(posed(guideMotion('ELBOW'), 45).headTilt).toBe(0)
+  })
+  it('takes the view from the prescribed rules', () => {
+    const rules = createRules({ kind: 'CUSTOM', measuredJoint: 'NECK', exerciseName: 'Seated neck side tilt', lowDegrees: 35, highDegrees: 50, guideView: 'FRONT', demo: false, prescriptionVersionId: 'p' })
+    expect(guideMotionFor(rules).view).toBe('FRONT')
+  })
+})

@@ -137,6 +137,39 @@ class ExerciseGuideTest {
         assertEquals(80.0,motion.high,0.0)
     }
 
+    /** The same neck cases as the web's rig.test.ts. */
+    @Test fun theNeckBendsForwardSideOnMeasuredAtTheShoulder() {
+        val motion=guideMotion(BodyJoint.NECK,BodySide.LEFT,"Seated chin to chest",15.0,30.0)
+        assertEquals(GuideView.SIDE,motion.view)
+        assertEquals(GuidePosture.SEATED,motion.posture)
+        for(a in listOf(0.0,15.0,30.0,60.0)) {
+            val pose=motion.pose(a)
+            assertAngle(180-a,interior(GuidePoint(pose.shoulders.x,pose.hips.y),pose.shoulders,pose.head))
+        }
+        val up=motion.pose(15.0); val down=motion.pose(30.0)
+        assertTrue((down.head.x-up.head.x)*down.facing>0)
+        assertTrue(down.headTilt*down.facing>up.headTilt*up.facing)
+    }
+
+    @Test fun theNeckTiltsAwayFromTheMeasuredSideFacingTheCamera() {
+        val motion=guideMotion(BodyJoint.NECK,BodySide.LEFT,"Seated neck side tilt",35.0,50.0,GuideView.FRONT)
+        assertEquals(GuideView.FRONT,motion.view)
+        assertEquals(0.0,motion.pose(30.0).head.x,1e-9)
+        assertEquals(0.0,motion.pose(30.0).headTilt,1e-9)
+        val tilted=motion.pose(50.0)
+        assertEquals(-tilted.facing.toDouble(),Math.signum(tilted.head.x),0.0)
+        assertEquals(length(motion.pose(30.0).head,motion.pose(30.0).shoulders),length(tilted.head,tilted.shoulders),1e-9)
+    }
+
+    @Test fun onlyTheShoulderAndNeckCanBeShownFacing() {
+        assertEquals(GuideView.SIDE,guideMotion(BodyJoint.NECK).view)
+        assertEquals(GuideView.SIDE,guideMotion(BodyJoint.ELBOW,BodySide.LEFT,null,20.0,90.0,GuideView.FRONT).view)
+        assertEquals(0.0,guideMotion(BodyJoint.ELBOW).pose(45.0).headTilt,0.0)
+        val rules=ExerciseRules(kind=ExerciseKind.CUSTOM,measuredJoint=BodyJoint.NECK,exerciseName="Seated neck side tilt",lowDegrees=35.0,highDegrees=50.0,
+            guideView=GuideView.FRONT,demo=false,prescriptionVersionId="p")
+        assertEquals(GuideView.FRONT,guideMotion(rules).view)
+    }
+
     @Test fun oneRepetitionGoesOutHoldsAndComesBack() {
         val motion=guideMotion(BodyJoint.ELBOW,low=20.0,high=120.0)
         assertEquals(20.0,motion.angleAt(0.0),.001)

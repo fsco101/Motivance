@@ -49,7 +49,11 @@ data class ExerciseRules(
     /** This side belongs to a both-sides prescription, which runs left then right. [side] is the side being measured. */
     val bilateral: Boolean = false,
     /** The therapist's time for each side. Measuring continues past the target until it is used up. Null means no limit. */
-    val sideSeconds: Int? = null
+    val sideSeconds: Int? = null,
+    /** The exercise's camera view for the guide character; null keeps the joint's usual view. Shown only, never uploaded. */
+    val guideView: GuideView? = null,
+    /** A built-in exercise's Filipino name, shown in Filipino instead of [exerciseName]. Shown only, never uploaded. */
+    val exerciseNameFil: String? = null
 ) {
     init {
         require(sideSeconds==null || sideSeconds in SideSet.MIN_SECONDS..SideSet.MAX_SECONDS)

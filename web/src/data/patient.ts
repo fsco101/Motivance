@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from './database.types'
 import { must } from './workspace'
+import type { GuideView } from '@/features/exercise/assessment'
+import { guideView } from '@/features/exercise/session/rules'
 
 type Db = SupabaseClient<Database>
 
@@ -16,6 +18,9 @@ export type MyExercise = {
   sideSeconds: number | null
   /** The joint the exercise measures, for its guide figure; null for an exercise the web cannot show. */
   joint: string | null
+  /** The English name, whose posture words the guide figure reads, and the exercise's camera view for it. */
+  guideName: string
+  guideView: GuideView | null
 }
 
 const JOINTS = ['SHOULDER', 'ELBOW', 'WRIST', 'HIP', 'KNEE', 'ANKLE', 'NECK']
@@ -45,8 +50,11 @@ export function decodeExercises(rows: readonly RawPlan[], language: string): MyE
     const definition = (latest.exercise_versions.definition ?? {}) as Record<string, unknown>
     const parameters = (latest.parameters ?? {}) as Record<string, unknown>
     const english = text(definition.instructions_en)
+    const name = text(definition.name) || latest.exercise_versions.algorithm_key
     return [{
-      assignmentId: row.id, versionId: latest.id, exerciseVersionId: latest.exercise_versions.id, name: text(definition.name) || latest.exercise_versions.algorithm_key,
+      assignmentId: row.id, versionId: latest.id, exerciseVersionId: latest.exercise_versions.id,
+      // A built-in exercise is named in both languages; a therapist's own has only the name they gave it.
+      name: language === 'fil' ? text(definition.name_fil).trim() || name : name, guideName: name, guideView: guideView(definition.camera_view),
       // A therapist's own exercise may have instructions in only one language, so one is never left blank.
       instructions: language === 'fil' ? text(definition.instructions_fil) || english : english,
       side: latest.side, low: latest.minimum_degrees, high: latest.maximum_degrees, repetitions: latest.target_repetitions,

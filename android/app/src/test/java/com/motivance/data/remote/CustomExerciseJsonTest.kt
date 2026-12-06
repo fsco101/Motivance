@@ -21,6 +21,30 @@ class CustomExerciseJsonTest {
         assertEquals(rules,ExerciseJson.rules(ExerciseJson.rules(rules)))
     }
 
+    private val neck="""{"name":"Seated neck side tilt","name_fil":"Pagkiling ng ulo sa gilid, nakaupo","measurement_convention":"2d_joint_degrees","measured_joint":"NECK","camera_view":"front","instructions_en":"Tilt."}"""
+
+    @Test fun aBuiltInNeckExerciseKeepsItsViewAndFilipinoNameOffline() {
+        val rules=ExerciseJson.rules(PrescriptionCache.decode("patient",assignment(neck),100).single().rulesJson)
+        assertEquals(BodyJoint.NECK,rules.measuredJoint)
+        assertEquals(GuideView.FRONT,rules.guideView)
+        assertEquals("Pagkiling ng ulo sa gilid, nakaupo",rules.exerciseNameFil)
+        assertEquals("Seated neck side tilt",rules.exerciseName)
+        assertEquals(rules,ExerciseJson.rules(ExerciseJson.rules(rules)))
+        val plain=ExerciseJson.rules(PrescriptionCache.decode("patient",assignment(neck.replace("\"front\"","\"above\"").replace("Pagkiling ng ulo sa gilid, nakaupo"," ")),100).single().rulesJson)
+        assertNull(plain.guideView)
+        assertNull(plain.exerciseNameFil)
+    }
+
+    /** Web uploads never carry these, so neither does the phone: both apps send the same recorded rules. */
+    @Test fun uploadRulesDropDisplayFields() {
+        val saved=ExerciseJson.rules(PrescriptionCache.decode("patient",assignment(neck),100).single().rulesJson)
+        val stored=JSONObject(ExerciseJson.rules(saved))
+        assertTrue(stored.has("guideView") && stored.has("exerciseNameFil"))
+        val upload=ExerciseJson.uploadRules(stored.toString())
+        assertFalse(upload.has("guideView")); assertFalse(upload.has("exerciseNameFil"))
+        assertEquals(stored.keys().asSequence().toSet()-setOf("guideView","exerciseNameFil"),upload.keys().asSequence().toSet())
+    }
+
     @Test fun aCustomAssignmentThatCannotBeMeasuredIsNotCached() {
         assertTrue(PrescriptionCache.decode("patient",assignment(knee.replace("KNEE","NOSE")),100).isEmpty())
         assertTrue(PrescriptionCache.decode("patient",assignment(knee.replace("\"measured_joint\":\"KNEE\",","")),100).isEmpty())

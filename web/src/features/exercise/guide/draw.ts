@@ -64,8 +64,11 @@ export function guideShapes(motion: GuideMotion, angle: number, outfit: Outfit, 
     const along = span / length, across = u(OUTLINE_UNIT) * side
     return (o) => ({ x: s.x + ux * o.y * along + uy * o.x * across, y: s.y + uy * o.y * along - ux * o.x * across })
   }
-  /** Stands an outline upright on a point of the body. */
-  const upright = (point: GuidePoint, side = 1): Place => { const c = at(point), k = u(OUTLINE_UNIT); return (o) => ({ x: c.x + o.x * k * side, y: c.y + o.y * k }) }
+  /** Stands an outline upright on a point of the body, or leant `tilt` degrees (positive turns its top toward +x). */
+  const upright = (point: GuidePoint, side = 1, tilt = 0): Place => {
+    const c = at(point), k = u(OUTLINE_UNIT), cos = Math.cos((tilt * Math.PI) / 180), sin = Math.sin((tilt * Math.PI) / 180)
+    return (o) => { const x = o.x * k * side, y = o.y * k; return { x: c.x + x * cos - y * sin, y: c.y + x * sin + y * cos } }
+  }
 
   const arm = (limb: GuideLimb, side: number, skin: string, shade: string, sleeve: string, profile: boolean, sleeveShade?: string) => {
     const upper = bone(limb.root, limb.middle, LENGTH.upperArm, side)
@@ -94,7 +97,7 @@ export function guideShapes(motion: GuideMotion, angle: number, outfit: Outfit, 
     out.push(shape(OUTLINE.ProfileSole, standing, outfit.sole), shape(OUTLINE.ProfileShoe, standing, shoe))
   }
   const frontHead = (p: GuidePose) => {
-    const head = upright(p.head)
+    const head = upright(p.head, 1, p.headTilt)
     if (look.HairBack) out.push(shape(look.HairBack, head, outfit.hair))
     out.push(shape(OUTLINE.Face, head, outfit.skin), shape(OUTLINE.LeftEar, head, outfit.skinFar), shape(OUTLINE.RightEar, head, outfit.skinFar), shape(look.Hair, head, outfit.hair), shape(OUTLINE.LeftEye, head, outfit.hair), shape(OUTLINE.RightEye, head, outfit.hair))
     out.push(bend({ x: -19, y: -9 }, { x: -12, y: -13 }, { x: -6, y: -9 }, head, outfit.hair, u(0.36)), bend({ x: 6, y: -9 }, { x: 12, y: -13 }, { x: 19, y: -9 }, head, outfit.hair, u(0.36)))
@@ -102,7 +105,7 @@ export function guideShapes(motion: GuideMotion, angle: number, outfit: Outfit, 
     out.push(bend({ x: -8, y: 23 }, { x: 0, y: 29 }, { x: 8, y: 23 }, head, outfit.hair, u(0.33)))
   }
   const sideHead = (p: GuidePose) => {
-    const head = upright(p.head, p.facing)
+    const head = upright(p.head, p.facing, p.headTilt)
     if (look.Ponytail) out.push(shape(look.Ponytail, head, outfit.hair))
     out.push(shape(OUTLINE.ProfileHead, head, outfit.skin), shape(OUTLINE.ProfileEar, head, outfit.skinFar), shape(look.ProfileHair, head, outfit.hair), shape(OUTLINE.ProfileEye, head, outfit.hair))
     out.push(bend({ x: 11, y: -10 }, { x: 18, y: -14 }, { x: 26, y: -10 }, head, outfit.hair, u(0.36)), bend({ x: 18, y: 26 }, { x: 24, y: 28 }, { x: 30, y: 25 }, head, outfit.hair, u(0.3)))
@@ -153,7 +156,7 @@ function rangeShapes(motion: GuideMotion, angle: number, outfit: Outfit, at: (p:
   const full = Math.abs(motion.high - motion.low) <= 170 ? short : short > 0 ? short - 360 : short + 360
   const travelled = motion.high > motion.low ? (full * (angle - motion.low)) / (motion.high - motion.low) : 0
   const pivot = at(posed(motion, angle).pivot)
-  const radius = u(motion.joint === 'WRIST' || motion.joint === 'ANKLE' ? 9 : 13)
+  const radius = u(motion.joint === 'WRIST' || motion.joint === 'ANKLE' || motion.joint === 'NECK' ? 9 : 13)
   const arc = (sweep: number) => {
     const steps = Math.max(2, Math.ceil(Math.abs(sweep) / 4))
     return Array.from({ length: steps + 1 }, (_, i) => {

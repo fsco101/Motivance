@@ -25,12 +25,15 @@ data class GuidePose(
     val nearArm:GuideLimb,val farArm:GuideLimb,val nearLeg:GuideLimb,val farLeg:GuideLimb,
     /** The joint being demonstrated, and the point on the moving part that sweeps around it. */
     val pivot:GuidePoint,val reach:GuidePoint,
+    /** How far the head leans from upright, in degrees: positive turns its top toward +x. */
+    val headTilt:Double=0.0,
 )
 
 data class GuideMotion(val joint:BodyJoint,val side:BodySide,val view:GuideView,val posture:GuidePosture,val low:Double,val high:Double) {
     /** The character faces the way a patient would, with the working side toward the camera. */
     val facing get()=if(side==BodySide.LEFT) -1 else 1
     val frame:GuideFrame get()=when(joint) {
+        BodyJoint.NECK -> GuideFrame(0.0,if(view==GuideView.SIDE && posture==GuidePosture.SEATED) 38.0 else 16.0,56.0)
         BodyJoint.WRIST -> GuideFrame(13.0*facing,34.0,66.0)
         BodyJoint.ANKLE -> GuideFrame(18.0*facing,80.0,56.0)
         BodyJoint.SHOULDER -> if(high>125) GuideFrame(0.0,41.0,124.0) else GuideFrame(0.0,50.0,108.0)
@@ -77,13 +80,17 @@ private fun typical(joint:BodyJoint)=when(joint) {
 private val SEATED_HIP=90.0..120.0
 private const val SEATED_HIP_LIFT=115.0
 
+/** The joints the camera can also read facing it. */
+private val FACING=setOf(BodyJoint.SHOULDER,BodyJoint.NECK)
+
 /**
- * Builds the guide for one exercise. A prescribed range is shown as prescribed, within what a body can do. Knee and ankle work
- * is shown seated, and a therapist's own exercise can ask for either posture in its name.
+ * Builds the guide for one exercise. A prescribed range is shown as prescribed, within what a body can do. Knee, ankle and neck
+ * work is shown seated, and a therapist's own exercise can ask for either posture in its name. [view] is the exercise's camera
+ * view; the shoulder and neck can be shown facing, every other joint side-on.
  */
-fun guideMotion(joint:BodyJoint,side:BodySide=BodySide.LEFT,name:String?=null,low:Double?=null,high:Double?=null):GuideMotion {
+fun guideMotion(joint:BodyJoint,side:BodySide=BodySide.LEFT,name:String?=null,low:Double?=null,high:Double?=null,view:GuideView?=null):GuideMotion {
     val words=name.orEmpty().lowercase()
-    val seatedByDefault=joint==BodyJoint.KNEE || joint==BodyJoint.ANKLE
+    val seatedByDefault=joint==BodyJoint.KNEE || joint==BodyJoint.ANKLE || joint==BodyJoint.NECK
     val seated=when {
         joint==BodyJoint.SHOULDER || joint==BodyJoint.ELBOW || joint==BodyJoint.WRIST -> false
         listOf("stand","tayo").any {it in words} -> joint==BodyJoint.ANKLE
@@ -97,11 +104,12 @@ fun guideMotion(joint:BodyJoint,side:BodySide=BodySide.LEFT,name:String?=null,lo
     val shownHigh=(high ?: usualHigh).coerceIn(limits)
     // A range that lies wholly below the chair cannot be shown seated, so the usual lift stands in for it.
     val belowTheChair=seatedHip && shownHigh<=shownLow
-    return GuideMotion(joint,side,if(joint==BodyJoint.SHOULDER) GuideView.FRONT else GuideView.SIDE,if(seated) GuidePosture.SEATED else GuidePosture.STANDING,
+    val shown=if(joint in FACING && view!=null) view else if(joint==BodyJoint.SHOULDER) GuideView.FRONT else GuideView.SIDE
+    return GuideMotion(joint,side,shown,if(seated) GuidePosture.SEATED else GuidePosture.STANDING,
         if(belowTheChair) usualLow else shownLow,if(belowTheChair) usualHigh else shownHigh)
 }
 
-fun guideMotion(rules:ExerciseRules)=guideMotion(rules.measuredJoint,rules.side,rules.exerciseName,rules.lowDegrees,rules.highDegrees)
+fun guideMotion(rules:ExerciseRules)=guideMotion(rules.measuredJoint,rules.side,rules.exerciseName,rules.lowDegrees,rules.highDegrees,rules.guideView)
 
 object GuideBody {
     const val FLOOR=100.0
@@ -115,6 +123,15 @@ object GuideBody {
     private const val SHANK=23.0
     private const val FOOT=11.0
     private const val TRUNK=30.0
+    /** The head centre's distance above the shoulders, where the camera measures the neck. */
+    private const val HEAD_RISE=11.0
+    /**
+     * Facing the camera, the ear sits inside the shoulder, so an upright neck already reads about this many degrees. The
+     * character stays upright up to it and tilts by the rest.
+     */
+    const val NECK_FRONT_REST=30.0
+    /** Side-on, the resting head's angle from the trunk line (the usual head position, 1.2 forward and 11 up). */
+    private const val NECK_SIDE_REST=6.2
 
     /** A direction by angle: 0 straight down, 90 forward, 180 straight up. */
     private fun way(degrees:Double,facing:Int,length:Double):GuidePoint {
@@ -142,7 +159,14 @@ object GuideBody {
         val near=arm(GuidePoint(9.5*working,shoulders.y+1.5),angle,angle+4,angle+4,working)
         val far=arm(GuidePoint(-9.5*working,shoulders.y+1.5),7.0,11.0,11.0,-working)
         fun standing(sign:Int)=leg(GuidePoint(5.5*sign,hips.y+1),3.0,1.0,3.0,sign).let {it.copy(tip=it.end+GuidePoint(3.0*sign,FLOOR-1-it.end.y))}
-        return GuidePose(GuideView.FRONT,working,GuidePosture.STANDING,GuidePoint(0.0,shoulders.y-11),GuidePoint(0.0,shoulders.y-3.5),shoulders,hips,near,far,
+        if(motion.joint==BodyJoint.NECK) {
+            // The head tilts away from the measured side, which stretches it; the arms rest.
+            val tilt=maxOf(0.0,angle-NECK_FRONT_REST)
+            val head=shoulders+way(180-tilt,-working,HEAD_RISE)
+            return GuidePose(GuideView.FRONT,working,GuidePosture.STANDING,head,GuidePoint(0.0,shoulders.y-3.5),shoulders,hips,
+                arm(GuidePoint(9.5*working,shoulders.y+1.5),7.0,11.0,11.0,working),far,standing(working),standing(-working),shoulders,head,-tilt*working)
+        }
+        return GuidePose(GuideView.FRONT,working,GuidePosture.STANDING,GuidePoint(0.0,shoulders.y-HEAD_RISE),GuidePoint(0.0,shoulders.y-3.5),shoulders,hips,near,far,
             standing(working),standing(-working),near.root,near.middle)
     }
 
@@ -159,7 +183,9 @@ object GuideBody {
         val relaxed=if(seated) arm(shoulder,14.0,62.0,66.0,f) else arm(shoulder,-4.0,6.0,10.0,f)
         val farLeg=if(seated) rest else leg(hips,-3.0,-7.0,83.0,f)
         val farArm=if(seated) arm(shoulder,10.0,58.0,62.0,f) else arm(shoulder,5.0,14.0,18.0,f)
-        val head=shoulders+GuidePoint(1.2*f,-11.0)
+        // The camera measures the neck at the shoulder, from the trunk line to the ear. A resting head sits a little forward,
+        // about NECK_SIDE_REST degrees, which is where the head outline is drawn upright.
+        val head=if(motion.joint==BodyJoint.NECK) shoulders+way(180-angle,f,HEAD_RISE) else shoulders+GuidePoint(1.2*f,-HEAD_RISE)
         var nearArm=relaxed
         var nearLeg=rest
         var pivot=rest.middle
@@ -182,6 +208,7 @@ object GuideBody {
             BodyJoint.ANKLE -> {nearLeg=leg(hips,restThigh,restShank,restShank+angle,f);pivot=nearLeg.end;reach=nearLeg.tip}
             BodyJoint.SHOULDER -> error("The shoulder is shown from the front")
         }
-        return GuidePose(GuideView.SIDE,f,motion.posture,head,shoulders+GuidePoint(.6*f,-3.5),shoulders,hips,nearArm,farArm,nearLeg,farLeg,pivot,reach)
+        return GuidePose(GuideView.SIDE,f,motion.posture,head,shoulders+GuidePoint(.6*f,-3.5),shoulders,hips,nearArm,farArm,nearLeg,farLeg,pivot,reach,
+            if(motion.joint==BodyJoint.NECK) (angle-NECK_SIDE_REST)*f else 0.0)
     }
 }

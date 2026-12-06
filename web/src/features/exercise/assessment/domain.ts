@@ -9,6 +9,8 @@ export const f32 = Math.fround
 
 export type ExerciseKind = 'ELBOW_FLEXION' | 'SHOULDER_ABDUCTION' | 'CUSTOM'
 export type BodySide = 'LEFT' | 'RIGHT'
+/** How the guide character faces the camera: facing it, or side-on with the working side nearest. */
+export type GuideView = 'FRONT' | 'SIDE'
 export type BodyJoint = 'SHOULDER' | 'ELBOW' | 'WRIST' | 'HIP' | 'KNEE' | 'ANKLE' | 'NECK'
 export const BODY_JOINTS: readonly BodyJoint[] = ['SHOULDER', 'ELBOW', 'WRIST', 'HIP', 'KNEE', 'ANKLE', 'NECK']
 
@@ -68,6 +70,8 @@ export interface ExerciseRules {
   readonly bilateral: boolean
   /** The therapist's time for each side. Null means no limit. */
   readonly sideSeconds: number | null
+  /** The exercise's camera view for the guide character; null keeps the joint's usual view. Shown only, never uploaded. */
+  readonly guideView: GuideView | null
 }
 
 type Overrides = { [K in keyof ExerciseRules]?: ExerciseRules[K] | undefined }
@@ -80,7 +84,7 @@ export function createRules(overrides: Overrides = {}): ExerciseRules {
   const rules: ExerciseRules = {
     kind, side: 'LEFT', lowDegrees: 20, highDegrees: 90, targetRepetitions: 5, confidence: f32(0.7), stableFrames: 5,
     minimumCycleMs: 600, maximumCycleMs: 30_000, peakHoldMs: 100, maxTrunkLeanDegrees: 20, maxSpeedDegreesPerSecond: 600,
-    version: 'demo-v1', prescriptionVersionId: null, demo: true, exerciseName: null, bilateral: false, sideSeconds: null,
+    version: 'demo-v1', prescriptionVersionId: null, demo: true, exerciseName: null, bilateral: false, sideSeconds: null, guideView: null,
     ...given, measuredJoint, focusJoint: given.focusJoint ?? measuredJoint,
   }
   const confidence = f32(rules.confidence)

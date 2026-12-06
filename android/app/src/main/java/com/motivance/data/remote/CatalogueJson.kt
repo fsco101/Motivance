@@ -2,6 +2,7 @@ package com.motivance.data.remote
 
 import com.motivance.domain.BodyJoint
 import com.motivance.domain.CatalogueExercise
+import com.motivance.domain.GuideView
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -12,6 +13,8 @@ internal object CatalogueJson {
     private val supported=setOf("elbow-flexion-v1","shoulder-abduction-v1",CUSTOM_ALGORITHM)
 
     fun joint(definition:JSONObject)=runCatching {BodyJoint.valueOf(definition.optString("measured_joint"))}.getOrNull()
+    /** A built-in exercise's `camera_view`, as the guide character shows it (the web's session/rules.ts reads it the same way). */
+    fun guideView(definition:JSONObject)=when(definition.optString("camera_view")) {"front" -> GuideView.FRONT; "side" -> GuideView.SIDE; else -> null}
 
     fun decode(rows:JSONArray,account:String):List<CatalogueExercise> = (0 until rows.length()).mapNotNull {index ->
         val row=rows.getJSONObject(index)

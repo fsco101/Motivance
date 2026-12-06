@@ -121,11 +121,14 @@ private class Stage(val at:(GuidePoint)->Offset,val u:(Double)->Float,val floor:
         val along=span/length;val across=u(OUTLINE_UNIT)*side
         return {start+Offset(ux*it.y*along+uy*it.x*across,uy*it.y*along-ux*it.x*across)}
     }
-    /** Stands an outline upright on a point of the body. */
-    fun upright(point:GuidePoint,side:Int=1):(Offset)->Offset {
-        val center=at(point);val unit=u(OUTLINE_UNIT)
-        return {center+Offset(it.x*unit*side,it.y*unit)}
-    }
+    /** Stands an outline upright on a point of the body, or leant [tilt] degrees. */
+    fun upright(point:GuidePoint,side:Int=1,tilt:Double=0.0)=uprightPlace(at(point),u(OUTLINE_UNIT),side,tilt)
+}
+
+/** Places outline points around [center], mirrored by [side] and leant [tilt] degrees (positive turns the top toward +x), as the web's draw.ts. */
+internal fun uprightPlace(center:Offset,unit:Float,side:Int,tilt:Double):(Offset)->Offset {
+    val radians=Math.toRadians(tilt);val cos=kotlin.math.cos(radians).toFloat();val sin=kotlin.math.sin(radians).toFloat()
+    return {val x=it.x*unit*side;val y=it.y*unit; center+Offset(x*cos-y*sin,x*sin+y*cos)}
 }
 
 /** A closed curve through the points, so the body has soft anatomical lines and no mechanical joints. */
@@ -222,7 +225,7 @@ private fun DrawScope.drawFront(pose:GuidePose,stage:Stage) {
 
 private fun DrawScope.frontHead(pose:GuidePose,stage:Stage) {
     val outfit=stage.outfit;val u=stage.u
-    val head=stage.upright(pose.head)
+    val head=stage.upright(pose.head,1,pose.headTilt)
     stage.look.hairBack?.let {shape(it,head,outfit.hair)}
     shape(GuideOutline.Face,head,outfit.skin)
     shape(GuideOutline.LeftEar,head,outfit.skinFar)
@@ -238,7 +241,7 @@ private fun DrawScope.frontHead(pose:GuidePose,stage:Stage) {
 
 private fun DrawScope.sideHead(pose:GuidePose,stage:Stage) {
     val outfit=stage.outfit;val u=stage.u
-    val head=stage.upright(pose.head,pose.facing)
+    val head=stage.upright(pose.head,pose.facing,pose.headTilt)
     stage.look.ponytail?.let {shape(it,head,outfit.hair)}
     shape(GuideOutline.ProfileHead,head,outfit.skin)
     shape(GuideOutline.ProfileEar,head,outfit.skinFar)
@@ -263,7 +266,7 @@ private fun DrawScope.drawRange(motion:GuideMotion,angle:Double,outfit:Outfit,at
     val full=sweep(motion,start,bearing(motion.pose(motion.high)),::turn)
     val travelled=if(motion.high>motion.low) full*(angle-motion.low)/(motion.high-motion.low) else 0.0
     val pivot=at(motion.pose(angle).pivot)
-    val radius=u(if(motion.joint==BodyJoint.WRIST || motion.joint==BodyJoint.ANKLE) 9.0 else 13.0)
+    val radius=u(if(motion.joint==BodyJoint.WRIST || motion.joint==BodyJoint.ANKLE || motion.joint==BodyJoint.NECK) 9.0 else 13.0)
     val box=Offset(pivot.x-radius,pivot.y-radius);val area=Size(radius*2,radius*2)
     val width=u(.7)
     drawArc(outfit.rangeBack,start.toFloat(),full.toFloat(),false,box,area,style=Stroke(width,cap=StrokeCap.Round,pathEffect=PathEffect.dashPathEffect(floatArrayOf(u(1.6),u(1.6)))))

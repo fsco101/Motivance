@@ -1,11 +1,11 @@
-import type { BodyJoint, BodySide, ExerciseRules } from '../assessment'
+import type { BodyJoint, BodySide, ExerciseRules, GuideView } from '../assessment'
+export type { GuideView }
 
 /**
  * The poses of the guide character, a model person who demonstrates each exercise (android/core/domain ExerciseGuide.kt).
  * It turns a joint angle into body positions with the camera's angle conventions, so the character shows what is
  * measured. Units are 1% of standing height, with y growing downward and the floor at FLOOR.
  */
-export type GuideView = 'FRONT' | 'SIDE'
 export type GuidePosture = 'STANDING' | 'SEATED'
 export interface GuidePoint { x: number; y: number }
 /** A limb from its root to its tip: shoulder, elbow, wrist, fingertip or hip, knee, ankle, toe. */
@@ -16,6 +16,8 @@ export interface GuidePose {
   nearArm: GuideLimb; farArm: GuideLimb; nearLeg: GuideLimb; farLeg: GuideLimb
   /** The joint being demonstrated, and the point on the moving part that sweeps around it. */
   pivot: GuidePoint; reach: GuidePoint
+  /** How far the head leans from upright, in degrees: positive toward the way the character faces (or to its left facing). */
+  headTilt: number
 }
 export interface GuideMotion { joint: BodyJoint; side: BodySide; view: GuideView; posture: GuidePosture; low: number; high: number }
 
@@ -23,6 +25,17 @@ export const FLOOR = 100
 export const HEAD_RADIUS = 6.6
 export const SEAT_HEIGHT = 76
 const ANKLE_HEIGHT = 96, UPPER_ARM = 16.5, FOREARM = 14.5, HAND = 6.5, THIGH = 23.5, SHANK = 23, FOOT = 11, TRUNK = 30
+/** The head centre's distance above the shoulders, where the camera measures the neck. */
+const HEAD_RISE = 11
+/**
+ * Facing the camera, the ear sits inside the shoulder, so an upright neck already reads about this many degrees. The
+ * character stays upright up to it and tilts by the rest.
+ */
+export const NECK_FRONT_REST = 30
+/** Side-on, the resting head's angle from the trunk line (the usual head position, 1.2 forward and 11 up). */
+const NECK_SIDE_REST = 6.2
+/** The joints the camera can also read facing it. */
+const FACING: readonly BodyJoint[] = ['SHOULDER', 'NECK']
 
 /** The character faces the way a patient would, with the working side toward the camera. */
 export const motionFacing = (m: GuideMotion) => (m.side === 'LEFT' ? -1 : 1)
@@ -31,6 +44,7 @@ export function motionFrame(m: GuideMotion): GuideFrame {
   const f = motionFacing(m)
   if (m.joint === 'WRIST') return { centerX: 13 * f, centerY: 34, span: 66 }
   if (m.joint === 'ANKLE') return { centerX: 18 * f, centerY: 80, span: 56 }
+  if (m.joint === 'NECK') return { centerX: 0, centerY: m.view === 'SIDE' && m.posture === 'SEATED' ? 38 : 16, span: 56 }
   if (m.joint === 'SHOULDER') return m.high > 125 ? { centerX: 0, centerY: 41, span: 124 } : { centerX: 0, centerY: 50, span: 108 }
   return m.posture === 'SEATED' ? { centerX: 14 * f, centerY: 52, span: 108 } : { centerX: 6 * f, centerY: 50, span: 108 }
 }
@@ -57,12 +71,14 @@ const SEATED_HIP_LIFT = 115
 const within = (value: number, [low, high]: [number, number]) => Math.min(Math.max(value, low), high)
 
 /**
- * The guide for one exercise. A prescribed range is shown as prescribed, within what a body can do. Knee and ankle work
- * is shown seated, and a therapist's own exercise can ask for either posture in its name.
+ * The guide for one exercise. A prescribed range is shown as prescribed, within what a body can do. Knee, ankle and neck
+ * work is shown seated, and a therapist's own exercise can ask for either posture in its name. `view` is the exercise's
+ * camera view; the shoulder and neck can be shown facing, every other joint side-on.
  */
-export function guideMotion(joint: BodyJoint, side: BodySide = 'LEFT', name: string | null = null, low: number | null = null, high: number | null = null): GuideMotion {
+export function guideMotion(joint: BodyJoint, side: BodySide = 'LEFT', name: string | null = null, low: number | null = null, high: number | null = null,
+  view: GuideView | null = null): GuideMotion {
   const words = (name ?? '').toLowerCase()
-  const seatedByDefault = joint === 'KNEE' || joint === 'ANKLE'
+  const seatedByDefault = joint === 'KNEE' || joint === 'ANKLE' || joint === 'NECK'
   const seated = joint === 'SHOULDER' || joint === 'ELBOW' || joint === 'WRIST' ? false
     : ['stand', 'tayo'].some((w) => words.includes(w)) ? joint === 'ANKLE'
       : ['seat', 'sit', 'upo'].some((w) => words.includes(w)) ? true
@@ -75,12 +91,12 @@ export function guideMotion(joint: BodyJoint, side: BodySide = 'LEFT', name: str
   // A range wholly below the chair cannot be shown seated, so the usual lift stands in for it.
   const belowTheChair = seatedHip && shownHigh <= shownLow
   return {
-    joint, side, view: joint === 'SHOULDER' ? 'FRONT' : 'SIDE', posture: seated ? 'SEATED' : 'STANDING',
+    joint, side, view: FACING.includes(joint) && view !== null ? view : joint === 'SHOULDER' ? 'FRONT' : 'SIDE', posture: seated ? 'SEATED' : 'STANDING',
     low: belowTheChair ? usualLow : shownLow, high: belowTheChair ? usualHigh : shownHigh,
   }
 }
 
-export const guideMotionFor = (rules: ExerciseRules) => guideMotion(rules.measuredJoint, rules.side, rules.exerciseName, rules.lowDegrees, rules.highDegrees)
+export const guideMotionFor = (rules: ExerciseRules) => guideMotion(rules.measuredJoint, rules.side, rules.exerciseName, rules.lowDegrees, rules.highDegrees, rules.guideView)
 
 const add = (a: GuidePoint, b: GuidePoint): GuidePoint => ({ x: a.x + b.x, y: a.y + b.y })
 /** A direction by angle: 0 straight down, 90 forward, 180 straight up. */
@@ -104,9 +120,19 @@ function front(m: GuideMotion, angle: number): GuidePose {
   const near = arm({ x: 9.5 * working, y: shoulders.y + 1.5 }, angle, angle + 4, angle + 4, working)
   const far = arm({ x: -9.5 * working, y: shoulders.y + 1.5 }, 7, 11, 11, -working)
   const standing = (sign: number) => { const l = leg({ x: 5.5 * sign, y: hips.y + 1 }, 3, 1, 3, sign); return { ...l, tip: add(l.end, { x: 3 * sign, y: FLOOR - 1 - l.end.y }) } }
+  if (m.joint === 'NECK') {
+    // The head tilts away from the measured side, which stretches it; the arms rest.
+    const tilt = Math.max(0, angle - NECK_FRONT_REST)
+    const head = add(shoulders, way(180 - tilt, -working, HEAD_RISE))
+    return {
+      view: 'FRONT', facing: working, posture: 'STANDING', head, neck: { x: 0, y: shoulders.y - 3.5 }, shoulders, hips,
+      nearArm: arm({ x: 9.5 * working, y: shoulders.y + 1.5 }, 7, 11, 11, working), farArm: far, nearLeg: standing(working), farLeg: standing(-working),
+      pivot: shoulders, reach: head, headTilt: -tilt * working,
+    }
+  }
   return {
-    view: 'FRONT', facing: working, posture: 'STANDING', head: { x: 0, y: shoulders.y - 11 }, neck: { x: 0, y: shoulders.y - 3.5 }, shoulders, hips,
-    nearArm: near, farArm: far, nearLeg: standing(working), farLeg: standing(-working), pivot: near.root, reach: near.middle,
+    view: 'FRONT', facing: working, posture: 'STANDING', head: { x: 0, y: shoulders.y - HEAD_RISE }, neck: { x: 0, y: shoulders.y - 3.5 }, shoulders, hips,
+    nearArm: near, farArm: far, nearLeg: standing(working), farLeg: standing(-working), pivot: near.root, reach: near.middle, headTilt: 0,
   }
 }
 
@@ -122,7 +148,9 @@ function side(m: GuideMotion, angle: number): GuidePose {
   const relaxed = seated ? arm(shoulder, 14, 62, 66, f) : arm(shoulder, -4, 6, 10, f)
   const farLeg = seated ? rest : leg(hips, -3, -7, 83, f)
   const farArm = seated ? arm(shoulder, 10, 58, 62, f) : arm(shoulder, 5, 14, 18, f)
-  const head = add(shoulders, { x: 1.2 * f, y: -11 })
+  // The camera measures the neck at the shoulder, from the trunk line to the ear. A resting head sits a little forward,
+  // about NECK_SIDE_REST degrees, which is where the head outline is drawn upright.
+  const head = m.joint === 'NECK' ? add(shoulders, way(180 - angle, f, HEAD_RISE)) : add(shoulders, { x: 1.2 * f, y: -HEAD_RISE })
   let nearArm = relaxed, nearLeg = rest, pivot = rest.middle, reach = rest.end
   switch (m.joint) {
     case 'NECK': pivot = shoulders; reach = head; break
@@ -142,7 +170,7 @@ function side(m: GuideMotion, angle: number): GuidePose {
     case 'SHOULDER': throw new Error('The shoulder is shown from the front')
   }
   return {
-    view: 'SIDE', facing: f, posture: m.posture, head, neck: add(shoulders, { x: 0.6 * f, y: -3.5 }),
+    view: 'SIDE', facing: f, posture: m.posture, head, headTilt: m.joint === 'NECK' ? (angle - NECK_SIDE_REST) * f : 0, neck: add(shoulders, { x: 0.6 * f, y: -3.5 }),
     shoulders, hips, nearArm, farArm, nearLeg, farLeg, pivot, reach,
   }
 }
