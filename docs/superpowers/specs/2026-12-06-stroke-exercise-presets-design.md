@@ -132,6 +132,13 @@ Plus the usual `name`, `measured_joint`, `measurement_convention: "2d_joint_degr
 - `docs/validation/STROKE-EXERCISE-PRESETS.md` with evidence, and items in `POST-IMPLEMENTATION-CHECKLIST.md`: therapist review of every value, Filipino review, a real-camera check of each exercise (limited ones first, neck resting angles especially).
 - GitHub issues per `docs/SPRINTS.md`. Not deployed to hosted Supabase.
 
+## Found while planning
+
+- `publish_prescription` (latest in `202611110001_bilateral_sets.sql`) refuses any `joint-angle-v1` exercise the caller does not own, so the migration must also let any therapist prescribe an **owner-less** one. `ingest_session` needs no change: it takes the measured joint from the definition.
+- Both apps call every `joint-angle-v1` exercise "custom" (Android shows a Remove button for it; the web lists it under the therapist's own). "Custom" becomes "has an owner", in the therapist catalogue and the administrator catalogue on both apps.
+- The animated guide draws the shoulder only from the front and everything else side-on, so forward raise, arm back, side leg raise and both neck exercises would be demonstrated wrongly. The guide takes the exercise's `camera_view`, and a new `guide_backward: true` for the arm-back exercise, and gains a side-on shoulder, a facing hip and a neck (head moving about the neck base). These reach the guide through display-only fields on the exercise rules (on Android also the Filipino name, which the patient screens read from the rules), which are never part of the uploaded session.
+- The guide chooses seated or standing from words in the English name, so every preset name says "Seated" or "Standing". It shows the measured joint only: mini squat and step taps are demonstrated as a knee bend, not the whole-body movement. That limit goes in the validation document; therapists can attach their own video.
+
 ## Left to the builder
 
 Exact instruction wording, UI copy for the suggested-values hint and the limited-reading note, the neck guide animation's look, and test file placement.
