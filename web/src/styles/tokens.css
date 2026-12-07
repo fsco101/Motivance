@@ -29,11 +29,14 @@
   --color-figure-shirt: #17a3af;
   --color-figure-shorts: #e9f3f1;
 
-  /* Kilos, the tarsier on the public pages */
-  --color-kilos-fur: #d39a6e;
-  --color-kilos-shade: #b07a52;
-  --color-kilos-deep: #6e4529;
-  --color-kilos-light: #f3dfc8;
+  /* Moti, the care robot on the public pages: white shell, teal trim, a dark visor that glows */
+  --color-moti-teal: #3fbfb6;
+  --color-moti-teal-deep: #137a78;
+  --color-moti-glow: #74eee2;
+  --color-moti-visor: #0b2b33;
+  --color-moti-joint: #1d4a55;
+  --color-moti-shade: #d5e4e6;
+  --color-moti-line: #a3bfc3; /* The shell's outline, so white still reads on white */
 
   /* Web additions */
   --color-paper: #ffffff;

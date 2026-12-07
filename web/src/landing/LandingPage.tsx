@@ -12,8 +12,8 @@ import { TrendChart } from '@/features/therapist/TrendChart'
 import { LanguageSwitch } from '@/layout/LanguageSwitch'
 import '@/locales/landing'
 import { RangeDial } from '@/motion/RangeDial'
-import { Kilos, poseKilos } from './Kilos'
-import { KilosSection } from './KilosSection'
+import { Moti, poseMoti } from './Moti'
+import { MotiSection } from './MotiSection'
 import { MovementDemo } from './MovementDemo'
 import { MEDIA, gsap, useGSAP, useSmoothScroll } from './scroll'
 
@@ -164,7 +164,7 @@ function AppSection() {
   )
 }
 
-const SECTIONS = [['kilos', 'landing.navKilos'], ['how', 'landing.how'], ['app', 'landing.navApp'], ['progress', 'nav.progress'], ['privacy', 'landing.navPrivacy']] as const
+const SECTIONS = [['moti', 'landing.navMoti'], ['how', 'landing.how'], ['app', 'landing.navApp'], ['progress', 'nav.progress'], ['privacy', 'landing.navPrivacy']] as const
 
 /** The public front door, for patients first. Every claim here is something the product does today, and nothing is a made-up number. */
 export function LandingPage() {
@@ -184,10 +184,10 @@ export function LandingPage() {
         .from('[data-hero-rise]', { autoAlpha: 0, y: 28, duration: 0.9, stagger: 0.09 }, 0.35)
       gsap.to('[data-hero-dial]', { rotation: 50, ease: 'none', scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true } })
       gsap.fromTo('[data-steps-line]', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#how ol', start: 'top 75%', end: 'bottom 75%', scrub: 0.4 } })
-      // Kilos waves goodbye when the close comes into view, a few times and then rests.
+      // Moti waves goodbye when the close comes into view, a few times and then rests.
       const arm = { bend: 150 }
       gsap.to(arm, {
-        bend: 120, duration: 0.3, ease: 'sine.inOut', yoyo: true, repeat: 5, onUpdate: () => poseKilos(waving.current, arm.bend),
+        bend: 120, duration: 0.3, ease: 'sine.inOut', yoyo: true, repeat: 5, onUpdate: () => poseMoti(waving.current, arm.bend),
         scrollTrigger: { trigger: waving.current, start: 'top 85%', toggleActions: 'restart none none none' },
       })
     })
@@ -237,7 +237,7 @@ export function LandingPage() {
       </section>
 
       <main>
-        <KilosSection />
+        <MotiSection />
 
         <section id="how" className="mx-auto max-w-[90rem] scroll-mt-6 px-5 py-16 tablet:px-10 desk:py-24">
           <h2 className="mb-12 text-4xl font-bold tablet:text-5xl">{t('landing.how')}</h2>
@@ -283,7 +283,7 @@ export function LandingPage() {
 
       <section className="on-dark bg-ink text-paper">
         <div className="mx-auto grid max-w-[90rem] items-center gap-x-10 gap-y-6 px-5 py-16 tablet:grid-cols-[auto_minmax(0,1fr)] tablet:px-10 desk:grid-cols-[auto_minmax(0,1fr)_auto]">
-          <Kilos ref={waving} bend={150} label={t('landing.kilosWave')} className="w-32 tablet:w-40" />
+          <Moti ref={waving} bend={150} label={t('landing.motiWave')} className="w-32 tablet:w-40" />
           <div>
             <h2 className="text-4xl font-bold tablet:text-5xl">{t('landing.closingTitle')}</h2>
             <p className="mt-3 max-w-[46ch] text-lg text-night-ink">{t('landing.closingDetail')}</p>

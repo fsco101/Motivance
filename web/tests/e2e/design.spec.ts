@@ -386,27 +386,27 @@ test.describe('public pages', () => {
     await expect(page.getByText('90°', { exact: true })).toBeVisible()
   })
 
-  test('Kilos walks through one repetition as the page scrolls, and counts it on the way back', async ({ page }) => {
+  test('Moti walks through one repetition as the page scrolls, and counts it on the way back', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/design/landing')
-    const kilos = page.locator('#kilos')
-    await expect(kilos.locator('[aria-current="step"]')).toHaveText(/Start at rest/)
-    const top = await kilos.evaluate((section) => section.getBoundingClientRect().top + window.scrollY)
+    const moti = page.locator('#moti')
+    await expect(moti.locator('[aria-current="step"]')).toHaveText(/Start at rest/)
+    const top = await moti.evaluate((section) => section.getBoundingClientRect().top + window.scrollY)
     await page.evaluate((y) => window.scrollTo(0, y + 700), top)
-    await expect(kilos.locator('[aria-current="step"]')).toHaveText(/Reach your target/)
+    await expect(moti.locator('[aria-current="step"]')).toHaveText(/Reach your target/)
     await page.evaluate((y) => window.scrollTo(0, y + 1700), top)
-    await expect(kilos.locator('[aria-current="step"]')).toHaveCount(0)
-    await expect(kilos.locator('figcaption').getByText('1', { exact: true })).toBeVisible()
+    await expect(moti.locator('[aria-current="step"]')).toHaveCount(0)
+    await expect(moti.locator('figcaption').getByText('1', { exact: true })).toBeVisible()
   })
 
-  test('with reduced motion Kilos is one still picture with every step shown', async ({ page }) => {
+  test('with reduced motion Moti is one still picture with every step shown', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/design/landing')
-    const kilos = page.locator('#kilos')
-    await expect(kilos.getByRole('img', { name: /Kilos the tarsier raising one arm/ })).toBeVisible()
-    await expect(kilos.locator('[aria-current="step"]')).toHaveCount(0)
-    await expect(kilos.getByText('120°', { exact: true })).toBeVisible()
-    await expect(kilos.getByText('Keep scrolling to move with Kilos.')).toHaveCount(0)
+    const moti = page.locator('#moti')
+    await expect(moti.getByRole('img', { name: /Moti the care robot raising one arm/ })).toBeVisible()
+    await expect(moti.locator('[aria-current="step"]')).toHaveCount(0)
+    await expect(moti.getByText('120°', { exact: true })).toBeVisible()
+    await expect(moti.getByText('Keep scrolling to move with Moti.')).toHaveCount(0)
   })
 
   test('sign-in warns about Caps Lock', async ({ page }) => {
