@@ -44,11 +44,11 @@ function Arm() {
  * Moti, a small care robot and the face of the public pages, after the owner's MotiMascot.png. White shell, teal trim, a dark
  * visor with glowing eyes that follow its own hand, and a medical cross in the light on its chest. It floats rather than stands.
  */
-export function Moti({ ref, bend, label, arc = false, className }: { ref?: Ref<SVGSVGElement>; bend: number; label: string; /** Show the target band and the arc the arm has swept. */ arc?: boolean; className?: string }) {
+export function Moti({ ref, bend, label, arc = false, className }: { ref?: Ref<SVGSVGElement>; bend: number; /** Leave out when the picture sits inside something that already names it. */ label?: string; /** Show the target band and the arc the arm has swept. */ arc?: boolean; className?: string }) {
   const id = useId().replace(/[^\w-]/g, '')
   const gaze = motiGaze(bend)
   return (
-    <svg ref={ref} viewBox="-44 0 420 470" role="img" aria-label={label} className={className}>
+    <svg ref={ref} viewBox="-44 0 420 470" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={className}>
       <defs>
         <clipPath id={`${id}-head`}><ellipse cx={190} cy={146} rx={118} ry={108} /></clipPath>
         <clipPath id={`${id}-body`}><path d="M 122 300 C 122 262 258 262 258 300 L 260 344 C 260 400 222 430 190 432 C 158 430 120 400 120 344 Z" /></clipPath>
