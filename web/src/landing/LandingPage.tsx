@@ -1,5 +1,6 @@
 import { CalendarCheckIcon, CheckCircleIcon, StethoscopeIcon, UserGearIcon, type Icon } from '@phosphor-icons/react'
 import { Fragment, useMemo, useRef, type ReactNode } from 'react'
+import { useReducedMotion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { AppQrCode, appUrl } from '@/components/AppQrCode'
@@ -12,7 +13,7 @@ import { TrendChart } from '@/features/therapist/TrendChart'
 import { LanguageSwitch } from '@/layout/LanguageSwitch'
 import '@/locales/landing'
 import { RangeDial } from '@/motion/RangeDial'
-import { Moti, poseMoti } from './Moti'
+import { Moti3D, type MotiHandle } from './Moti3D'
 import { MotiSection } from './MotiSection'
 import { MotiDemo } from './MotiDemo'
 import { MEDIA, gsap, useGSAP, useSmoothScroll } from './scroll'
@@ -170,7 +171,9 @@ const SECTIONS = [['moti', 'landing.navMoti'], ['how', 'landing.how'], ['app', '
 export function LandingPage() {
   const { t } = useTranslation()
   const root = useRef<HTMLDivElement>(null)
-  const waving = useRef<SVGSVGElement>(null)
+  const waving = useRef<MotiHandle>(null)
+  const wavingBox = useRef<HTMLDivElement>(null)
+  const reduced = useReducedMotion()
   useSmoothScroll()
 
   useGSAP(() => {
@@ -187,8 +190,8 @@ export function LandingPage() {
       // Moti waves goodbye when the close comes into view, a few times and then rests.
       const arm = { bend: 150 }
       gsap.to(arm, {
-        bend: 120, duration: 0.3, ease: 'sine.inOut', yoyo: true, repeat: 5, onUpdate: () => poseMoti(waving.current, arm.bend),
-        scrollTrigger: { trigger: waving.current, start: 'top 85%', toggleActions: 'restart none none none' },
+        bend: 120, duration: 0.3, ease: 'sine.inOut', yoyo: true, repeat: 5, onUpdate: () => waving.current?.setBend(arm.bend),
+        scrollTrigger: { trigger: wavingBox.current, start: 'top 85%', toggleActions: 'restart none none none' },
       })
     })
   }, { scope: root })
@@ -283,7 +286,7 @@ export function LandingPage() {
 
       <section className="on-dark bg-ink text-paper">
         <div className="mx-auto grid max-w-[90rem] items-center gap-x-10 gap-y-6 px-5 py-16 tablet:grid-cols-[auto_minmax(0,1fr)] tablet:px-10 desk:grid-cols-[auto_minmax(0,1fr)_auto]">
-          <Moti ref={waving} bend={150} label={t('landing.motiWave')} className="w-32 tablet:w-40" />
+          <div ref={wavingBox}><Moti3D ref={waving} bend={150} alive={!reduced} label={t('landing.motiWave')} className="w-36 tablet:w-44" /></div>
           <div>
             <h2 className="text-4xl font-bold tablet:text-5xl">{t('landing.closingTitle')}</h2>
             <p className="mt-3 max-w-[46ch] text-lg text-night-ink">{t('landing.closingDetail')}</p>
