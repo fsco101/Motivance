@@ -409,14 +409,16 @@ test.describe('public pages', () => {
     await expect(moti.getByText('Keep scrolling to move with Moti.')).toHaveCount(0)
   })
 
-  test('the hero draws Moti as a 3D model when the browser can', async ({ page }) => {
+  test('every Moti on the page is a 3D model when the browser can draw one', async ({ page }) => {
     await page.goto('/design/landing')
     const demo = page.getByRole('group', { name: /^Moti, a sample care robot/ })
     await expect(demo.locator('canvas')).toHaveClass(/opacity-100/, { timeout: 15_000 })
-    await expect(demo.locator('[data-moti="arm"]')).toHaveCount(0)
+    await expect(page.getByRole('img', { name: /Moti the care robot raising one arm/ }).locator('canvas')).toHaveClass(/opacity-100/, { timeout: 15_000 })
+    await expect(page.getByRole('img', { name: 'Moti the care robot, waving' }).locator('canvas')).toHaveClass(/opacity-100/, { timeout: 15_000 })
+    await expect(page.locator('[data-moti="arm"]')).toHaveCount(0)
   })
 
-  test('without WebGL the hero keeps the 2D Moti, and the demo still works', async ({ page }) => {
+  test('without WebGL every Moti stays 2D, and the demo still works', async ({ page }) => {
     await page.addInitScript(() => {
       const original = HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
@@ -427,7 +429,8 @@ test.describe('public pages', () => {
     const demo = page.getByRole('group', { name: /^Moti, a sample care robot/ })
     await expect(demo.locator('[data-moti="arm"]')).toHaveCount(1)
     await page.waitForTimeout(1500)
-    await expect(demo.locator('canvas')).toHaveClass(/opacity-0/)
+    await expect(page.locator('[data-moti="arm"]')).toHaveCount(3)
+    await expect(page.locator('canvas.opacity-0')).toHaveCount(3)
     const arm = page.getByRole('slider', { name: 'Arm angle' })
     await arm.focus()
     await page.keyboard.press('ArrowUp')

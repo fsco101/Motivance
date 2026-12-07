@@ -2,13 +2,17 @@ import { CheckIcon } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/cn'
-import { Moti, poseMoti } from './Moti'
+import { arcPath } from '@/motion/geometry'
+import type { ArmOnScreen } from './motiStage'
+import { Moti3D, type MotiHandle } from './Moti3D'
 import { PEAK_BEND, REP_TIMELINE, REST_BEND, motiStage, type MotiStage } from './motiPose'
 import { DEMO } from './movement'
-import { MEDIA, ScrollTrigger, gsap, useGSAP } from './scroll'
+import { MEDIA, gsap, useGSAP } from './scroll'
 
 const STEPS = [['motiRest', 'motiRestDetail'], ['motiReach', 'motiReachDetail'], ['motiReturn', 'motiReturnDetail']] as const
 const STILL: MotiStage = { step: 2, counted: true }
+/** Screen angle of a bend about the shoulder: the arm hangs at 90 degrees and turns outward and up as it rises. */
+const screen = (bend: number) => 90 + bend
 const motionAllowed = () => typeof window.matchMedia !== 'function' || window.matchMedia(MEDIA.motion).matches
 
 /**
@@ -20,11 +24,21 @@ export function MotiSection() {
   const { t } = useTranslation()
   const root = useRef<HTMLElement>(null)
   const scene = useRef<HTMLDivElement>(null)
-  const figure = useRef<SVGSVGElement>(null)
+  const figure = useRef<HTMLDivElement>(null)
+  const moti = useRef<MotiHandle>(null)
+  const band = useRef<SVGPathElement>(null)
+  const track = useRef<SVGPathElement>(null)
   const reading = useRef<HTMLParagraphElement>(null)
   const [stage, setStage] = useState<MotiStage>(() => (motionAllowed() ? { step: 0, counted: false } : STILL))
   const [moving, setMoving] = useState(motionAllowed)
   const shown = useRef(stage)
+
+  /** The target band and the arc the arm has swept, laid over wherever the arm is drawn. */
+  const measure = ({ shoulder, hand }: ArmOnScreen, bend: number) => {
+    const radius = Math.hypot(hand.x - shoulder.x, hand.y - shoulder.y) * 0.56
+    band.current?.setAttribute('d', arcPath(shoulder.x, shoulder.y, radius, screen(DEMO.low), screen(DEMO.high)))
+    track.current?.setAttribute('d', arcPath(shoulder.x, shoulder.y, radius, screen(0), screen(Math.max(bend, 0.01))))
+  }
 
   useGSAP(() => {
     const media = gsap.matchMedia()
@@ -32,14 +46,14 @@ export function MotiSection() {
       const { motion, desk } = context.conditions as Record<keyof typeof MEDIA, boolean>
       setMoving(motion)
       if (!motion) {
-        poseMoti(figure.current, DEMO.high)
+        moti.current?.setBend(DEMO.high)
         if (reading.current) reading.current.textContent = `${DEMO.high}°`
         shown.current = STILL
         setStage(STILL)
         return
       }
       const arm = { bend: REST_BEND }
-      poseMoti(figure.current, REST_BEND)
+      moti.current?.setBend(REST_BEND)
       if (reading.current) reading.current.textContent = `${REST_BEND}°`
       const { rest, rise, hold, lower, settle } = REP_TIMELINE
       const timeline = gsap.timeline({
@@ -48,7 +62,7 @@ export function MotiSection() {
           ? { trigger: scene.current, pin: true, start: 'top top', end: '+=180%', scrub: 0.6, anticipatePin: 1 }
           : { trigger: figure.current, start: 'top 80%', end: 'bottom 20%', scrub: 0.6 },
         onUpdate() {
-          poseMoti(figure.current, arm.bend)
+          moti.current?.setBend(arm.bend)
           if (reading.current) reading.current.textContent = `${Math.round(arm.bend)}°`
           const next = motiStage(timeline.time(), arm.bend)
           if (next.step !== shown.current.step || next.counted !== shown.current.counted) {
@@ -64,13 +78,6 @@ export function MotiSection() {
         .to(arm, { bend: REST_BEND, duration: lower, ease: 'sine.inOut' })
         .to(arm, { bend: REST_BEND, duration: settle })
 
-      // A blink now and then, only while Moti is on screen.
-      const eyes = root.current!.querySelectorAll('[data-moti="eye"]')
-      const blink = gsap.timeline({ repeat: -1, repeatDelay: 3.6, paused: true })
-        .to(eyes, { scaleY: 0.12, transformOrigin: '50% 50%', duration: 0.09, ease: 'power1.in' })
-        .to(eyes, { scaleY: 1, duration: 0.12, ease: 'power1.out' })
-      ScrollTrigger.create({ trigger: root.current, start: 'top bottom', end: 'bottom top', onToggle: (self) => (self.isActive ? blink.play() : blink.pause()) })
-      return () => blink.kill()
     })
   }, { scope: root })
 
@@ -105,7 +112,14 @@ export function MotiSection() {
         </div>
 
         <figure className="min-w-0">
-          <Moti ref={figure} arc bend={moving ? REST_BEND : DEMO.high} label={t('landing.motiLabel')} className="mx-auto w-full max-w-[30rem]" />
+          <div ref={figure}>
+            <Moti3D ref={moti} bend={moving ? REST_BEND : DEMO.high} alive={moving} label={t('landing.motiLabel')} onArm={measure} className="mx-auto w-full max-w-[30rem]">
+              <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
+                <path ref={band} fill="none" strokeWidth={14} className="stroke-lagoon" opacity={0.16} />
+                <path ref={track} fill="none" strokeWidth={6} strokeLinecap="round" className="stroke-lagoon" />
+              </svg>
+            </Moti3D>
+          </div>
           <figcaption aria-hidden className="mx-auto flex max-w-[30rem] items-end justify-between gap-6 border-t border-line pt-4">
             <div>
               {/* GSAP writes the angle here on every frame, so React leaves this text alone. */}

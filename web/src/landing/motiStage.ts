@@ -17,6 +17,15 @@ export type MotiStage = {
 
 export const MODEL_URL = '/models/moti.glb'
 const DEGREES = Math.PI / 180
+const BLINK_EVERY_S = 4.2
+const BLINK_S = 0.14
+
+/** The model is fetched and parsed once; every Moti on the page draws a copy that shares its shapes and materials. */
+let model: Promise<THREE.Object3D> | null = null
+const loadModel = () => (model ??= new GLTFLoader().loadAsync(MODEL_URL).then((gltf) => gltf.scene, (error: unknown) => {
+  model = null // Let the next Moti try again rather than inherit the failure.
+  throw error
+}))
 
 /** True when this browser can draw WebGL at all, checked before three.js is fetched. */
 export function canDraw3d() {
@@ -54,15 +63,16 @@ export async function mountMoti(canvas: HTMLCanvasElement, onFrame: (arm: ArmOnS
   camera.position.set(0, 0.92, 6.6)
   camera.lookAt(0, 0.86, 0)
 
-  const gltf = await new GLTFLoader().loadAsync(MODEL_URL)
-  const moti = gltf.scene.getObjectByName('Moti') ?? gltf.scene
+  const copy = (await loadModel()).clone(true)
+  const moti = copy.getObjectByName('Moti') ?? copy
   const head = moti.getObjectByName('Head')
   const arm = moti.getObjectByName('ArmRight')
   const hand = moti.getObjectByName('HandRight')
+  const eyes = ['EyeLeft', 'EyeRight'].map((name) => moti.getObjectByName(name)).filter((eye) => eye !== undefined)
   if (!arm || !hand) throw new Error('The Moti model needs ArmRight and HandRight nodes.')
   const stage = new THREE.Group()
   stage.position.x = 0.36
-  stage.add(gltf.scene)
+  stage.add(copy)
   scene.add(stage)
 
   // A hover glow instead of a shadow: Moti floats.
@@ -87,6 +97,7 @@ export async function mountMoti(canvas: HTMLCanvasElement, onFrame: (arm: ArmOnS
   let visible = true
   let frame = 0
   const start = performance.now()
+  const offset = Math.random() * BLINK_EVERY_S
   const point = new THREE.Vector3()
   const toScreen = (object: THREE.Object3D) => {
     object.getWorldPosition(point).project(camera)
@@ -107,6 +118,9 @@ export async function mountMoti(canvas: HTMLCanvasElement, onFrame: (arm: ArmOnS
     moti.position.y = float * 0.035
     moti.rotation.z = alive ? Math.sin(time * 0.8) * 0.015 : 0
     glow.scale.setScalar(1 - float * 0.06)
+    // A blink now and then, offset per copy so two Motis never blink together.
+    const closed = alive && (time + offset) % BLINK_EVERY_S < BLINK_S
+    for (const eye of eyes) eye.scale.y = closed ? 0.12 : 1
     arm.rotation.z = -bend * DEGREES
     // Moti watches its own hand: the head turns toward it and lifts as it rises.
     if (head) {
@@ -136,14 +150,11 @@ export async function mountMoti(canvas: HTMLCanvasElement, onFrame: (arm: ArmOnS
     dispose() {
       cancelAnimationFrame(frame)
       observer.disconnect()
+      // The shapes and materials belong to the shared model, so only this copy's own pieces are released.
       glowTexture.dispose()
+      glow.geometry.dispose()
+      glow.material.dispose()
       scene.environment?.dispose()
-      scene.traverse((object) => {
-        if (object instanceof THREE.Mesh) {
-          object.geometry.dispose()
-          for (const material of [object.material].flat()) material.dispose()
-        }
-      })
       renderer.dispose()
     },
   }

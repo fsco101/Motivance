@@ -1,20 +1,12 @@
 import { useId, type Ref } from 'react'
-import { arcPath } from '@/motion/geometry'
-import { DEMO } from './movement'
 import { EYES, SHOULDER, motiGaze } from './motiPose'
 
-const ARC = 74
-/** Screen angle of a bend about the shoulder: the arm hangs at 90 degrees and turns outward and up as it rises. */
-const screen = (bend: number) => 90 + bend
-
 const armTransform = (bend: number) => `translate(${SHOULDER.x} ${SHOULDER.y}) rotate(${bend.toFixed(2)})`
-const trackPath = (bend: number) => arcPath(SHOULDER.x, SHOULDER.y, ARC, screen(0), screen(Math.max(bend, 0.01)))
 
 /** Moves Moti to a bend without React: GSAP calls this on every frame of a scroll or a wave. */
 export function poseMoti(svg: SVGSVGElement | null, bend: number) {
   if (!svg) return
   svg.querySelector('[data-moti="arm"]')?.setAttribute('transform', armTransform(bend))
-  svg.querySelector('[data-moti="track"]')?.setAttribute('d', trackPath(bend))
   const gaze = motiGaze(bend)
   svg.querySelectorAll('[data-moti="pupil"]').forEach((pupil, index) => pupil.setAttribute('transform', `translate(${gaze[index]!.x.toFixed(1)} ${gaze[index]!.y.toFixed(1)})`))
 }
@@ -41,10 +33,10 @@ function Arm() {
 }
 
 /**
- * Moti, a small care robot and the face of the public pages, after the owner's MotiMascot.png. White shell, teal trim, a dark
+ * Moti in 2D, after the owner's MotiMascot.png: the stand-in while the 3D model loads, and where a browser cannot draw it. White shell, teal trim, a dark
  * visor with glowing eyes that follow its own hand, and a medical cross in the light on its chest. It floats rather than stands.
  */
-export function Moti({ ref, bend, label, arc = false, className }: { ref?: Ref<SVGSVGElement>; bend: number; /** Leave out when the picture sits inside something that already names it. */ label?: string; /** Show the target band and the arc the arm has swept. */ arc?: boolean; className?: string }) {
+export function Moti({ ref, bend, label, className }: { ref?: Ref<SVGSVGElement>; bend: number; /** Leave out when the picture sits inside something that already names it. */ label?: string; className?: string }) {
   const id = useId().replace(/[^\w-]/g, '')
   const gaze = motiGaze(bend)
   return (
@@ -104,12 +96,6 @@ export function Moti({ ref, bend, label, arc = false, className }: { ref?: Ref<S
       ))}
       <path d="M 176 186 Q 190 196 204 186" fill="none" strokeWidth={4} strokeLinecap="round" className="stroke-moti-glow" />
 
-      {arc && (
-        <>
-          <path d={arcPath(SHOULDER.x, SHOULDER.y, ARC, screen(DEMO.low), screen(DEMO.high))} fill="none" strokeWidth={14} className="stroke-tide" />
-          <path data-moti="track" d={trackPath(bend)} fill="none" strokeWidth={6} strokeLinecap="round" className="stroke-lagoon" />
-        </>
-      )}
 
       <g data-moti="arm" transform={armTransform(bend)}><Arm /></g>
     </svg>
