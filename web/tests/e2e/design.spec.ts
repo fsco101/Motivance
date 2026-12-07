@@ -136,7 +136,7 @@ test('with reduced motion a figure shows its value at once, on screen as well as
 
 test('a swipe that starts on the movement demo still scrolls the page', async ({ page }) => {
   await page.goto('/design/landing')
-  await expect(page.getByRole('group', { name: 'A sample skeleton measuring elbow flexion' })).toHaveCSS('touch-action', 'pan-y')
+  await expect(page.getByRole('group', { name: 'Moti, a sample care robot, raising its arm while the app measures it' })).toHaveCSS('touch-action', 'pan-y')
 })
 
 test('charts answer the keyboard and the pointer, and offer a table', async ({ page }) => {
@@ -358,7 +358,7 @@ test.describe('public pages', () => {
 
   test('the demo stops playing once someone takes the arm', async ({ page }) => {
     await page.goto('/design/landing')
-    const arm = page.getByRole('slider', { name: 'Forearm angle' })
+    const arm = page.getByRole('slider', { name: 'Arm angle' })
     await arm.focus()
     await page.keyboard.press('ArrowUp')
     const held = await arm.getAttribute('aria-valuenow')
@@ -370,7 +370,7 @@ test.describe('public pages', () => {
   test('the demo works by keyboard', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/design/landing')
-    const arm = page.getByRole('slider', { name: 'Forearm angle' })
+    const arm = page.getByRole('slider', { name: 'Arm angle' })
     await arm.focus()
     await page.keyboard.press('ArrowUp')
     await expect(arm).toHaveAttribute('aria-valuenow', '95')
@@ -407,6 +407,31 @@ test.describe('public pages', () => {
     await expect(moti.locator('[aria-current="step"]')).toHaveCount(0)
     await expect(moti.getByText('120°', { exact: true })).toBeVisible()
     await expect(moti.getByText('Keep scrolling to move with Moti.')).toHaveCount(0)
+  })
+
+  test('the hero draws Moti as a 3D model when the browser can', async ({ page }) => {
+    await page.goto('/design/landing')
+    const demo = page.getByRole('group', { name: /^Moti, a sample care robot/ })
+    await expect(demo.locator('canvas')).toHaveClass(/opacity-100/, { timeout: 15_000 })
+    await expect(demo.locator('[data-moti="arm"]')).toHaveCount(0)
+  })
+
+  test('without WebGL the hero keeps the 2D Moti, and the demo still works', async ({ page }) => {
+    await page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+        return kind.startsWith('webgl') ? null : (original as (...args: unknown[]) => RenderingContext | null).call(this, kind, ...rest)
+      } as typeof original
+    })
+    await page.goto('/design/landing')
+    const demo = page.getByRole('group', { name: /^Moti, a sample care robot/ })
+    await expect(demo.locator('[data-moti="arm"]')).toHaveCount(1)
+    await page.waitForTimeout(1500)
+    await expect(demo.locator('canvas')).toHaveClass(/opacity-0/)
+    const arm = page.getByRole('slider', { name: 'Arm angle' })
+    await arm.focus()
+    await page.keyboard.press('ArrowUp')
+    await expect(page.getByText('Sample movement, not patient data.')).toBeVisible()
   })
 
   test('sign-in warns about Caps Lock', async ({ page }) => {

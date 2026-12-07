@@ -14,7 +14,7 @@ import '@/locales/landing'
 import { RangeDial } from '@/motion/RangeDial'
 import { Moti, poseMoti } from './Moti'
 import { MotiSection } from './MotiSection'
-import { MovementDemo } from './MovementDemo'
+import { MotiDemo } from './MotiDemo'
 import { MEDIA, gsap, useGSAP, useSmoothScroll } from './scroll'
 
 /** Booking starts with an account, so this keeps the wish to book through sign-up and sign-in. */
@@ -230,7 +230,7 @@ export function LandingPage() {
               <div aria-hidden className="pointer-events-none absolute left-1/2 top-[40%] hidden size-[38rem] -translate-x-1/2 -translate-y-1/2 [mask-image:linear-gradient(to_bottom,transparent_4%,black_26%,black_58%,transparent_80%)] tablet:block">
                 <div data-hero-ring className="size-full"><GoniometerRing /></div>
               </div>
-              <div className="relative"><MovementDemo /></div>
+              <div className="relative"><MotiDemo /></div>
             </div>
           </div>
         </div>
