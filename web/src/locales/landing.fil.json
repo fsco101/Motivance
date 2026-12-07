@@ -60,7 +60,21 @@
     "progressChart": "Halimbawang sukat, hindi datos ng pasyente.",
     "staffSignIn": "Sign-in ng staff",
     "closingTitle": "Handa kami kapag handa ka na.",
-    "closingDetail": "Gumawa ng account, pumili ng oras, at kukumpirmahin ito ng Scheduler."
+    "closingDetail": "Gumawa ng account, pumili ng oras, at kukumpirmahin ito ng Scheduler.",
+    "navKilos": "Kilalanin si Kilos",
+    "kilosTitle": "Kilalanin si Kilos",
+    "kilosDetail": "Si Kilos ay isang tarsier, ang maliit na primate ng Bohol na kayang iikot ang ulo nang halos 180 degrees. Sa Filipino, ang kilos ay galaw.",
+    "kilosRule": "Ipinapakita ni Kilos kung paano nabibilang ang isang ulit. Ganito rin ang patakaran ng app para sa sarili mong kasukasuan at sa saklaw na itinakda ng iyong therapist.",
+    "kilosRest": "Magsimula sa pahinga",
+    "kilosRestDetail": "Magsimula sa mababang dulo ng saklaw, {{low}}° o mas mababa.",
+    "kilosReach": "Abutin ang target",
+    "kilosReachDetail": "Igalaw hanggang maabot ng kasukasuan ang mataas na dulo, {{high}}°.",
+    "kilosReturn": "Bumalik para mabilang",
+    "kilosReturnDetail": "Bumalik sa {{low}}°. Saka lang mabibilang ang ulit.",
+    "kilosScroll": "Patuloy na mag-scroll para gumalaw kasama si Kilos.",
+    "kilosTarget": "Halimbawang target, {{low}}° hanggang {{high}}°",
+    "kilosLabel": "Si Kilos na tarsier na itinataas ang isang braso, kasama ang arko ng galaw nito",
+    "kilosWave": "Si Kilos na tarsier, kumakaway"
   },
   "signup": {
     "promise": "Mag-book ng mga session at subaybayan ang progreso mo sa iisang account.",

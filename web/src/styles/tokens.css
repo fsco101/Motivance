@@ -29,6 +29,12 @@
   --color-figure-shirt: #17a3af;
   --color-figure-shorts: #e9f3f1;
 
+  /* Kilos, the tarsier on the public pages */
+  --color-kilos-fur: #d39a6e;
+  --color-kilos-shade: #b07a52;
+  --color-kilos-deep: #6e4529;
+  --color-kilos-light: #f3dfc8;
+
   /* Web additions */
   --color-paper: #ffffff;
   --color-transparent: transparent;
