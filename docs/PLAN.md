@@ -136,6 +136,7 @@ The stack is pinned in `web/package.json`. Each runtime dependency earns its pla
 | Routing and server state | React Router, TanStack Query | Pages, and caching in memory only, cleared at sign-out |
 | Accessible primitives | Radix UI | Dialogs, menus, selects and tooltips with correct keyboard behaviour |
 | Motion | Motion (motion.dev) | Interactive cards, transitions and arcs, and the exercise guide figure. `LazyMotion` keeps its layout engine out of the initial download |
+| Landing scroll motion | GSAP 3.15.1 with ScrollTrigger and `@gsap/react` 2.1.2 (GSAP Standard "no charge" license), Lenis 1.3.30 (MIT) | The public landing page only: its load sequence, the Kilos scene pinned to the scroll, and smooth wheel scrolling. Both load with the landing chunk, so signed-in workspaces never download them |
 | Body tracking | `@mediapipe/tasks-vision` 1.2.3 (Apache-2.0), with Android's `pose_landmarker_lite.task` (`float16/1`) | The web release of MediaPipe, on the graphics chip in a Web Worker. The model comes from `https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task`, SHA-256 `59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a`; its distribution-terms review is pending, as on Android. `docs/validation/pose-model.json` records both copies, and `scripts/check_pose_model.py` keeps them identical. Loaded only by the camera pages |
 | Session video | `mediabunny` 1.65.2 (MPL-2.0) | Writes MP4 with WebCodecs where `MediaRecorder` cannot, and makes a recording 480p and five minutes for sharing. It replaces the deprecated `mp4-muxer`, and is loaded only when a video is recorded or shared |
 | Languages | i18next, react-i18next | English and Filipino, with a parity check |
@@ -352,7 +353,7 @@ Motivance/
       layout/                     # Rail, top bar and breadcrumbs
       features/                   # Presentational views and pages, by workspace
         exercise/assessment/      # TypeScript copy of core:assessment for the web camera
-      landing/                    # The public page
+      landing/                    # The public page and Kilos, its mascot
       gallery/                    # Development-only design review, not bundled
       locales/                    # English and Filipino
     tests/                        # Contract, browser and accessibility tests
