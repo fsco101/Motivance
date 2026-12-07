@@ -1,5 +1,5 @@
 import { CalendarCheckIcon, CheckCircleIcon, StethoscopeIcon, UserGearIcon, type Icon } from '@phosphor-icons/react'
-import { useMemo, type ReactNode } from 'react'
+import { Fragment, useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { AppQrCode, appUrl } from '@/components/AppQrCode'
@@ -12,21 +12,49 @@ import { TrendChart } from '@/features/therapist/TrendChart'
 import { LanguageSwitch } from '@/layout/LanguageSwitch'
 import '@/locales/landing'
 import { RangeDial } from '@/motion/RangeDial'
+import { Kilos, poseKilos } from './Kilos'
+import { KilosSection } from './KilosSection'
 import { MovementDemo } from './MovementDemo'
+import { MEDIA, gsap, useGSAP, useSmoothScroll } from './scroll'
 
 /** Booking starts with an account, so this keeps the wish to book through sign-up and sign-in. */
 const BOOK = '/sign-up?next=book'
 
 function Step({ number, title, detail, children }: { number: number; title: string; detail: string; children: ReactNode }) {
   return (
-    <li className="flex min-w-0 flex-col gap-4 border-line py-8 desk:border-l desk:px-8 desk:py-0 desk:first:border-l-0 desk:first:pl-0 desk:last:pr-0">
-      <div className="grid h-44 items-center">{children}</div>
+    <li className="flex min-w-0 flex-col gap-6 py-8 desk:px-8 desk:py-0 desk:first:pl-0 desk:last:pr-0">
+      <p className="numeric relative grid size-14 place-items-center rounded-full border-2 border-lagoon bg-mist text-2xl font-bold text-lagoon-deep">{number}</p>
+      <div className="grid h-40 items-center">{children}</div>
       <div>
-        <p className="numeric text-3xl font-bold text-lagoon-deep">{number}</p>
-        <h3 className="mt-1 text-2xl font-bold">{title}</h3>
+        <h3 className="text-2xl font-bold">{title}</h3>
         <p className="mt-2 max-w-[40ch] text-slate">{detail}</p>
       </div>
     </li>
+  )
+}
+
+/** Each word rises out of its own line box on load, while the heading still reads as one sentence. */
+function RisingWords({ text }: { text: string }) {
+  const words = text.split(' ')
+  return words.map((word, index) => (
+    <Fragment key={index}>
+      <span className="-mb-[0.14em] inline-block overflow-hidden pb-[0.14em] align-bottom"><span data-word className="inline-block">{word}</span></span>
+      {index < words.length - 1 && ' '}
+    </Fragment>
+  ))
+}
+
+/** The scale of a goniometer, five degrees a tick and a long one every thirty. It turns slowly as the hero scrolls away. */
+function GoniometerRing() {
+  return (
+    <svg data-hero-dial viewBox="-300 -300 600 600" className="size-full">
+      <circle r={286} fill="none" strokeWidth={1} className="stroke-night-line" />
+      <circle r={214} fill="none" strokeWidth={1} className="stroke-night-line" opacity={0.6} />
+      {Array.from({ length: 72 }, (_, index) => {
+        const long = index % 6 === 0
+        return <line key={index} x1={0} y1={-286} x2={0} y2={long ? -258 : -274} strokeWidth={long ? 2 : 1} transform={`rotate(${index * 5})`} className={long ? 'stroke-night-ink' : 'stroke-night-line'} opacity={long ? 0.5 : 1} />
+      })}
+    </svg>
   )
 }
 
@@ -136,14 +164,38 @@ function AppSection() {
   )
 }
 
-const SECTIONS = [['how', 'landing.how'], ['app', 'landing.navApp'], ['progress', 'nav.progress'], ['privacy', 'landing.navPrivacy']] as const
+const SECTIONS = [['kilos', 'landing.navKilos'], ['how', 'landing.how'], ['app', 'landing.navApp'], ['progress', 'nav.progress'], ['privacy', 'landing.navPrivacy']] as const
 
 /** The public front door, for patients first. Every claim here is something the product does today, and nothing is a made-up number. */
 export function LandingPage() {
   const { t } = useTranslation()
+  const root = useRef<HTMLDivElement>(null)
+  const waving = useRef<SVGSVGElement>(null)
+  useSmoothScroll()
+
+  useGSAP(() => {
+    const media = gsap.matchMedia()
+    media.add(MEDIA, (context) => {
+      if (!context.conditions!.motion) return
+      // The one orchestrated moment: the headline rises word by word, then everything it leads to.
+      gsap.timeline({ defaults: { ease: 'expo.out' } })
+        .from('[data-word]', { yPercent: 115, duration: 1.1, stagger: 0.05 })
+        .from('[data-hero-ring]', { autoAlpha: 0, scale: 0.9, rotation: -40, duration: 1.8 }, 0.1)
+        .from('[data-hero-rise]', { autoAlpha: 0, y: 28, duration: 0.9, stagger: 0.09 }, 0.35)
+      gsap.to('[data-hero-dial]', { rotation: 50, ease: 'none', scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true } })
+      gsap.fromTo('[data-steps-line]', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#how ol', start: 'top 75%', end: 'bottom 75%', scrub: 0.4 } })
+      // Kilos waves goodbye when the close comes into view, a few times and then rests.
+      const arm = { bend: 150 }
+      gsap.to(arm, {
+        bend: 120, duration: 0.3, ease: 'sine.inOut', yoyo: true, repeat: 5, onUpdate: () => poseKilos(waving.current, arm.bend),
+        scrollTrigger: { trigger: waving.current, start: 'top 85%', toggleActions: 'restart none none none' },
+      })
+    })
+  }, { scope: root })
+
   return (
-    <div className="bg-mist">
-      <section className="on-dark bg-ink text-paper">
+    <div ref={root} className="bg-mist">
+      <section data-hero className="on-dark relative overflow-hidden bg-ink text-paper">
         <div className="mx-auto max-w-[90rem] px-5 tablet:px-10">
           <header className="flex items-center justify-between gap-3 py-5">
             <Link to="/" className="flex items-center gap-3 rounded-control">
@@ -160,33 +212,43 @@ export function LandingPage() {
               <div className="hidden tablet:block"><ButtonLink to="/sign-up" variant="bright">{t('landing.createAccount')}</ButtonLink></div>
             </div>
           </header>
-          <div className="grid items-center gap-x-16 gap-y-10 pb-16 pt-8 desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:pb-20 desk:pt-6">
-            <div>
-              <h1 className="text-5xl font-bold tablet:text-6xl">{t('landing.title')}</h1>
-              <p className="mt-6 max-w-[46ch] text-xl text-night-ink">{t('landing.lead')}</p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="grid items-center gap-x-16 gap-y-10 pb-16 pt-8 desk:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] desk:pb-24 desk:pt-10">
+            <div className="relative">
+              <h1 className="text-[clamp(2.75rem,5.4vw,5.25rem)] font-extrabold leading-[1.02] tracking-[-0.02em]"><RisingWords text={t('landing.title')} /></h1>
+              <p data-hero-rise className="mt-7 max-w-[46ch] text-xl text-night-ink">{t('landing.lead')}</p>
+              <div data-hero-rise className="mt-8 flex flex-wrap items-center gap-3">
                 <ButtonLink to={BOOK} variant="bright" size="lg">{t('landing.bookSession')}</ButtonLink>
                 <a href="#how" className="rounded-control px-3 py-3 font-semibold text-paper underline-offset-4 hover:underline">{t('landing.how')}</a>
               </div>
-              <ul className="mt-8 grid gap-2 border-t border-night-line pt-6 text-night-ink tablet:grid-cols-3 tablet:gap-6">
+              <ul data-hero-rise className="mt-10 grid gap-2 border-t border-night-line pt-6 text-night-ink tablet:grid-cols-3 tablet:gap-6">
                 {(['factPrivate', 'factLanguages', 'factBrowser'] as const).map((key) => (
                   <li key={key} className="flex items-start gap-2"><CheckCircleIcon aria-hidden weight="fill" className="mt-0.5 shrink-0 text-xl text-sprout-bright" /><span>{t(`landing.${key}`)}</span></li>
                 ))}
               </ul>
             </div>
-            <MovementDemo />
+            <div data-hero-rise className="relative">
+              <div aria-hidden className="pointer-events-none absolute left-1/2 top-[40%] hidden size-[38rem] -translate-x-1/2 -translate-y-1/2 [mask-image:linear-gradient(to_bottom,transparent_4%,black_26%,black_58%,transparent_80%)] tablet:block">
+                <div data-hero-ring className="size-full"><GoniometerRing /></div>
+              </div>
+              <div className="relative"><MovementDemo /></div>
+            </div>
           </div>
         </div>
       </section>
 
       <main>
+        <KilosSection />
+
         <section id="how" className="mx-auto max-w-[90rem] scroll-mt-6 px-5 py-16 tablet:px-10 desk:py-24">
-          <h2 className="mb-10 text-4xl font-bold">{t('landing.how')}</h2>
+          <h2 className="mb-12 text-4xl font-bold tablet:text-5xl">{t('landing.how')}</h2>
+          <div className="relative">
+          <div aria-hidden className="absolute left-7 right-[calc(33.333%-3.75rem)] top-7 hidden h-0.5 bg-line desk:block"><div data-steps-line className="h-full origin-left bg-lagoon" /></div>
           <ol className="grid divide-y divide-line desk:grid-cols-3 desk:divide-y-0">
             <Step number={1} title={t('landing.step1')} detail={t('landing.step1Detail')}><SignupSample /></Step>
             <Step number={2} title={t('landing.step2')} detail={t('landing.step2Detail')}><SlotSample /></Step>
             <Step number={3} title={t('landing.step3')} detail={t('landing.step3Detail')}><ConfirmedSample /></Step>
           </ol>
+          </div>
           <div className="mt-10"><ButtonLink to={BOOK} size="lg">{t('landing.bookSession')}</ButtonLink></div>
         </section>
 
@@ -210,8 +272,8 @@ export function LandingPage() {
       </main>
 
       <section id="privacy" className="scroll-mt-6 bg-tide">
-        <div className="mx-auto grid max-w-[90rem] gap-8 px-5 py-16 tablet:px-10 desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:gap-16">
-          <h2 className="text-4xl font-bold">{t('landing.privacyTitle')}</h2>
+        <div className="mx-auto grid max-w-[90rem] gap-8 px-5 py-16 tablet:px-10 desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:gap-16 desk:py-24">
+          <h2 className="max-w-[16ch] text-4xl font-bold tablet:text-5xl">{t('landing.privacyTitle')}</h2>
           <div className="max-w-[52ch] text-lg">
             <p>{t('landing.privacyDetail')}</p>
             <p className="mt-4 text-slate">{t('landing.notValidated')}</p>
@@ -220,12 +282,13 @@ export function LandingPage() {
       </section>
 
       <section className="on-dark bg-ink text-paper">
-        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-x-12 gap-y-6 px-5 py-16 tablet:px-10">
+        <div className="mx-auto grid max-w-[90rem] items-center gap-x-10 gap-y-6 px-5 py-16 tablet:grid-cols-[auto_minmax(0,1fr)] tablet:px-10 desk:grid-cols-[auto_minmax(0,1fr)_auto]">
+          <Kilos ref={waving} bend={150} label={t('landing.kilosWave')} className="w-32 tablet:w-40" />
           <div>
-            <h2 className="text-4xl font-bold">{t('landing.closingTitle')}</h2>
+            <h2 className="text-4xl font-bold tablet:text-5xl">{t('landing.closingTitle')}</h2>
             <p className="mt-3 max-w-[46ch] text-lg text-night-ink">{t('landing.closingDetail')}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 tablet:col-start-2 desk:col-start-auto">
             <ButtonLink to={BOOK} variant="bright" size="lg">{t('landing.bookSession')}</ButtonLink>
             <Link to="/sign-in" className="rounded-control px-3 py-3 font-semibold text-paper underline-offset-4 hover:underline">{t('auth.signIn')}</Link>
           </div>

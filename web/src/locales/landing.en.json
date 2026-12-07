@@ -60,7 +60,21 @@
     "progressChart": "Sample measurements, not patient data.",
     "staffSignIn": "Staff sign-in",
     "closingTitle": "Ready when you are.",
-    "closingDetail": "Create an account, choose a time, and a Scheduler confirms it."
+    "closingDetail": "Create an account, choose a time, and a Scheduler confirms it.",
+    "navKilos": "Meet Kilos",
+    "kilosTitle": "Meet Kilos",
+    "kilosDetail": "Kilos is a tarsier, the small primate of Bohol that can turn its head nearly 180 degrees. In Filipino, kilos means movement.",
+    "kilosRule": "Kilos shows how a repetition counts. The app follows the same rule with your own joint and the range your therapist sets.",
+    "kilosRest": "Start at rest",
+    "kilosRestDetail": "Begin at the low end of the range, {{low}}° or below.",
+    "kilosReach": "Reach your target",
+    "kilosReachDetail": "Move until the joint reaches the high end, {{high}}°.",
+    "kilosReturn": "Return to count it",
+    "kilosReturnDetail": "Come back to {{low}}°. Only then does the repetition count.",
+    "kilosScroll": "Keep scrolling to move with Kilos.",
+    "kilosTarget": "Sample target, {{low}}° to {{high}}°",
+    "kilosLabel": "Kilos the tarsier raising one arm, with the arc it has moved through",
+    "kilosWave": "Kilos the tarsier, waving"
   },
   "signup": {
     "promise": "Book your sessions and follow your progress from one account.",
