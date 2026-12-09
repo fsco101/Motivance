@@ -3,20 +3,25 @@ import { useTranslation } from 'react-i18next'
 import { Panel } from '@/components/Display'
 import { cn } from '@/lib/cn'
 import { createRules } from '@/features/exercise/assessment'
-import { ExerciseGuide } from '@/features/exercise/guide/ExerciseGuide'
+import { guideShapes, ON_LIGHT } from '@/features/exercise/guide/draw'
 import type { GuideFigure } from '@/features/exercise/guide/outline'
-import { guideMotionFor } from '@/features/exercise/guide/rig'
+import { guideMotionFor, motionAngleAt } from '@/features/exercise/guide/rig'
 import { Loadable, SkeletonLines, type Load } from '@/features/shared'
 
 const FIGURE_CHOICES: GuideFigure[] = ['male', 'female']
 
-/** A still of one model at the target of an arm raise, which shows the whole person from the front, in 3D where the device allows. */
+/** A still of one model at the target of an arm raise, which shows the whole person from the front. */
 function FigurePreview({ figure }: { figure: GuideFigure }) {
-  const motion = useMemo(() => guideMotionFor(createRules({ kind: 'SHOULDER_ABDUCTION' })), [])
+  const shapes = useMemo(() => {
+    const motion = guideMotionFor(createRules({ kind: 'SHOULDER_ABDUCTION' }))
+    return guideShapes(motion, motionAngleAt(motion, 0.5), ON_LIGHT, 120, 120, false, figure)
+  }, [figure])
   return (
-    <div className="size-24 shrink-0 overflow-hidden rounded-control bg-tide">
-      <ExerciseGuide motion={motion} name="" figure={figure} still range={false} decorative className="size-full" />
-    </div>
+    <svg aria-hidden viewBox="0 0 120 120" className="size-24 shrink-0 rounded-control bg-tide">
+      {shapes.map((shape, index) => shape.kind === 'ellipse'
+        ? <ellipse key={index} cx={shape.cx} cy={shape.cy} rx={shape.rx} ry={shape.ry} style={{ fill: shape.fill }} />
+        : <path key={index} d={shape.d} style={{ fill: shape.fill ?? 'none', stroke: shape.stroke ?? 'none' }} strokeWidth={shape.width} strokeLinecap={shape.cap} strokeLinejoin="round" />)}
+    </svg>
   )
 }
 
