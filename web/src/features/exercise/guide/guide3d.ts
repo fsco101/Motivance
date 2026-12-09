@@ -1,243 +1,243 @@
 import * as THREE from 'three'
-import { body3d, type Body3D, type LimbName, type Segment, SHOE_RADIUS } from './body3d'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { body3d, type Body3D, type Segment } from './body3d'
 import { guidePlacement, ON_DARK, ON_LIGHT, type Outfit } from './draw'
 import type { GuideFigure } from './outline'
 import { fallBackTo2d } from './renderer'
 import { FLOOR, type GuideMotion } from './rig'
 
 /**
- * The 3D guide (#191): the same model person as the flat drawing, built from rounded shapes in the browser, so there is no model
- * file to download. One WebGL renderer serves every guide on the page, which keeps to a single graphics context however many
- * exercise cards are showing: each guide poses the shared body, draws it, and copies the picture into its own canvas.
+ * The 3D guide (#191, #194): a realistic male or female model person, generated like Moti by `npm run model:guides` and
+ * loaded from public/models. Each is one skinned body on a skeleton; every frame its bones are laid on the rig's joints, the
+ * same points the flat drawing uses, so the skin bends at the joints and the demonstration and measured angle do not change.
  *
- * The camera looks straight at the rig's plane without perspective, so every joint lands on screen exactly where the flat
- * drawing puts it, and the range arc drawn over it still meets the moving limb. The depth is in the shapes and the light.
+ * One WebGL renderer serves every guide on the page, which keeps to a single graphics context however many exercise cards are
+ * showing: each guide poses the shared body, draws it, and copies the picture into its own canvas. It draws at a higher
+ * resolution than the screen and scales down, so edges stay smooth. The camera looks straight at the rig's plane without
+ * perspective, so every joint lands on screen exactly where the flat drawing puts it and the range arc drawn over it fits.
  */
 
-type Look = { torso: [number, number][]; pelvis: [number, number][]; thigh: number; arm: number; bob: boolean }
-/** Waist and hips differ, and the female model has shoulder-length hair; every joint is shared. */
-const LOOKS: Record<GuideFigure, Look> = {
-  male: {
-    torso: [[8.7, 3.6], [8.5, 8], [8.3, 14], [8.9, 20], [9.6, 25], [9.7, 28], [8.6, 30.6], [5.8, 32.1], [2.8, 32.7], [0, 32.8]],
-    pelvis: [[0, -4.6], [5.2, -5], [7.8, -3.4], [8.7, 0], [8.6, 5], [8.3, 7.4], [0, 7.4]],
-    thigh: 1, arm: 1, bob: false,
-  },
-  female: {
-    torso: [[8.3, 3.6], [7.7, 8], [7.1, 13], [7.8, 19], [8.8, 24], [9.2, 28], [8.2, 30.6], [5.5, 32.1], [2.7, 32.7], [0, 32.8]],
-    pelvis: [[0, -4.6], [5.6, -5], [8.4, -3.4], [9.4, 0], [9.0, 5], [8.2, 7.4], [0, 7.4]],
-    thigh: 1.05, arm: 0.92, bob: true,
-  },
-}
-/** The trunk is flatter front to back than side to side. The shirt is a little deeper than the shorts, so it hangs over them. */
-const TORSO_DEPTH = 0.68
-const PELVIS_DEPTH = 0.64
-const HEAD_RADIUS = 6.6
-/** The sole's radius beside the shoe's, and how far below the shoe's middle it runs. */
-const SOLE = 0.7
-const SOLE_DROP = SHOE_RADIUS * (1 - SOLE) + 0.3
-
-/** Each limb's radius where it starts and where it ends, before the figure's own scale. */
-const LIMB: Record<LimbName, [number, number]> = {
-  upperArm: [2.5, 2.1], forearm: [2.05, 1.6], hand: [1.6, 1.25], thigh: [3.7, 2.75], shank: [2.65, 1.85], foot: [SHOE_RADIUS * 0.95, SHOE_RADIUS],
+const MODELS: Record<GuideFigure, string> = { male: '/models/guide-male.glb', female: '/models/guide-female.glb' }
+/** Each bone's direction runs from it to this bone, in the rest pose. */
+const POINTS_TO: Record<string, string> = {
+  Neck: 'Head', Head: 'HeadTop',
+  'UpperArm_L': 'Forearm_L', 'Forearm_L': 'Hand_L', 'Hand_L': 'HandTip_L', 'Thigh_L': 'Shank_L', 'Shank_L': 'Foot_L', 'Foot_L': 'Toe_L',
+  'UpperArm_R': 'Forearm_R', 'Forearm_R': 'Hand_R', 'Hand_R': 'HandTip_R', 'Thigh_R': 'Shank_R', 'Shank_R': 'Foot_R', 'Foot_R': 'Toe_R',
 }
 
-const UP = new THREE.Vector3(0, 1, 0)
-const vector = (v: readonly number[]) => new THREE.Vector3(v[0], v[1], v[2])
+type Person = {
+  root: THREE.Object3D
+  /** Parents before children. */
+  bones: THREE.Bone[]
+  /** Each bone's local transform in the rest pose, for the bones that are not posed (the tips). */
+  restLocal: Map<THREE.Bone, THREE.Matrix4>
+  /** Each posed bone's direction in the rest pose, in the model's space. */
+  restDirection: Map<string, THREE.Vector3>
+  materials: Map<string, THREE.MeshPhysicalMaterial[]>
+}
 
-/** A rounded rod: an open tube with a ball at each end, laid along a segment every time the body is posed. */
-class Rod {
-  readonly group = new THREE.Group()
-  private readonly tube: THREE.Mesh
-  private readonly start: THREE.Mesh
-  private readonly end: THREE.Mesh
-  /** `share` is how much of the segment it covers from its start, for a sleeve or the leg of the shorts. */
-  constructor(from: number, to: number, material: THREE.Material, private readonly share = 1) {
-    this.tube = new THREE.Mesh(new THREE.CylinderGeometry(to, from, 1, 20, 1, true), material)
-    this.start = new THREE.Mesh(new THREE.SphereGeometry(from, 20, 14), material)
-    this.end = new THREE.Mesh(new THREE.SphereGeometry(to, 20, 14), material)
-    this.group.add(this.tube, this.start, this.end)
-  }
-  place({ from, to }: Segment) {
-    const a = vector(from)
-    const b = a.clone().lerp(vector(to), this.share)
-    const along = b.clone().sub(a)
-    const length = along.length() || 0.001
-    this.tube.position.copy(a).addScaledVector(along, 0.5)
-    this.tube.quaternion.setFromUnitVectors(UP, along.divideScalar(length))
-    this.tube.scale.set(1, length, 1)
-    this.start.position.copy(a)
-    this.end.position.copy(b)
+/** Skin with a faint warm sheen where light grazes it, cloth with a soft fabric sheen, glossier hair and eyes. */
+function materialFor(name: string) {
+  switch (name) {
+    case 'Skin': case 'Lips': return new THREE.MeshPhysicalMaterial({ roughness: 0.58, sheen: 0.18, sheenRoughness: 0.6, sheenColor: '#e8957a' })
+    case 'Shirt': case 'Shorts': return new THREE.MeshPhysicalMaterial({ roughness: 0.86, sheen: 0.6, sheenRoughness: 0.85 })
+    case 'Hair': case 'Brow': return new THREE.MeshPhysicalMaterial({ roughness: 0.55, sheen: 0.5, sheenRoughness: 0.45, sheenColor: '#5a4538' })
+    case 'Shoe': case 'Sole': return new THREE.MeshPhysicalMaterial({ roughness: 0.5 })
+    case 'EyeWhite': return new THREE.MeshPhysicalMaterial({ color: '#e6ded5', roughness: 0.35 })
+    case 'Iris': return new THREE.MeshPhysicalMaterial({ color: '#3a271c', roughness: 0.3 })
+    case 'Pupil': return new THREE.MeshPhysicalMaterial({ color: '#080505', roughness: 0.2 })
+    default: return new THREE.MeshPhysicalMaterial({ roughness: 0.6 })
   }
 }
 
-const standard = (color: string, roughness: number) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0 })
+const people = new Map<GuideFigure, Promise<Person>>()
+const loaded = new Map<GuideFigure, Person>()
 
-/** One model in one outfit: its parts, and how to pose them. */
-function buildBody(figure: GuideFigure, outfit: Outfit) {
-  const look = LOOKS[figure]
-  const skin = standard(outfit.skin, 0.62)
-  const ear = standard(outfit.skinFar, 0.62)
-  const hair = standard(outfit.hair, 0.55)
-  const top = standard(outfit.top, 0.78)
-  const shorts = standard(outfit.shorts, 0.8)
-  const shoe = standard(outfit.shoe, 0.5)
-  const sole = standard(outfit.sole, 0.6)
-  const prop = standard(outfit.prop, 0.7)
-  const root = new THREE.Group()
+/** Fetches and prepares one model, once; a guide waits for it before drawing in 3D. */
+export function loadFigure(figure: GuideFigure): Promise<void> {
+  let person = people.get(figure)
+  if (!person) {
+    person = new GLTFLoader().loadAsync(MODELS[figure]).then((gltf) => preparePerson(gltf.scene), (error: unknown) => {
+      people.delete(figure) // A later guide may try again.
+      throw error
+    })
+    people.set(figure, person)
+  }
+  return person.then((ready) => { loaded.set(figure, ready) })
+}
 
-  const scaled = (name: LimbName, by = 1) => LIMB[name].map((r) => r * by) as [number, number]
-  const limbs = (by: number, arm: number) => {
-    const [ua, fa, hd] = [scaled('upperArm', arm), scaled('forearm', arm), scaled('hand', arm)]
-    const [th, sh, ft] = [scaled('thigh', by), scaled('shank'), scaled('foot')]
-    const parts = {
-      upperArm: new Rod(...ua, skin), forearm: new Rod(...fa, skin), hand: new Rod(...hd, skin),
-      thigh: new Rod(...th, skin), shank: new Rod(...sh, skin), foot: new Rod(...ft, shoe),
-      sleeve: new Rod(ua[0] + 0.55, ua[1] + 0.6, top, 0.42),
-      shortsLeg: new Rod(th[0] + 0.45, th[1] + 0.85, shorts, 0.46),
-      sole: new Rod(ft[0] * SOLE, ft[1] * SOLE, sole),
+function preparePerson(root: THREE.Object3D): Person {
+  root.updateMatrixWorld(true)
+  const bones: THREE.Bone[] = []
+  const byName = new Map<string, THREE.Bone>()
+  const materials = new Map<string, THREE.MeshPhysicalMaterial[]>()
+  root.traverse((node) => {
+    if ((node as THREE.Bone).isBone) { bones.push(node as THREE.Bone); byName.set(node.name, node as THREE.Bone) }
+    const mesh = node as THREE.Mesh
+    if (!mesh.isMesh) return
+    // A posed body leaves its rest-pose bounds, so it is never culled by them.
+    mesh.frustumCulled = false
+    mesh.castShadow = true
+    mesh.receiveShadow = true
+    const swap = (old: THREE.Material) => {
+      const made = materialFor(old.name)
+      made.name = old.name
+      materials.set(old.name, [...(materials.get(old.name) ?? []), made])
+      old.dispose()
+      return made
     }
-    Object.values(parts).forEach((part) => root.add(part.group))
-    return parts
-  }
-  const near = limbs(look.thigh, look.arm)
-  const far = limbs(look.thigh, look.arm)
-
-  // The trunk: a turned shirt over turned shorts, flattened front to back, standing on the hips.
-  const trunk = new THREE.Group()
-  const lathe = (points: [number, number][], material: THREE.Material, depth: number) => {
-    const mesh = new THREE.Mesh(new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 40), material)
-    mesh.scale.z = depth
-    return mesh
-  }
-  trunk.add(lathe(look.torso, top, TORSO_DEPTH), lathe(look.pelvis, shorts, PELVIS_DEPTH))
-  root.add(trunk)
-  const neck = new Rod(2.35, 2.2, skin)
-  root.add(neck.group)
-
-  // The head, facing +z inside its own turn, so it can lean and turn like the drawing's.
-  const head = new THREE.Group()
-  const face = new THREE.Group()
-  head.add(face)
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(HEAD_RADIUS, 32, 24), skin)
-  skull.scale.set(0.9, 1, 0.95)
-  face.add(skull)
-  const dot = (radius: number, material: THREE.Material, [x, y, z]: Vec, scale: Vec = [1, 1, 1]) => {
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 14, 10), material)
-    mesh.position.set(x, y, z)
-    mesh.scale.set(...scale)
-    face.add(mesh)
-  }
-  for (const side of [-1, 1]) {
-    dot(0.78, hair, [side * 2.35, 0.3, 5.55], [1, 1.2, 0.7])
-    dot(1.3, ear, [side * 5.85, 0.1, 0.1], [0.55, 1.35, 0.9])
-    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.5, 4, 8), hair)
-    brow.position.set(side * 2.4, 2.25, 5.55)
-    brow.rotation.z = Math.PI / 2 + side * 0.18
-    face.add(brow)
-  }
-  dot(0.85, skin, [0, -1.25, 6.05], [0.9, 1.1, 1])
-  const mouth = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.22, 8, 20, Math.PI * 0.62), hair)
-  mouth.position.set(0, -2.6, 5.3)
-  mouth.rotation.z = Math.PI + Math.PI * 0.19
-  face.add(mouth)
-  // Hair: a cap on the top and back of the head, and for the female model a fuller fringe and shoulder-length hair behind.
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(HEAD_RADIUS * 1.07, 32, 16, 0, Math.PI * 2, 0, look.bob ? 1.5 : 1.32), hair)
-  cap.scale.set(0.92, 1, 0.98)
-  cap.rotation.x = look.bob ? -0.28 : -0.46
-  face.add(cap)
-  if (look.bob) {
-    const back = new THREE.Mesh(new THREE.SphereGeometry(HEAD_RADIUS * 1.08, 32, 20), hair)
-    back.scale.set(0.98, 1.24, 0.86)
-    back.position.set(0, -2.6, -1.9)
-    face.add(back)
-  }
-  root.add(head)
-
-  // The chair, for seated exercises: a seat on four legs, under the hips.
-  const chair = new THREE.Group()
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(26, 2.8, 22), prop)
-  seat.position.y = -1.4
-  chair.add(seat)
-  const chairLegs = [[-10, -8], [10, -8], [-10, 8], [10, 8]].map(([x, z]) => {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1, 10), prop)
-    post.position.set(x!, 0, z!)
-    chair.add(post)
-    return post
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material)
   })
-  root.add(chair)
-
-  const limb = (parts: typeof near, segments: Body3D['near']) => {
-    for (const name of ['upperArm', 'forearm', 'hand', 'thigh', 'shank', 'foot'] as const) parts[name].place(segments[name])
-    parts.sleeve.place(segments.upperArm)
-    parts.shortsLeg.place(segments.thigh)
-    // The sole is a slimmer rod along the bottom of the shoe, so only a band of it shows under the white.
-    const drop = (v: readonly number[]): [number, number, number] => [v[0]!, v[1]! - SOLE_DROP, v[2]!]
-    parts.sole.place({ from: drop(segments.foot.from), to: drop(segments.foot.to) })
+  const restLocal = new Map(bones.map((bone) => [bone, bone.matrix.clone()]))
+  const at = (bone: THREE.Bone) => new THREE.Vector3().setFromMatrixPosition(bone.matrixWorld)
+  const restDirection = new Map<string, THREE.Vector3>()
+  for (const [name, next] of Object.entries(POINTS_TO)) {
+    const from = byName.get(name), to = byName.get(next)
+    if (!from || !to) throw new Error(`The guide model needs bones ${name} and ${next}.`)
+    restDirection.set(name, at(to).sub(at(from)).normalize())
   }
-  return {
-    root,
-    pose(body: Body3D) {
-      limb(near, body.near)
-      limb(far, body.far)
-      trunk.position.set(...body.hips)
-      trunk.rotation.y = body.yaw
-      neck.place(body.neck)
-      head.position.set(...body.head.at)
-      head.rotation.z = body.head.tilt
-      face.rotation.y = body.head.yaw
-      chair.visible = body.seat !== null
-      if (body.seat) {
-        chair.position.set(...body.seat)
-        // The legs reach from under the seat down to the floor.
-        const height = body.seat[1] + FLOOR - 2.8
-        for (const post of chairLegs) { post.scale.y = height; post.position.y = -2.8 - height / 2 }
-      }
-    },
+  if (!byName.get('Hips')) throw new Error('The guide model needs a Hips bone.')
+  return { root, bones, restLocal, restDirection, materials }
+}
+
+const vector = (v: readonly number[]) => new THREE.Vector3(v[0], v[1], v[2])
+const direction = (s: Segment) => vector(s.to).sub(vector(s.from))
+const Y = new THREE.Vector3(0, 1, 0)
+const Z = new THREE.Vector3(0, 0, 1)
+const ONE = new THREE.Vector3(1, 1, 1)
+
+/** Where each bone goes for one pose. A limb turns within the body's own frame, so it bends the way a joint bends. */
+export function boneTargets(restDirection: Map<string, THREE.Vector3>, body: Body3D) {
+  const yaw = new THREE.Quaternion().setFromAxisAngle(Y, body.yaw)
+  const unyaw = yaw.clone().invert()
+  const targets = new Map<string, { at: THREE.Vector3; turn: THREE.Quaternion }>()
+  const limb = (name: string, at: THREE.Vector3, toward: THREE.Vector3) => {
+    const local = toward.clone().applyQuaternion(unyaw).normalize()
+    targets.set(name, { at, turn: yaw.clone().multiply(new THREE.Quaternion().setFromUnitVectors(restDirection.get(name)!, local)) })
+  }
+  targets.set('Hips', { at: vector(body.hips), turn: yaw })
+  // The head leans in the picture's plane by the rig's tilt, from the neck at the shoulders, and sits on the rig's head point.
+  const lean = new THREE.Quaternion().setFromAxisAngle(Z, body.head.tilt).multiply(yaw)
+  targets.set('Neck', { at: vector(body.neck.from), turn: lean })
+  targets.set('Head', { at: vector(body.head.at), turn: lean })
+  for (const [which, side] of [['near', body.nearSide], ['far', body.nearSide === 'L' ? 'R' : 'L']] as const) {
+    const s = body[which]
+    limb(`UpperArm_${side}`, vector(s.upperArm.from), direction(s.upperArm))
+    limb(`Forearm_${side}`, vector(s.forearm.from), direction(s.forearm))
+    limb(`Hand_${side}`, vector(s.hand.from), direction(s.hand))
+    limb(`Thigh_${side}`, vector(s.thigh.from), direction(s.thigh))
+    limb(`Shank_${side}`, vector(s.shank.from), direction(s.shank))
+    limb(`Foot_${side}`, vector(s.shank.to).add(new THREE.Vector3(0, body.lift[which], 0)), direction(s.foot))
+  }
+  return targets
+}
+
+/** Lays every bone on the rig's joints. Parents come first, so each bone's local transform is found from its parent's place. */
+function pose(person: Person, body: Body3D) {
+  const targets = boneTargets(person.restDirection, body)
+  const world = new Map<THREE.Object3D, THREE.Matrix4>()
+  for (const bone of person.bones) {
+    const parentWorld = world.get(bone.parent!) ?? bone.parent!.matrixWorld
+    const target = targets.get(bone.name)
+    const matrix = target ? new THREE.Matrix4().compose(target.at, target.turn, ONE) : parentWorld.clone().multiply(person.restLocal.get(bone)!)
+    world.set(bone, matrix)
+    parentWorld.clone().invert().multiply(matrix).decompose(bone.position, bone.quaternion, bone.scale)
   }
 }
-type Vec = [number, number, number]
 
-type Stage = { renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.OrthographicCamera; bodies: Map<string, ReturnType<typeof buildBody>>; width: number; height: number }
+function dress(person: Person, outfit: Outfit) {
+  const lips = new THREE.Color(outfit.skin).lerp(new THREE.Color('#8c3f35'), 0.32)
+  const colors: Record<string, THREE.ColorRepresentation> = { Skin: outfit.skin, Lips: lips, Shirt: outfit.top, Shorts: outfit.shorts, Shoe: outfit.shoe, Sole: outfit.sole, Hair: outfit.hair, Brow: outfit.hair }
+  for (const [name, list] of person.materials) {
+    const color = colors[name]
+    if (color === undefined) continue
+    for (const material of list) {
+      material.color.set(color)
+      if (name === 'Shirt' || name === 'Shorts') material.sheenColor.set(color).lerp(new THREE.Color('#ffffff'), 0.35)
+    }
+  }
+}
+
+type Stage = {
+  renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.OrthographicCamera
+  chair: THREE.Group; chairLegs: THREE.Mesh[]; chairMaterial: THREE.MeshStandardMaterial; width: number; height: number
+}
 let shared: Stage | null = null
 
 function stage(): Stage {
   if (shared) return shared
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.NeutralToneMapping
+  renderer.toneMappingExposure = 0.95
   renderer.setClearColor(0x000000, 0)
   renderer.setScissorTest(true)
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap
   // If the graphics context is lost (the driver resets, or too many tabs), every guide goes back to the flat drawing.
   renderer.domElement.addEventListener('webglcontextlost', (event) => { event.preventDefault(); fallBackTo2d() })
   const scene = new THREE.Scene()
-  scene.add(new THREE.HemisphereLight('#ffffff', '#53656b', 1.7))
-  const key = new THREE.DirectionalLight('#ffffff', 2.1)
-  key.position.set(-40, 70, 100)
-  const rim = new THREE.DirectionalLight('#bff3ee', 0.9)
-  rim.position.set(70, 30, -60)
-  scene.add(key, rim)
+  const environment = new THREE.PMREMGenerator(renderer)
+  scene.environment = environment.fromScene(new RoomEnvironment(), 0.04).texture
+  scene.environmentIntensity = 0.4
+  environment.dispose()
+  scene.add(new THREE.HemisphereLight('#ffffff', '#4f5d61', 0.75))
+  // A soft key light from the front left casts the body's own shadows (an arm across the chest, the chin on the neck).
+  const key = new THREE.DirectionalLight('#fff6ee', 2.3)
+  key.position.set(-45, 30, 110)
+  key.target.position.set(0, -50, 0)
+  key.castShadow = true
+  key.shadow.mapSize.set(1024, 1024)
+  key.shadow.bias = -0.0004
+  key.shadow.normalBias = 0.25
+  key.shadow.radius = 3
+  Object.assign(key.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 400 })
+  const rim = new THREE.DirectionalLight('#cdeff0', 1.1)
+  rim.position.set(80, 50, -70)
+  scene.add(key, key.target, rim)
+
+  // The chair, for seated exercises: a seat on four legs, under the hips.
+  const chairMaterial = new THREE.MeshStandardMaterial({ roughness: 0.6 })
+  const chair = new THREE.Group()
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(26, 2.8, 22), chairMaterial)
+  seat.position.y = -1.4
+  seat.castShadow = seat.receiveShadow = true
+  chair.add(seat)
+  const chairLegs = [[-10, -8], [10, -8], [-10, 8], [10, 8]].map(([x, z]) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1, 12), chairMaterial)
+    post.position.set(x!, 0, z!)
+    chair.add(post)
+    return post
+  })
+  scene.add(chair)
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 600)
-  shared = { renderer, scene, camera, bodies: new Map(), width: 0, height: 0 }
+  shared = { renderer, scene, camera, chair, chairLegs, chairMaterial, width: 0, height: 0 }
   return shared
 }
 
-function bodyFor(s: Stage, figure: GuideFigure, dark: boolean) {
-  const key = `${figure}/${dark ? 'dark' : 'light'}`
-  let body = s.bodies.get(key)
-  if (!body) { body = buildBody(figure, dark ? ON_DARK : ON_LIGHT); s.bodies.set(key, body) }
-  return body
-}
+/**
+ * How finely the 3D picture is drawn. A standard screen (1x) shows stair-stepped edges, so there it is drawn at twice the
+ * resolution and scaled down; a sharp phone or laptop screen (2x and up) is already fine enough at its own resolution, and
+ * drawing finer there would multiply the work for little gain.
+ */
+const SMOOTH_RATIO = 2
+const MAX_RATIO = 3
+const drawRatio = (screen: number) => Math.min(Math.max(screen, SMOOTH_RATIO), MAX_RATIO)
 
 /**
  * Draws the 3D guide at one angle into `canvas`, which is `width` × `height` CSS pixels. The picture lines up with the flat
- * drawing's placement, so the backdrop and range drawn around it in SVG fit.
+ * drawing's placement, so the backdrop and range drawn around it in SVG fit. The figure must have been loaded.
  */
 export function drawGuide3d(canvas: HTMLCanvasElement, motion: GuideMotion, angle: number, figure: GuideFigure, dark: boolean, width: number, height: number) {
+  const person = loaded.get(figure)
+  if (!person) return
   const s = stage()
   const { renderer, scene, camera } = s
   if (renderer.getContext().isContextLost()) return fallBackTo2d()
-  const ratio = renderer.getPixelRatio()
+  const screen = Math.min(window.devicePixelRatio || 1, 3)
+  const ratio = drawRatio(screen)
+  if (renderer.getPixelRatio() !== ratio) { renderer.setPixelRatio(ratio); s.width = 0; s.height = 0 }
   // The shared drawing surface only grows, so guides of different sizes do not resize it every frame.
   if (width > s.width || height > s.height) {
     s.width = Math.max(s.width, width)
@@ -252,26 +252,39 @@ export function drawGuide3d(canvas: HTMLCanvasElement, motion: GuideMotion, angl
   camera.position.set(frame.centerX, -frame.centerY, 300)
   camera.updateProjectionMatrix()
 
-  const body = bodyFor(s, figure, dark)
-  body.pose(body3d(motion, angle))
-  scene.add(body.root)
+  const outfit = dark ? ON_DARK : ON_LIGHT
+  const body = body3d(motion, angle)
+  pose(person, body)
+  dress(person, outfit)
+  s.chair.visible = body.seat !== null
+  if (body.seat) {
+    s.chair.position.set(...body.seat)
+    s.chairMaterial.color.set(outfit.prop)
+    // The legs reach from under the seat down to the floor.
+    const legs = body.seat[1] + FLOOR - 2.8
+    for (const post of s.chairLegs) { post.scale.y = legs; post.position.y = -2.8 - legs / 2 }
+  }
+  scene.add(person.root)
   renderer.setViewport(0, 0, width, height)
   renderer.setScissor(0, 0, width, height)
   renderer.clear()
   renderer.render(scene, camera)
-  scene.remove(body.root)
+  scene.remove(person.root)
 
-  const pixelsWide = Math.round(width * ratio), pixelsHigh = Math.round(height * ratio)
+  const pixelsWide = Math.round(width * screen), pixelsHigh = Math.round(height * screen)
   if (canvas.width !== pixelsWide || canvas.height !== pixelsHigh) { canvas.width = pixelsWide; canvas.height = pixelsHigh }
   const context = canvas.getContext('2d')
   if (!context) return
+  context.imageSmoothingEnabled = true
+  context.imageSmoothingQuality = 'high'
   context.clearRect(0, 0, pixelsWide, pixelsHigh)
   // WebGL counts rows from the bottom, so this guide's picture is the bottom-left corner of the shared surface.
-  const surfaceHigh = renderer.domElement.height
-  context.drawImage(renderer.domElement, 0, surfaceHigh - pixelsHigh, pixelsWide, pixelsHigh, 0, 0, pixelsWide, pixelsHigh)
+  const sourceWide = Math.round(width * ratio), sourceHigh = Math.round(height * ratio)
+  context.drawImage(renderer.domElement, 0, renderer.domElement.height - sourceHigh, sourceWide, sourceHigh, 0, 0, pixelsWide, pixelsHigh)
 }
 
-/** Builds the stage once, so the first guide's first frame is not the one that pays for it. Throws without WebGL. */
-export function prepareGuide3d() {
+/** Builds the stage and loads the model once, so the first guide's first frame is not the one that pays for it. */
+export async function prepareGuide3d(figure: GuideFigure) {
   stage()
+  await loadFigure(figure)
 }
