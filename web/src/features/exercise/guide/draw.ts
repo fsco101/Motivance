@@ -6,7 +6,7 @@ export type GuideShape =
   | { kind: 'path'; d: string; fill?: string; stroke?: string; width?: number; dash?: string; cap?: 'round' | 'butt' }
   | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number; fill: string }
 
-interface Outfit { skin: string; skinFar: string; hair: string; top: string; topFar: string; shorts: string; shortsFar: string; shoe: string; shoeFar: string; sole: string; prop: string; shadow: string; floor: string; range: string; rangeBack: string }
+export interface Outfit { skin: string; skinFar: string; hair: string; top: string; topFar: string; shorts: string; shortsFar: string; shoe: string; shoeFar: string; sole: string; prop: string; shadow: string; floor: string; range: string; rangeBack: string }
 
 /** Android's two outfits (ExerciseGuide.kt), for a light stage and the dark camera stage. */
 export const ON_LIGHT: Outfit = { skin: '#c98e66', skinFar: '#ae7650', hair: '#2b211c', top: '#0e7c86', topFar: '#0a5f68', shorts: '#0d2b36', shortsFar: '#28495a', shoe: '#ffffff', shoeFar: '#d7e4e2', sole: '#e8a33d', prop: '#8fb0ae', shadow: 'rgba(13,43,54,0.13)', floor: 'rgba(13,43,54,0.2)', range: '#1b7f45', rangeBack: 'rgba(27,127,69,0.33)' }
@@ -38,6 +38,32 @@ function bend(from: Offset, via: Offset, to: Offset, place: Place, stroke: strin
 }
 const line = (a: Offset, b: Offset, stroke: string, width: number, cap: 'round' | 'butt' = 'round'): GuideShape => ({ kind: 'path', d: `M${n(a.x)} ${n(a.y)}L${n(b.x)} ${n(b.y)}`, stroke, width, cap })
 
+/** Where rig points land in a `width` × `height` box, and how many pixels one rig unit is there. The 3D guide uses the same. */
+export function guidePlacement(motion: GuideMotion, width: number, height: number) {
+  const frame = motionFrame(motion)
+  const scale = Math.min(width, height) / frame.span
+  const at = (p: GuidePoint): Offset => ({ x: width / 2 + (p.x - frame.centerX) * scale, y: height / 2 + (p.y - frame.centerY) * scale })
+  return { frame, scale, at, u: (v: number) => v * scale }
+}
+
+/** The floor line and the shadow under the person, drawn behind them. */
+export function backdropShapes(motion: GuideMotion, angle: number, outfit: Outfit, width: number, height: number): GuideShape[] {
+  const { at, u } = guidePlacement(motion, width, height)
+  const pose = posed(motion, angle)
+  const floor = at({ x: 0, y: FLOOR }).y
+  const under = at({ x: pose.view === 'SIDE' ? pose.hips.x + 6 * pose.facing : 0, y: FLOOR })
+  return [
+    line({ x: 0, y: floor }, { x: width, y: floor }, outfit.floor, u(0.6)),
+    { kind: 'ellipse', cx: under.x, cy: under.y, rx: u(24), ry: u(1.6), fill: outfit.shadow },
+  ]
+}
+
+/** The prescribed sweep, drawn in front of the person. */
+export function guideRangeShapes(motion: GuideMotion, angle: number, outfit: Outfit, width: number, height: number): GuideShape[] {
+  const { at, u } = guidePlacement(motion, width, height)
+  return rangeShapes(motion, angle, outfit, at, u)
+}
+
 /**
  * The guide at one angle, as SVG shapes in a `width` × `height` box (drawGuide on Android): floor, shadow, the person,
  * and, with `range`, the prescribed sweep around the working joint with the current position filled in. `figure` is the
@@ -45,16 +71,10 @@ const line = (a: Offset, b: Offset, stroke: string, width: number, cap: 'round' 
  */
 export function guideShapes(motion: GuideMotion, angle: number, outfit: Outfit, width: number, height: number, range: boolean, figure: GuideFigure = 'male'): GuideShape[] {
   const look = FIGURES[figure]
-  const frame = motionFrame(motion)
-  const scale = Math.min(width, height) / frame.span
-  const at = (p: GuidePoint): Offset => ({ x: width / 2 + (p.x - frame.centerX) * scale, y: height / 2 + (p.y - frame.centerY) * scale })
-  const u = (v: number) => v * scale
+  const { at, u } = guidePlacement(motion, width, height)
   const pose = posed(motion, angle)
   const floor = at({ x: 0, y: FLOOR }).y
-  const out: GuideShape[] = []
-  out.push(line({ x: 0, y: floor }, { x: width, y: floor }, outfit.floor, u(0.6)))
-  const under = at({ x: pose.view === 'SIDE' ? pose.hips.x + 6 * pose.facing : 0, y: FLOOR })
-  out.push({ kind: 'ellipse', cx: under.x, cy: under.y, rx: u(24), ry: u(1.6), fill: outfit.shadow })
+  const out: GuideShape[] = backdropShapes(motion, angle, outfit, width, height)
 
   /** Lays an outline along a bone, so it turns and stretches with the rig. A side of -1 mirrors it. */
   const bone = (from: GuidePoint, to: GuidePoint, length: number, side: number): Place => {

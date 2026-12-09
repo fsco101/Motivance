@@ -88,6 +88,22 @@ const NeckGuides = () => (
     <GuideStage motion={guideMotion('NECK', 'LEFT', 'Seated neck side tilt', 35, 50, 'FRONT')} name="Seated neck side tilt" className="h-80" />
   </div>
 )
+/** Every joint's guide in both models, light and dark, for reviewing the 3D guide (#191) beside the flat drawing. */
+const GUIDE_REVIEW = [
+  guideMotion('SHOULDER', 'LEFT', 'Shoulder abduction', 15, 150, 'FRONT'), guideMotion('ELBOW', 'LEFT', 'Elbow flexion'), guideMotion('WRIST', 'RIGHT', 'Wrist extension'),
+  guideMotion('HIP', 'LEFT', 'Standing hip flexion'), guideMotion('KNEE', 'LEFT', 'Seated knee extension'), guideMotion('ANKLE', 'RIGHT', 'Seated ankle pumps'),
+  guideMotion('NECK', 'LEFT', 'Seated chin to chest', 15, 30, 'SIDE'), guideMotion('NECK', 'LEFT', 'Seated neck side tilt', 35, 50, 'FRONT'),
+]
+const Guides = () => {
+  const dark = useSearchParams()[0].has('dark')
+  return (
+    <div className={`grid gap-4 p-4 tablet:grid-cols-4 ${dark ? 'bg-night' : ''}`}>
+      {GUIDE_REVIEW.flatMap((motion, index) => (['male', 'female'] as const).map((figure) => (
+        <GuideStage key={`${index}${figure}`} motion={motion} name={`${motion.joint} ${figure}`} figure={figure} dark={dark} className="h-56" />
+      )))}
+    </div>
+  )
+}
 const Assign = () => <AssignmentEditorView load={useDemo({ patient: { id: 'p1', name: 'Ana Dela Cruz' }, catalogue: data.catalogue }, { patient: { id: 'p1', name: 'Ana Dela Cruz' }, catalogue: [] })} onPublish={said('Prescription published')} onCreateExercise={async () => 'v3'} />
 function Progress() {
   const [filters, setFilters] = useState(NO_FILTERS)
@@ -260,6 +276,7 @@ export const galleryRoutes: RouteObject[] = [{
     { index: true, element: <Index /> },
     { path: 'components', element: <ComponentGallery /> },
     { path: 'neck-guides', element: <NeckGuides /> },
+    { path: 'guides', element: <Guides /> },
     { path: 'sign-in', element: <SignInPage /> },
     { path: 'sign-up', element: <SignUpPage /> },
     { path: 'landing', element: <LandingPage /> },
