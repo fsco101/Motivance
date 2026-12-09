@@ -425,6 +425,15 @@ Automated: `supabase/tests/guide_figure.test.sql`; Android `GuideFigureTest` and
 - [ ] #179: On a physical phone, choose Female in Profile with TalkBack at twice the font size in Filipino, confirm Home, the exercise list and the session show her, then open the web app on the same account and confirm it matches. Repeat the reverse, and check that the phone keeps the choice in airplane mode.
 - [ ] #179: The owner reviews both drawings and the wording, and decides whether to ask patients the first time they open an exercise.
 
+## 3D demonstration models on the web (#191, 2026-12-10)
+
+Automated: web `body3d.test.ts` (every 3D joint lands where the flat drawing's rig puts it, for both models, every joint, side, posture and view, through the repetition; shoes on the floor; chair only when seated), `renderer.test.ts` (3D or the flat drawing per device; the frame watch ignores pauses and hidden tabs) and `web/tests/e2e/guide-3d.spec.ts` (the guide review page `/design/guides`: 3D drawn with the range arc over it, pause holds the picture, reduced motion holds the target, no WebGL and a stalling page both fall back to the flat drawing, software graphics choose the flat drawing). The test browser draws 3D in software, so frame rate on real hardware is not measured by any automated test. Android is #192. To force either picture on a device, set `localStorage['motivance.guideRenderer']` to `3d` or `2d`.
+
+- [ ] #191: On a low-end Android phone in Chrome (2–4 GB of memory), open the patient's exercises and a session with the camera on: confirm the guide either draws smoothly in 3D or switches to the flat drawing, and that pose tracking still counts repetitions.
+- [ ] #191: On a mid-range phone and a laptop, compare the 3D guide with the flat drawing (`motivance.guideRenderer` = `2d`) in every exercise, light and dark, and confirm the movement and range arc match.
+- [ ] #191: A therapist looks at both 3D models in every exercise and confirms the demonstration reads clearly, including the side-on head bend and the seated knee and ankle.
+- [ ] #191: The owner reviews the look of both 3D models.
+
 ## Tagalog voice-over (#177, 2026-11-30)
 
 Automated: `supabase/tests/voice_language.test.sql`; Android `NarrationTest` and the Compose `VoiceLanguageCardTest` (English, and Filipino at twice the font size); web `narration.test.ts` and `web/tests/e2e/voice-language.spec.ts` (stand-in browser voices with and without Tagalog; nothing spoken aloud). Built on the owner's starting points, still open in #177: device voices rather than recorded clips, the option labelled "Tagalog", the choice kept on the account, and instructions read only on Listen. Positioning guidance is checked by unit tests of its timing rules; no automated test hears it during a real camera session. The hosted database needs `202611300002_voice_language.sql` before this reaches the live site.
