@@ -79,44 +79,34 @@ export function onFallBack(listener: () => void) {
 
 /** Frames slower than this, on average, mean the device cannot keep up (about 22 frames a second). */
 export const SLOW_FRAME_MS = 45
-/** Time let pass before judging, which covers loading and the first frames, and the time each judgement covers. */
-const WARM_UP_MS = 1500
-const SAMPLE_MS = 2000
+/** Frames measured before judging, after the first few that include loading. */
+const WARM_UP = 20
+const SAMPLE = 60
 /** A gap longer than this between two frames means drawing was interrupted. */
 const INTERRUPTED_MS = 400
 
 /** Watches the time between frames while the 3D guide moves, and says when it has fallen too far behind. */
 export function frameWatch() {
   let last: number | null = null
-  let warm = 0
+  let seen = 0
   let counted = 0
   let total = 0
-  let interrupted = false
-  const restart = () => { warm = 0; counted = 0; total = 0 }
   return {
-    /** Call once a frame while moving; true when the frames over a full sample were too slow on average. */
+    /** Call once a frame while moving; true when a full sample of frames was too slow on average. */
     tick(now: number) {
-      let gap = last === null ? null : now - last
+      const gap = last === null ? null : now - last
       last = now
-      if (gap === null) return false
-      if (gap > INTERRUPTED_MS) {
-        // One long gap is the tab coming back or the guide scrolling into view, not a slow frame. Long gaps in a row are a
-        // device that cannot keep up, and count, at the longest a frame is taken to be.
-        if (!interrupted) { interrupted = true; restart(); return false }
-        gap = INTERRUPTED_MS
-      } else {
-        interrupted = false
-      }
-      if (warm < WARM_UP_MS) { warm += gap; return false }
+      // A long gap is the tab coming back or the guide scrolling into view, not a slow frame.
+      if (gap !== null && gap > INTERRUPTED_MS) { seen = 0; counted = 0; total = 0; return false }
+      if (gap === null || ++seen <= WARM_UP) return false
       total += gap
-      counted += 1
-      if (total < SAMPLE_MS) return false
+      if (++counted < SAMPLE) return false
       const slow = total / counted > SLOW_FRAME_MS
       counted = 0
       total = 0
       return slow
     },
     /** A pause or a hidden tab is not slowness: start counting again. */
-    reset() { last = null; interrupted = false; restart() },
+    reset() { last = null; seen = 0; counted = 0; total = 0 },
   }
 }
