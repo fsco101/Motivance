@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /**
- * The 3D demonstration models (#191) on the guide review page, which shows every joint's guide in both models. 3D is forced on
+ * The 3D demonstration models (#191, #194) on the guide review page, which shows every joint's guide in both models. 3D is forced on
  * with the testing switch where the test browser's software graphics would otherwise choose the flat drawing.
  */
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
@@ -61,6 +61,14 @@ test('without WebGL the guide stays the flat drawing, even when 3D is asked for'
   await expect.poll(() => page.locator('[data-renderer="2d"]').count()).toBe(16)
   await expect(page.locator('[data-renderer] svg path').first()).toBeAttached()
   expect(errors).toEqual([])
+})
+
+test('when a model cannot be fetched, the guide stays the flat drawing', async ({ page }) => {
+  await force(page, '3d')
+  await page.route('**/models/guide-*.glb', (route) => route.abort())
+  await page.goto('/design/guides')
+  await expect.poll(() => page.locator('[data-renderer="2d"]').count()).toBe(16)
+  await expect(page.locator('[data-renderer="3d"]')).toHaveCount(0)
 })
 
 test('when the patient prefers reduced motion the 3D guide holds the target and has no pause button', async ({ page }) => {

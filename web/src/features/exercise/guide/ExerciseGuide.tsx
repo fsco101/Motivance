@@ -14,9 +14,9 @@ const REPETITION_MS = 4200
 const STILL_AT = 0.5
 
 type Guide3d = typeof import('./guide3d')
-/** three.js and the 3D body load once, the first time a guide asks for them, and not at all where 3D is off. */
+/** three.js loads once, the first time a guide asks for it, and not at all where 3D is off. */
 let loading: Promise<Guide3d> | null = null
-const load3d = () => (loading ??= import('./guide3d').then((module) => { module.prepareGuide3d(); return module }))
+const load3d = () => (loading ??= import('./guide3d'))
 
 function useSize() {
   const box = useRef<HTMLDivElement>(null)
@@ -47,18 +47,21 @@ function useOnScreen(box: RefObject<HTMLDivElement | null>) {
   return visible
 }
 
-/** 3D where the device can draw it smoothly; the flat drawing while it loads, where it cannot, or once it falls behind. */
-function useRenderer() {
+/**
+ * 3D where the device can draw it smoothly, once the chosen model has arrived; the flat drawing while it loads, where 3D cannot
+ * run, or once it falls behind. A model that cannot be fetched also leaves the flat drawing.
+ */
+function useRenderer(figure: GuideFigure) {
   const [renderer, setRenderer] = useState<GuideRenderer>(guideRenderer)
-  const [module, setModule] = useState<Guide3d | null>(null)
+  const [ready, setReady] = useState<{ module: Guide3d; figure: GuideFigure } | null>(null)
   useEffect(() => onFallBack(() => setRenderer('2d')), [])
   useEffect(() => {
     if (renderer !== '3d') return
     let cancelled = false
-    load3d().then((loaded) => { if (!cancelled) setModule(loaded) }, () => fallBackTo2d())
+    load3d().then(async (module) => { await module.prepareGuide3d(figure); if (!cancelled) setReady({ module, figure }) }).catch(() => fallBackTo2d())
     return () => { cancelled = true }
-  }, [renderer])
-  return renderer === '3d' ? module : null
+  }, [renderer, figure])
+  return renderer === '3d' && ready?.figure === figure ? ready.module : null
 }
 
 function Shape({ shape }: { shape: GuideShape }) {
@@ -93,7 +96,7 @@ export function ExerciseGuide({ motion, name, figure = 'male', dark = false, cla
   const moving = playing && !reduced
   const { box, width, height } = useSize()
   const onScreen = useOnScreen(box)
-  const three = useRenderer()
+  const three = useRenderer(figure)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [watch] = useState(frameWatch)
   useAnimationFrame((now) => {

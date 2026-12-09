@@ -40,6 +40,10 @@ describe('watching frames', () => {
     expect(run(SLOW_FRAME_MS + 15, 30)).toBe(false)
   })
 
+  it('counts frames that are all very slow, rather than taking each for an interruption', () => {
+    expect(run(900, 200)).toBe(true)
+  })
+
   it('does not count a pause, a hidden tab or a scroll back into view as slowness', () => {
     const watch = frameWatch()
     let now = 0
