@@ -23,6 +23,17 @@
     "notificationsUnread_other": "Mga abiso, {{shown}} hindi pa nababasa",
     "moveSession": "Ilipat ang session"
   },
+  "moti": {
+    "ask": "Magtanong kay Moti", "about": "Tulong sa paggamit ng Motivance", "conversation": "Usapan kay Moti", "youAsked": "Tanong mo:",
+    "hello": "Kumusta, ako si Moti. Maituturo ko kung nasaan ang mga bagay sa Motivance at kung paano gawin ang mga ito.",
+    "greeting": "Kumusta! Ano ang gusto mong gawin?", "thanks": "Walang anuman. Magtanong pa tungkol sa paggamit ng Motivance.",
+    "none": "Wala akong sagot diyan. Paggamit lang ng Motivance ang alam ko. Baka makatulong ang isa sa mga ito, o sumubok ng ibang salita.",
+    "healthPatient": "Hindi ako makapagbibigay ng payong medikal. Kung apurahan, gaya ng pananakit ng dibdib, hirap sa paghinga o pagkahimatay, tumawag agad sa lokal na emergency number o pumunta sa pinakamalapit na ospital. Kung hindi, magpahinga muna at makipag-ugnayan sa iyong therapist.",
+    "healthStaff": "Hindi ako makapagbibigay ng payong medikal. Paggamit lang ng Motivance ang ipinapaliwanag ko.",
+    "suggested": "Maaari mong itanong", "question": "Ang tanong mo", "placeholder": "Itanong kung paano", "send": "Itanong", "open": "Buksan ang {{place}}",
+    "note": "Mula sa mga nakasulat na gabay ang mga sagot. Walang sine-save o ipinapadala sa mga itina-type mo.",
+    "notePatient": "Walang sine-save o ipinapadala sa mga itina-type mo rito. Para sa kalusugan, tanungin ang iyong therapist."
+  },
   "account": {
     "menu": "Account", "profile": "Profile", "signOut": "Mag-sign out",
     "open": { "admin": "Buksan ang workspace ng administrador", "therapist": "Buksan ang workspace ng therapist", "scheduler": "Buksan ang workspace ng pag-iiskedyul", "patient": "Buksan ang iyong workspace bilang pasyente" }

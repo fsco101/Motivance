@@ -1,12 +1,14 @@
 import { CalendarBlankIcon, CalendarCheckIcon, CalendarDotsIcon, CalendarPlusIcon, CaretDoubleLeftIcon, CaretDoubleRightIcon, CaretDownIcon, CaretRightIcon, ChartLineUpIcon, ChatCircleDotsIcon, ClockCounterClockwiseIcon, GaugeIcon, HouseIcon, LinkSimpleIcon, ListChecksIcon, PersonSimpleTaiChiIcon, SignOutIcon, SwapIcon, TrayIcon, UserCircleIcon, UsersThreeIcon, type Icon } from '@phosphor-icons/react'
 import { m as motion } from 'motion/react'
 import { DropdownMenu, Tooltip as RadixTooltip } from 'radix-ui'
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactElement, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation, useMatches } from 'react-router'
 import type { Workspace } from '@/auth/roles'
 import { Avatar, Tooltip } from '@/components/Display'
+import { MotiGuide } from '@/features/guide/MotiGuide'
 import { cn } from '@/lib/cn'
+import { useMedia, useTabletWindow } from '@/lib/useMedia'
 import { spring } from '@/motion/tokens'
 import { setLanguage, type Language } from '@/locales/i18n'
 import { ExerciseModeContext } from './exerciseMode'
@@ -50,19 +52,8 @@ const NAV: Record<Workspace, readonly NavItem[]> = {
 
 const SIDEBAR_KEY = 'motivance.sidebar'
 const readCollapsed = () => { try { return window.localStorage.getItem(SIDEBAR_KEY) === 'collapsed' } catch { return false } }
-/** True while the window matches `query`, following resizes. */
-function useMedia(query: string) {
-  const subscribe = useCallback((changed: () => void) => {
-    const list = window.matchMedia(query)
-    list.addEventListener('change', changed)
-    return () => list.removeEventListener('change', changed)
-  }, [query])
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => true)
-}
 /** True on a window wide enough for the sidebar's labels. Narrower windows fold it to icons by themselves. */
 const useWideWindow = () => useMedia('(min-width: 64rem)')
-/** True from tablet width up; below it, the header has room only for the page's title. */
-const useTabletWindow = () => useMedia('(min-width: 48rem)')
 
 /**
  * The sidebar keeps the goniometer's graduated edge, and a needle marks where you are. The person can fold it to icons with
@@ -144,11 +135,11 @@ function BottomBar({ workspace, base }: { workspace: Workspace; base: string }) 
   )
 }
 
-/** A quiet line under every workspace page. The patient's bottom bar covers the last strip of the window, so the footer clears it. */
+/** A quiet line under every workspace page. The patient's bottom bar and Moti's button cover the last strip of the window, so the footer clears both. */
 function Footer({ clearBottomBar }: { clearBottomBar: boolean }) {
   const { t } = useTranslation()
   return (
-    <footer aria-label={t('nav.footer')} className={cn('border-t border-line px-5 py-4 text-xs text-slate desk:px-7', clearBottomBar && 'max-tablet:pb-24')}>
+    <footer aria-label={t('nav.footer')} className={cn('border-t border-line px-5 py-4 text-xs text-slate desk:px-7', clearBottomBar && 'max-tablet:pb-36')}>
       <div className={cn(CONTENT_WIDTH, 'flex flex-col gap-1 tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-4')}>
         <p>© {new Date().getFullYear()} Motivance</p>
         <p>{t('nav.footerNote')}</p>
@@ -266,6 +257,8 @@ export function Shell({ workspace, base, account, onSwitch, onSignOut, bell, chi
               <Breadcrumbs />
               <div className="flex shrink-0 items-center gap-3">
                 <span className="hidden tablet:block"><LanguageSwitch /></span>
+                {/* Help for every role but the administrator (the owner's decision). A new workspace starts a new conversation. */}
+                {workspace !== 'admin' && <MotiGuide key={workspace} role={workspace} base={base} away={exercising} />}
                 {bell}
                 <AccountMenu account={account} current={workspace} profilePath={`${base}/profile`} onSwitch={onSwitch} onSignOut={onSignOut} />
               </div>

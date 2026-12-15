@@ -1596,4 +1596,22 @@
     <string name="demo_source_save_failed">Hindi ma-save ang pinili mo. Suriin ang iyong koneksyon.</string>
     <string name="demo_source_sound_on">Buksan ang tunog</string>
     <string name="demo_source_sound_off">Patayin ang tunog</string>
+    <!-- Moti's guide. The web has the same wording in its "moti" section; the answers are in assets/guide/guide.json. -->
+    <string name="moti_name">Moti</string>
+    <string name="moti_ask">Magtanong kay Moti</string>
+    <string name="moti_about">Tulong sa paggamit ng Motivance</string>
+    <string name="moti_hello">Kumusta, ako si Moti. Maituturo ko kung nasaan ang mga bagay sa Motivance at kung paano gawin ang mga ito.</string>
+    <string name="moti_greeting">Kumusta! Ano ang gusto mong gawin?</string>
+    <string name="moti_thanks">Walang anuman. Magtanong pa tungkol sa paggamit ng Motivance.</string>
+    <string name="moti_none">Wala akong sagot diyan. Paggamit lang ng Motivance ang alam ko. Baka makatulong ang isa sa mga ito, o sumubok ng ibang salita.</string>
+    <string name="moti_health_patient">Hindi ako makapagbibigay ng payong medikal. Kung apurahan, gaya ng pananakit ng dibdib, hirap sa paghinga o pagkahimatay, tumawag agad sa lokal na emergency number o pumunta sa pinakamalapit na ospital. Kung hindi, magpahinga muna at makipag-ugnayan sa iyong therapist.</string>
+    <string name="moti_health_staff">Hindi ako makapagbibigay ng payong medikal. Paggamit lang ng Motivance ang ipinapaliwanag ko.</string>
+    <string name="moti_suggested">Maaari mong itanong</string>
+    <string name="moti_question">Ang tanong mo</string>
+    <string name="moti_placeholder">Itanong kung paano</string>
+    <string name="moti_send">Itanong</string>
+    <string name="moti_note">Mula sa mga nakasulat na gabay ang mga sagot. Walang sine-save o ipinapadala sa mga itina-type mo.</string>
+    <string name="moti_note_patient">Walang sine-save o ipinapadala sa mga itina-type mo rito. Para sa kalusugan, tanungin ang iyong therapist.</string>
+    <string name="moti_open">Buksan ang %1$s</string>
+    <string name="moti_you_asked">Tanong mo: %1$s</string>
 </resources>

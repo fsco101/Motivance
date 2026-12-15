@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -64,6 +65,7 @@ import com.motivance.feature.admin.*
 import com.motivance.feature.chat.*
 import com.motivance.feature.auth.*
 import com.motivance.feature.booking.*
+import com.motivance.feature.guide.*
 import com.motivance.feature.notifications.*
 import com.motivance.feature.exercise.CameraPrototype
 import com.motivance.feature.exercise.BeforeYouStart
@@ -340,8 +342,16 @@ private const val NOTIFICATION_CHECK_MS=60_000L
         pulled=false
     }
     val refreshable=auth.session!=null && route in setOf("HOME","PATIENTS","EXERCISES","BOOKINGS","SCHEDULE","NOTIFICATIONS","PROGRESS","PATIENT_DETAIL","PROFILE")
+    // Moti's guide, for every role but the administrator (the owner's decision).
+    val motiGuide:GuideViewModel=viewModel()
+    LaunchedEffect(auth.session?.userId,actualRole) {motiGuide.configure(auth.session?.userId,actualRole)}
+    val motiShown=guideShown(route,actualRole,auth.session!=null)
+    val motiScroll=remember(route) {GuideScroll()}
+    var askingMoti by rememberSaveable {mutableStateOf(false)}
+    if(askingMoti && motiShown) GuideSheet(motiGuide,route,{askingMoti=false; route=it}) {askingMoti=false}
     Scaffold(
         containerColor=MaterialTheme.colorScheme.background,
+        floatingActionButton={GuideButton(motiShown && !motiScroll.away) {haptics.tick(); askingMoti=true}},
         topBar={BrandHeader(onProfile=if(auth.session!=null && route!="PROFILE") ({route="PROFILE"}) else null,
             onBack=if(route !in rootRoutes) ({goBack()}) else null,photoUrl=profileState.profile?.photoUrl,name=accountName,
             onNotifications=if(inboxOwner!=null && route!="NOTIFICATIONS") ({route="NOTIFICATIONS"}) else null,unread=notificationState.inbox.unread,
@@ -367,7 +377,7 @@ private const val NOTIFICATION_CHECK_MS=60_000L
         }}
     ) { padding ->
         PullToRefreshBox(isRefreshing=pulled && working,onRefresh={pulled=true; refreshWorkspace()},
-            modifier=Modifier.fillMaxSize().padding(padding),contentAlignment=Alignment.TopCenter) {
+            modifier=Modifier.fillMaxSize().padding(padding).nestedScroll(motiScroll),contentAlignment=Alignment.TopCenter) {
         AnimatedContent(targetState=route to selectedPatient,modifier=Modifier.fillMaxSize(),transitionSpec={
             val from=depth(initialState.first,therapistRole); val to=depth(targetState.first,therapistRole)
             when {
@@ -715,7 +725,8 @@ private const val NOTIFICATION_CHECK_MS=60_000L
                     SessionCards(overview.data)
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            // Room to scroll the last of the page clear of Moti's button.
+            Spacer(Modifier.height(if(guideShown(page,actualRole,auth.session!=null)) 72.dp else 8.dp))
         }
         }
         }

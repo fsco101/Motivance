@@ -23,6 +23,17 @@
     "notificationsUnread_other": "Notifications, {{shown}} unread",
     "moveSession": "Move session"
   },
+  "moti": {
+    "ask": "Ask Moti for help", "about": "Help with using Motivance", "conversation": "Conversation with Moti", "youAsked": "You asked:",
+    "hello": "Hi, I'm Moti. I can show you where things are in Motivance and how to do them.",
+    "greeting": "Hello! What would you like to do?", "thanks": "You're welcome. Ask me anything else about using Motivance.",
+    "none": "I don't have an answer for that. I only know how to use Motivance. One of these may help, or try other words.",
+    "healthPatient": "I can't give medical advice. If it is urgent, such as chest pain, trouble breathing or fainting, call your local emergency number or go to the nearest hospital now. Otherwise, rest for now and contact your therapist.",
+    "healthStaff": "I can't give medical advice. I only explain how to use Motivance.",
+    "suggested": "You can ask", "question": "Your question", "placeholder": "Ask how to do something", "send": "Ask", "open": "Open {{place}}",
+    "note": "Answers come from written guides. Nothing you type is saved or sent.",
+    "notePatient": "Nothing you type here is saved or sent. For health questions, ask your therapist."
+  },
   "account": {
     "menu": "Account", "profile": "Profile", "signOut": "Sign out",
     "open": { "admin": "Open the administrator workspace", "therapist": "Open the therapist workspace", "scheduler": "Open the scheduling workspace", "patient": "Open your patient workspace" }
