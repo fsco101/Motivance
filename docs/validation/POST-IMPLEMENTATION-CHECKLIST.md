@@ -460,6 +460,16 @@ Automated: `supabase/tests/stroke_presets.test.sql`; the shared assessment cases
 - [ ] Stroke presets: with a real camera, check both neck exercises on each side: whether the ear is found reliably side-on and facing, whether the facing upright neck really reads about 30°, and whether a slow repetition at the suggested targets counts once.
 - [ ] Stroke presets: a patient-facing check that the animated head bend and tilt are understood, and the owner decides whether the range arc drawn across the face should move.
 
+## Moti's guide (2026-12-16)
+
+Automated evidence: [MOTI-GUIDE.md](MOTI-GUIDE.md).
+
+- [ ] Moti's guide: a Filipino speaker reviews every Filipino answer, and the Filipino word lists.
+- [ ] Moti's guide: a therapist reviews the reply to health questions and the list of words that brings it up, in both languages.
+- [ ] Moti's guide: signed in on a phone, as a patient, a therapist and a Scheduler, the button covers nothing needed on any page, and every "Open" button lands on the right page.
+- [ ] Moti's guide: with TalkBack and with a phone's screen reader on the web, a question can be asked and the answer is read out.
+- [ ] Moti's guide: patients ask in their own words, and questions without a good answer are added to `shared/guide/questions.json`.
+
 ## Recording results
 
 For each check record tester/date, app commit/version, device/OS, setup, expected/actual result and de-identified evidence. Store reports in `docs/validation/`. Keep private camera/participant images out of the public repository. Open corrective issues for failures and update sprint JSON with executed evidence; do not mark a deferred physical check as passed by substituting a unit test.

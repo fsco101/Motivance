@@ -1601,4 +1601,22 @@
     <string name="demo_source_save_failed">Your choice could not be saved. Check your connection.</string>
     <string name="demo_source_sound_on">Sound on</string>
     <string name="demo_source_sound_off">Sound off</string>
+    <!-- Moti's guide. The web has the same wording in its "moti" section; the answers are in assets/guide/guide.json. -->
+    <string name="moti_name">Moti</string>
+    <string name="moti_ask">Ask Moti for help</string>
+    <string name="moti_about">Help with using Motivance</string>
+    <string name="moti_hello">Hi, I\'m Moti. I can show you where things are in Motivance and how to do them.</string>
+    <string name="moti_greeting">Hello! What would you like to do?</string>
+    <string name="moti_thanks">You\'re welcome. Ask me anything else about using Motivance.</string>
+    <string name="moti_none">I don\'t have an answer for that. I only know how to use Motivance. One of these may help, or try other words.</string>
+    <string name="moti_health_patient">I can\'t give medical advice. If it is urgent, such as chest pain, trouble breathing or fainting, call your local emergency number or go to the nearest hospital now. Otherwise, rest for now and contact your therapist.</string>
+    <string name="moti_health_staff">I can\'t give medical advice. I only explain how to use Motivance.</string>
+    <string name="moti_suggested">You can ask</string>
+    <string name="moti_question">Your question</string>
+    <string name="moti_placeholder">Ask how to do something</string>
+    <string name="moti_send">Ask</string>
+    <string name="moti_note">Answers come from written guides. Nothing you type is saved or sent.</string>
+    <string name="moti_note_patient">Nothing you type here is saved or sent. For health questions, ask your therapist.</string>
+    <string name="moti_open">Open %1$s</string>
+    <string name="moti_you_asked">You asked: %1$s</string>
 </resources>

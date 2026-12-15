@@ -1,0 +1,1299 @@
+{
+  "ignore": ["an", "the", "me", "my", "mine", "we", "our", "us", "you", "your", "he", "she", "they", "them", "their", "is", "are", "am", "was", "be", "been", "being", "do", "does", "did", "doing", "can", "could", "how", "what", "whats", "where", "wheres", "when", "why", "which", "who", "will", "would", "should", "to", "of", "in", "on", "at", "for", "from", "with", "and", "or", "but", "it", "its", "this", "that", "these", "those", "there", "here", "want", "wanna", "need", "like", "please", "help", "find", "see", "show", "get", "go", "use", "using", "have", "has", "had", "not", "no", "dont", "doesnt", "cant", "re", "ve", "ll", "im", "id", "know", "tell", "about", "let", "if", "as", "by", "so", "any", "some", "page", "button", "screen", "app", "system", "website", "motivance", "moti", "make", "way", "work", "works", "working", "thing", "things", "feature", "features", "possible", "able", "just", "really", "also", "again", "something", "turn", "ang", "ng", "sa", "na", "mga", "ko", "ako", "akong", "aking", "mo", "ka", "ikaw", "kang", "iyong", "iyo", "ay", "ito", "itong", "iyan", "iyon", "yung", "ung", "yan", "yun", "si", "ni", "kay", "kina", "paano", "paanong", "pano", "papaano", "saan", "san", "nasaan", "nasan", "ano", "anong", "kailan", "bakit", "sino", "sinong", "alin", "aling", "pwede", "puwede", "pwedeng", "maaari", "maaaring", "gusto", "gustong", "kailangan", "kailangang", "po", "ho", "ba", "lang", "nga", "naman", "din", "rin", "para", "makita", "makikita", "hanapin", "mahanap", "gamitin", "dito", "doon", "kung", "pag", "kapag", "may", "mayroon", "meron", "hindi", "di", "dapat", "tulong", "tulungan", "natin", "namin", "nila", "nito", "niya", "siya", "kami", "tayo", "nang", "pa", "pang", "mag"],
+  "health": ["pain", "pains", "painful", "hurt", "hurts", "hurting", "ache", "aches", "aching", "sore", "dizzy", "dizziness", "nausea", "swelling", "swollen", "swell", "numb", "numbness", "tingling", "bleeding", "blood", "fever", "cramp", "cramps", "weak", "weakness", "injury", "injured", "medicine", "medicines", "medication", "medications", "drug", "dose", "diagnosis", "diagnose", "cure", "symptom", "symptoms", "chest", "breathe", "breathing", "breath", "faint", "fainted", "fainting", "unconscious", "collapse", "collapsed", "emergency", "ambulance", "stroke", "heart", "fell", "fallen", "masakit", "sakit", "sumasakit", "nasaktan", "kirot", "makirot", "kumikirot", "hapdi", "nahihilo", "hilo", "namamaga", "maga", "manhid", "namamanhid", "dugo", "dumudugo", "lagnat", "pulikat", "nanghihina", "gamot", "sintomas", "dibdib", "hinga", "huminga", "makahinga", "hinimatay", "puso", "nahulog", "natumba", "nadapa"],
+  "greetings": ["hi", "hello", "hey", "hiya", "good", "morning", "afternoon", "evening", "kumusta", "kamusta", "musta", "magandang", "umaga", "hapon", "gabi"],
+  "thanks": ["thanks", "thank", "thankyou", "ok", "okay", "great", "nice", "salamat", "maraming", "ty", "sige"],
+  "places": {
+    "patient": [
+      {"id": "home", "en": "Home", "fil": "Home", "web": "", "android": "HOME"},
+      {"id": "exercises", "en": "Exercises", "fil": "Mga ehersisyo", "web": "exercises", "android": "EXERCISES"},
+      {"id": "camera", "en": "Camera check", "fil": "Pagsubok ng camera", "web": "camera-check", "android": "SETUP"},
+      {"id": "book", "en": "the booking page", "fil": "pahina ng booking", "web": "book", "android": "BOOK"},
+      {"id": "bookings", "en": "Bookings", "fil": "Mga booking", "web": "bookings", "android": "BOOKINGS"},
+      {"id": "schedule", "en": "My Schedule", "fil": "Iskedyul ko", "web": "schedule", "android": "SCHEDULE"},
+      {"id": "progress", "en": "Progress", "fil": "Pag-unlad", "web": "progress", "android": "PROGRESS"},
+      {"id": "messages", "en": "Messages", "fil": "Mga mensahe", "web": "messages", "android": "MESSAGES"},
+      {"id": "notifications", "en": "Notifications", "fil": "Mga abiso", "web": "notifications", "android": "NOTIFICATIONS"},
+      {"id": "profile", "en": "Profile", "fil": "Profile", "web": "profile", "android": "PROFILE"},
+      {"id": "phoneSessions", "en": "On-device sessions", "fil": "Mga session sa telepono", "web": null, "android": "LOCAL_HISTORY"}
+    ],
+    "therapist": [
+      {"id": "home", "en": "Home", "fil": "Home", "web": "", "android": "HOME"},
+      {"id": "schedule", "en": "My Schedule", "fil": "Iskedyul ko", "web": "schedule", "android": "SCHEDULE"},
+      {"id": "patients", "en": "Patients", "fil": "Mga pasyente", "web": "patients", "android": "PATIENTS"},
+      {"id": "exercises", "en": "Exercises", "fil": "Mga ehersisyo", "web": "exercises", "android": null},
+      {"id": "demos", "en": "Demonstration videos", "fil": "Mga video ng pagpapakita", "web": null, "android": "DEMO_VIDEOS"},
+      {"id": "progress", "en": "Progress", "fil": "Pag-unlad", "web": "progress", "android": "PROGRESS"},
+      {"id": "messages", "en": "Messages", "fil": "Mga mensahe", "web": "messages", "android": "MESSAGES"},
+      {"id": "notifications", "en": "Notifications", "fil": "Mga abiso", "web": "notifications", "android": "NOTIFICATIONS"},
+      {"id": "profile", "en": "Profile", "fil": "Profile", "web": "profile", "android": "PROFILE"}
+    ],
+    "scheduler": [
+      {"id": "home", "en": "Home", "fil": "Home", "web": "", "android": "HOME"},
+      {"id": "requests", "en": "Requests", "fil": "Mga kahilingan", "web": "requests", "android": null},
+      {"id": "schedule", "en": "Schedule", "fil": "Iskedyul", "web": "schedule", "android": null},
+      {"id": "calendar", "en": "Calendar", "fil": "Kalendaryo", "web": "calendar", "android": null},
+      {"id": "notifications", "en": "Notifications", "fil": "Mga abiso", "web": "notifications", "android": "NOTIFICATIONS"},
+      {"id": "profile", "en": "Profile", "fil": "Profile", "web": "profile", "android": "PROFILE"}
+    ]
+  },
+  "starters": {
+    "patient": ["patient.start", "patient.book", "patient.message", "patient.progress"],
+    "therapist": ["therapist.assign", "therapist.invite", "therapist.progress", "therapist.schedule"],
+    "scheduler": ["scheduler.confirm", "scheduler.weekly", "scheduler.closed", "scheduler.web", "account.notifications", "account.password"]
+  },
+  "topics": [
+    {
+      "id": "patient.start",
+      "roles": ["patient"],
+      "app": "web",
+      "place": "home",
+      "title": {"en": "How do I start an exercise?", "fil": "Paano ako magsisimula ng ehersisyo?"},
+      "steps": {
+        "en": [
+          "Open Home and choose “Start exercise” under “Today's exercise”.",
+          "Place your device so the camera sees your whole body, then choose “Open camera”. Answer the “Before you start” questions if they appear.",
+          "Wait until tracking is ready, then choose “Start measurement”.",
+          "When you are done, choose “Finish and save”."
+        ],
+        "fil": [
+          "Buksan ang Home at piliin ang “Simulan ang ehersisyo” sa ilalim ng “Ehersisyo para sa araw na ito”.",
+          "Ilagay ang device kung saan kita ng camera ang buong katawan mo, saka piliin ang “Buksan ang camera”. Sagutin ang “Bago ka magsimula” kung lumabas ito.",
+          "Hintaying maging handa ang tracking, saka piliin ang “Simulan ang pagsukat”.",
+          "Kapag tapos ka na, piliin ang “Tapusin at i-save”."
+        ]
+      },
+      "keywords": "begin do exercise workout session today measurement simulan umpisahan gawin mag-ehersisyo magehersisyo pagsukat ngayon"
+    },
+    {
+      "id": "patient.start",
+      "roles": ["patient"],
+      "app": "android",
+      "place": "home",
+      "title": {"en": "How do I start an exercise?", "fil": "Paano ako magsisimula ng ehersisyo?"},
+      "steps": {
+        "en": [
+          "Open Home and tap the Start button under “Today's exercise”.",
+          "Place your phone so the camera sees your whole body, then tap “Open live camera”. Answer the “Before you start” questions if they appear.",
+          "Tap “Show controls”, wait until tracking is ready, then tap “Start measurement”.",
+          "When you are done, tap “Finish and save”."
+        ],
+        "fil": [
+          "Buksan ang Home at i-tap ang button na Simulan sa ilalim ng “Ehersisyo para sa araw na ito”.",
+          "Ilagay ang telepono kung saan kita ng camera ang buong katawan mo, saka i-tap ang “Buksan ang live camera”. Sagutin ang “Bago ka magsimula” kung lumabas ito.",
+          "I-tap ang “Ipakita ang mga kontrol”, hintaying maging handa ang tracking, saka i-tap ang “Simulan ang pagsukat”.",
+          "Kapag tapos ka na, i-tap ang “Tapusin at i-save”."
+        ]
+      },
+      "keywords": "begin do exercise workout session today measurement simulan umpisahan gawin mag-ehersisyo magehersisyo pagsukat ngayon"
+    },
+    {
+      "id": "patient.exercises",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "exercises",
+      "title": {"en": "Where are my exercises?", "fil": "Nasaan ang mga ehersisyo ko?"},
+      "steps": {
+        "en": [
+          "Exercises lists what your therapist planned for today. One you finish leaves the list until its next exercise day.",
+          "If the list is empty, it may be a rest day, or your therapist has not assigned anything yet."
+        ],
+        "fil": [
+          "Nasa Mga ehersisyo ang plano ng therapist mo para sa araw na ito. Nawawala sa listahan ang natapos mo hanggang sa susunod nitong araw.",
+          "Kung walang laman, maaaring araw ng pahinga ngayon, o wala pang itinalaga ang therapist mo."
+        ]
+      },
+      "keywords": "exercise list plan program assigned empty missing rest day ehersisyo listahan plano itinalaga walang laman pahinga"
+    },
+    {
+      "id": "patient.camera",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "camera",
+      "title": {"en": "How do I check my camera position?", "fil": "Paano ko susubukan ang posisyon ng camera?"},
+      "steps": {
+        "en": [
+          "Put your device on something steady, at a comfortable height.",
+          "Use even lighting, and step back until your whole body is in view.",
+          "Open the camera check and choose “Open live camera”. Nothing from this check is saved."
+        ],
+        "fil": [
+          "Ilagay ang device sa matatag na lugar, sa komportableng taas.",
+          "Siguraduhing maliwanag, at umatras hanggang kita ang buong katawan mo.",
+          "Buksan ang pagsubok ng camera at piliin ang “Buksan ang live camera”. Walang sine-save mula sa pagsubok na ito."
+        ]
+      },
+      "keywords": "camera check setup position positioning tracking lost body view lighting place stand posisyon subukan ilaw nakikita pwesto kamera"
+    },
+    {
+      "id": "patient.counting",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "camera",
+      "title": {"en": "Why are my repetitions not counting?", "fil": "Bakit hindi nabibilang ang mga ulit ko?"},
+      "steps": {
+        "en": [
+          "Counting begins only after you choose “Start measurement”.",
+          "Move until you reach the target, hold it if asked, then return to the start. The repetition counts when you get back.",
+          "Move at a steady pace and keep your whole body in view. The camera check helps you set up."
+        ],
+        "fil": [
+          "Nagsisimula lang ang pagbibilang pagkatapos mong piliin ang “Simulan ang pagsukat”.",
+          "Gumalaw hanggang sa target, manatili roon kung hinihiling, saka bumalik sa simula. Nabibilang ang ulit pagbalik mo.",
+          "Gumalaw nang panatag at siguraduhing kita ang buong katawan mo. Makakatulong ang pagsubok ng camera."
+        ]
+      },
+      "keywords": "repetition repetitions reps rep count counted counting counter target hold bilang nabibilang binibilang ulit pag-ulit"
+    },
+    {
+      "id": "patient.record",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "exercises",
+      "title": {"en": "How do I record and upload a session video?", "fil": "Paano ako magre-record at mag-a-upload ng video ng session?"},
+      "steps": {
+        "en": [
+          "Turn on “Record this session” before you start measuring.",
+          "After you finish, choose “Upload video” to send a smaller copy to your therapist.",
+          "Your therapist can watch it for 15 days. You can stop sharing at any time."
+        ],
+        "fil": [
+          "I-on ang “I-record ang sesyong ito” bago simulan ang pagsukat.",
+          "Pagkatapos mo, piliin ang “I-upload ang video” para magpadala ng mas maliit na kopya sa therapist mo.",
+          "Mapapanood ito ng therapist mo sa loob ng 15 araw. Maaari mong itigil ang pagbabahagi anumang oras."
+        ]
+      },
+      "keywords": "record recording video upload share film therapist mag-record irecord i-upload ibahagi bidyo"
+    },
+    {
+      "id": "patient.book",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "book",
+      "title": {"en": "How do I book a session?", "fil": "Paano ako magbu-book ng session?"},
+      "steps": {
+        "en": [
+          "Open the booking page, choose a date, then a time.",
+          "Write the reason for your visit and choose “Request this time”.",
+          "A Scheduler confirms it and assigns your therapist. You get a notification.",
+          "If a time is full, you can choose “Join the waitlist”."
+        ],
+        "fil": [
+          "Buksan ang pahina ng booking, pumili ng petsa, saka ng oras.",
+          "Isulat ang dahilan ng pagbisita at piliin ang “Hilingin ang oras na ito”.",
+          "Kukumpirmahin ito ng Scheduler at magtatalaga ng therapist. Makakatanggap ka ng abiso.",
+          "Kung puno na ang oras, maaari mong piliin ang “Sumali sa waitlist”."
+        ]
+      },
+      "keywords": "book booking appointment visit center reserve request date time full waitlist mag-book magbook magpa-book bisita petsa oras puno"
+    },
+    {
+      "id": "patient.move",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "bookings",
+      "title": {"en": "How do I move my booking?", "fil": "Paano ko ililipat ang booking ko?"},
+      "steps": {
+        "en": [
+          "Open Bookings and find the session.",
+          "Choose “Move session”, pick a new date and time, then “Move to this time”. A Scheduler confirms the new time.",
+          "If “Move session” is not shown, it is too late to move it online. Contact the center."
+        ],
+        "fil": [
+          "Buksan ang Mga booking at hanapin ang session.",
+          "Piliin ang “Ilipat ang session”, pumili ng bagong petsa at oras, saka “Ilipat sa oras na ito”. Kukumpirmahin ng Scheduler ang bagong oras.",
+          "Kung walang “Ilipat ang session”, huli na para ilipat ito online. Makipag-ugnayan sa center."
+        ]
+      },
+      "keywords": "move reschedule change booking appointment another date time ilipat palitan baguhin petsa oras resched"
+    },
+    {
+      "id": "patient.cancel",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "bookings",
+      "title": {"en": "How do I cancel a booking?", "fil": "Paano ko kakanselahin ang booking?"},
+      "steps": {
+        "en": [
+          "Open Bookings and find the session.",
+          "Choose “Cancel booking” and confirm. Each booking shows how late you can cancel.",
+          "After that time, contact the center."
+        ],
+        "fil": [
+          "Buksan ang Mga booking at hanapin ang session.",
+          "Piliin ang “Kanselahin ang booking” at kumpirmahin. Nakasulat sa bawat booking kung hanggang kailan ito maaaring kanselahin.",
+          "Pagkalipas niyon, makipag-ugnayan sa center."
+        ]
+      },
+      "keywords": "cancel cancelled remove delete booking appointment kanselahin i-cancel icancel tanggalin"
+    },
+    {
+      "id": "patient.status",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "bookings",
+      "title": {"en": "Where are my bookings, and are they confirmed?", "fil": "Nasaan ang mga booking ko, at kumpirmado na ba?"},
+      "steps": {
+        "en": [
+          "Open Bookings. “Pending” means a Scheduler has not answered yet. “Confirmed” means it is set.",
+          "“Rejected” comes with the reason, so you can ask for another time."
+        ],
+        "fil": [
+          "Buksan ang Mga booking. Ang “Nakabinbin” ay hindi pa nasasagot ng Scheduler. Ang “Kumpirmado” ay tuloy na.",
+          "May kasamang dahilan ang “Tinanggihan”, para makahiling ka ng ibang oras."
+        ]
+      },
+      "keywords": "booking status confirmed pending rejected approved accepted waiting request kumpirmado nakabinbin tinanggihan naaprubahan estado"
+    },
+    {
+      "id": "patient.schedule",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "schedule",
+      "title": {"en": "When is my next session?", "fil": "Kailan ang susunod kong session?"},
+      "steps": {
+        "en": [
+          "“My Schedule” shows your confirmed sessions on a calendar.",
+          "Choose a date to see the time and your therapist. Home also shows your next session."
+        ],
+        "fil": [
+          "Nasa “Iskedyul ko” ang mga kumpirmadong session mo sa kalendaryo.",
+          "Pumili ng petsa para makita ang oras at ang therapist mo. Makikita rin sa Home ang susunod mong session."
+        ]
+      },
+      "keywords": "schedule next upcoming session calendar appointment iskedyul susunod kalendaryo"
+    },
+    {
+      "id": "patient.progress",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "progress",
+      "title": {"en": "Where can I see my progress?", "fil": "Saan ko makikita ang pag-unlad ko?"},
+      "steps": {
+        "en": [
+          "Progress shows your last four weeks, then your range of motion for each exercise.",
+          "Use the filters to choose an exercise, a side or dates."
+        ],
+        "fil": [
+          "Nasa Pag-unlad ang huling apat na linggo mo, saka ang range of motion sa bawat ehersisyo.",
+          "Gamitin ang mga filter para pumili ng ehersisyo, panig o petsa."
+        ]
+      },
+      "keywords": "progress result results history chart improvement range motion angle score pag-unlad resulta kasaysayan"
+    },
+    {
+      "id": "patient.connect",
+      "roles": ["patient"],
+      "app": "web",
+      "place": "profile",
+      "title": {"en": "How do I connect to my therapist?", "fil": "Paano ako kokonekta sa therapist ko?"},
+      "steps": {
+        "en": [
+          "Ask your therapist for an invitation code. It must be made for the email you sign in with.",
+          "Open Profile and find “Connect to your therapist”.",
+          "Enter the code and choose “Accept invitation”."
+        ],
+        "fil": [
+          "Humingi ng invitation code sa therapist mo. Dapat ginawa ito para sa email na ginagamit mo sa pag-sign in.",
+          "Buksan ang Profile at hanapin ang “Kumonekta sa iyong therapist”.",
+          "Ilagay ang code at piliin ang “Tanggapin ang invitation”."
+        ]
+      },
+      "keywords": "connect link invitation invite code join therapist kumonekta konekta imbitasyon"
+    },
+    {
+      "id": "patient.connect",
+      "roles": ["patient"],
+      "app": "android",
+      "place": "exercises",
+      "title": {"en": "How do I connect to my therapist?", "fil": "Paano ako kokonekta sa therapist ko?"},
+      "steps": {
+        "en": [
+          "Ask your therapist for an invitation code. It must be made for the email you sign in with.",
+          "Open Exercises and scroll to “Connect to your therapist”.",
+          "Enter the code and tap “Accept invitation”."
+        ],
+        "fil": [
+          "Humingi ng invitation code sa therapist mo. Dapat ginawa ito para sa email na ginagamit mo sa pag-sign in.",
+          "Buksan ang Mga ehersisyo at mag-scroll sa “Kumonekta sa iyong therapist”.",
+          "Ilagay ang code at i-tap ang “Tanggapin ang invitation”."
+        ]
+      },
+      "keywords": "connect link invitation invite code join therapist kumonekta konekta imbitasyon"
+    },
+    {
+      "id": "patient.message",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "messages",
+      "title": {"en": "How do I message my therapist?", "fil": "Paano ako magme-message sa therapist ko?"},
+      "steps": {
+        "en": [
+          "Open Messages. The first time, read the agreement and choose “Turn on messages”.",
+          "Choose your therapist, write your message and send it.",
+          "Messages are not read around the clock. For anything urgent, call your local emergency number."
+        ],
+        "fil": [
+          "Buksan ang Mga mensahe. Sa unang pagkakataon, basahin ang kasunduan at piliin ang “I-on ang mga mensahe”.",
+          "Piliin ang therapist mo, isulat ang mensahe at ipadala.",
+          "Hindi binabasa ang mga mensahe sa lahat ng oras. Kung apurahan, tumawag sa lokal na emergency number."
+        ]
+      },
+      "keywords": "message messages chat talk contact write ask therapist send mensahe magmessage mag-message makipag-usap kausapin sulatan ipadala"
+    },
+    {
+      "id": "patient.photos",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "messages",
+      "title": {"en": "How do I send a photo or video in chat?", "fil": "Paano ako magpapadala ng larawan o video sa chat?"},
+      "steps": {
+        "en": [
+          "Open Messages and choose your conversation.",
+          "Choose “Photo or video”. The first time, choose “Allow photos and videos” to agree.",
+          "They are removed from Motivance 15 days after you send them."
+        ],
+        "fil": [
+          "Buksan ang Mga mensahe at piliin ang usapan.",
+          "Piliin ang “Larawan o video”. Sa unang pagkakataon, piliin ang “Payagan ang mga larawan at video” para pumayag.",
+          "Inaalis ang mga ito sa Motivance 15 araw matapos mong ipadala."
+        ]
+      },
+      "keywords": "photo picture image video send attach chat message larawan litrato ipadala magpadala"
+    },
+    {
+      "id": "patient.share",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "progress",
+      "title": {"en": "How do I share my progress with my therapist?", "fil": "Paano ko ibabahagi ang pag-unlad ko sa therapist ko?"},
+      "steps": {
+        "en": [
+          "Your linked therapist can already see your saved results.",
+          "To point something out, open Progress and choose “Share in chat”. You can add a note."
+        ],
+        "fil": [
+          "Nakikita na ng therapist mo ang mga naka-save mong resulta.",
+          "Kung may gusto kang ituro, buksan ang Pag-unlad at piliin ang “Ibahagi sa chat”. Maaari kang magdagdag ng tala."
+        ]
+      },
+      "keywords": "share progress result send chat ibahagi pag-unlad resulta"
+    },
+    {
+      "id": "patient.voice",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "profile",
+      "title": {"en": "How do I change the voice or the demonstration model?", "fil": "Paano ko babaguhin ang boses o ang modelo sa pagpapakita?"},
+      "steps": {
+        "en": [
+          "Open Profile.",
+          "“Voice-over language” sets the language your exercises are spoken in.",
+          "“Demonstration model” sets who demonstrates the movement."
+        ],
+        "fil": [
+          "Buksan ang Profile.",
+          "Sa “Wika ng boses” pinipili ang wikang ginagamit sa pagsasalita ng mga ehersisyo.",
+          "Sa “Modelo sa pagpapakita” pinipili kung sino ang magpapakita ng galaw."
+        ]
+      },
+      "keywords": "voice sound speak spoken tagalog audio demonstration model figure male female boses tunog salita modelo babae lalaki"
+    },
+    {
+      "id": "patient.privacy",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "profile",
+      "title": {"en": "How do I get or delete my data?", "fil": "Paano ko makukuha o mapapabura ang data ko?"},
+      "steps": {
+        "en": [
+          "Open Profile and find “Privacy and consent”.",
+          "Choose “Request data export” or “Request data deletion”. An administrator reviews each request.",
+          "You can also choose “Withdraw movement-summary consent” to stop new sessions from being saved."
+        ],
+        "fil": [
+          "Buksan ang Profile at hanapin ang “Privacy at pahintulot”.",
+          "Piliin ang “Humiling ng data export” o “Humiling ng pagbura ng data”. Sinusuri ng administrator ang bawat kahilingan.",
+          "Maaari mo ring piliin ang “Bawiin ang pahintulot sa movement summaries” para hindi na mag-save ng bagong session."
+        ]
+      },
+      "keywords": "privacy data export delete deletion consent withdraw copy information burahin datos pahintulot bawiin kopya impormasyon"
+    },
+    {
+      "id": "patient.colleagues",
+      "roles": ["patient"],
+      "app": "both",
+      "place": "profile",
+      "title": {"en": "Who else can see my progress?", "fil": "Sino pa ang nakakakita ng pag-unlad ko?"},
+      "steps": {
+        "en": [
+          "Only your linked therapist, unless you choose otherwise.",
+          "In Profile, “Let my therapist's colleagues see my progress” is off until you turn it on. You can turn it off again at any time."
+        ],
+        "fil": [
+          "Ang therapist mo lang, maliban kung iba ang piliin mo.",
+          "Sa Profile, naka-off ang “Hayaang makita ng mga kasamahan ng therapist ko ang aking pag-unlad” hanggang i-on mo ito. Maaari mo itong i-off ulit anumang oras."
+        ]
+      },
+      "keywords": "else other colleagues sharing access permission kasamahan iba ibang nakakakita"
+    },
+    {
+      "id": "patient.saved",
+      "roles": ["patient"],
+      "app": "web",
+      "place": "progress",
+      "title": {"en": "Was my session saved?", "fil": "Na-save ba ang session ko?"},
+      "steps": {
+        "en": [
+          "Motivance says so on the page after you finish. Saved sessions appear in Progress.",
+          "If it was not saved, keep that page open, check your connection and choose “Try again”."
+        ],
+        "fil": [
+          "Sinasabi ito ng Motivance sa pahina pagkatapos mo. Lumalabas sa Pag-unlad ang mga na-save na session.",
+          "Kung hindi na-save, huwag isara ang pahinang iyon, suriin ang koneksyon at piliin ang “Subukan muli”."
+        ]
+      },
+      "keywords": "saved save sync upload offline connection internet failed session lost na-save nasave koneksyon nawala"
+    },
+    {
+      "id": "patient.saved",
+      "roles": ["patient"],
+      "app": "android",
+      "place": "profile",
+      "title": {"en": "Was my session saved?", "fil": "Na-save ba ang session ko?"},
+      "steps": {
+        "en": [
+          "Each session is saved on this phone first, then uploads when you are online.",
+          "Open Profile and find “Session synchronization” to see each upload. Tap “Sync now / retry failed uploads” to try again."
+        ],
+        "fil": [
+          "Sine-save muna ang bawat session sa teleponong ito, saka ina-upload kapag online ka.",
+          "Buksan ang Profile at hanapin ang “Pag-sync ng session” para makita ang bawat upload. I-tap ang “I-sync / ulitin ang nabigong uploads” para subukan ulit."
+        ]
+      },
+      "keywords": "saved save sync upload offline connection internet failed session lost na-save nasave koneksyon nawala"
+    },
+    {
+      "id": "patient.phone-sessions",
+      "roles": ["patient"],
+      "app": "android",
+      "place": "phoneSessions",
+      "title": {"en": "Where are the sessions on this phone?", "fil": "Nasaan ang mga session sa teleponong ito?"},
+      "steps": {
+        "en": [
+          "Open Profile and tap “On-device sessions”.",
+          "It lists the sessions done on this phone, with any video you recorded."
+        ],
+        "fil": [
+          "Buksan ang Profile at i-tap ang “Mga session sa telepono”.",
+          "Nakalista roon ang mga session na ginawa sa teleponong ito, kasama ang mga video na ni-record mo."
+        ]
+      },
+      "keywords": "on-device device phone local sessions past video watch telepono nakaraan panoorin"
+    },
+    {
+      "id": "patient.reminder",
+      "roles": ["patient"],
+      "app": "android",
+      "place": "profile",
+      "title": {"en": "How do I set a daily exercise reminder?", "fil": "Paano ako magtatakda ng araw-araw na paalala?"},
+      "steps": {
+        "en": [
+          "Open Profile and find “Notifications”.",
+          "Turn on “Daily practice reminder” and choose the time.",
+          "If notifications are blocked on this phone, tap “Allow notifications”."
+        ],
+        "fil": [
+          "Buksan ang Profile at hanapin ang “Mga abiso”.",
+          "I-on ang “Araw-araw na paalala sa ehersisyo” at piliin ang oras.",
+          "Kung naka-block ang mga abiso sa teleponong ito, i-tap ang “Payagan ang mga abiso”."
+        ]
+      },
+      "keywords": "reminder remind daily alarm practice time paalala ipaalala araw-araw alarma"
+    },
+    {
+      "id": "patient.reminder",
+      "roles": ["patient"],
+      "app": "web",
+      "place": "notifications",
+      "title": {"en": "How do I set a daily exercise reminder?", "fil": "Paano ako magtatakda ng araw-araw na paalala?"},
+      "steps": {
+        "en": [
+          "Reminders are set in the Motivance Android app, in Profile.",
+          "On the web, updates appear in Notifications, behind the bell."
+        ],
+        "fil": [
+          "Itinatakda ang mga paalala sa Motivance Android app, sa Profile.",
+          "Sa web, lumalabas ang mga update sa Mga abiso, sa may kampana."
+        ]
+      },
+      "keywords": "reminder remind daily alarm practice time paalala ipaalala araw-araw alarma"
+    },
+    {
+      "id": "therapist.invite",
+      "roles": ["therapist"],
+      "app": "web",
+      "place": "patients",
+      "title": {"en": "How do I invite a patient?", "fil": "Paano ako mag-iimbita ng pasyente?"},
+      "steps": {
+        "en": [
+          "Open Patients and choose “Invite patient”.",
+          "Enter the email the patient signed up with and choose “Create invitation”.",
+          "Give the patient the code. They enter it in their Profile, or in Exercises on Android."
+        ],
+        "fil": [
+          "Buksan ang Mga pasyente at piliin ang “Imbitahan ang pasyente”.",
+          "Ilagay ang email na ginamit ng pasyente sa pag-sign up at piliin ang “Gumawa ng imbitasyon”.",
+          "Ibigay ang code sa pasyente. Ilalagay nila ito sa kanilang Profile, o sa Mga ehersisyo sa Android."
+        ]
+      },
+      "keywords": "invite add new patient connect link code invitation imbitahan mag-imbita idagdag magdagdag bagong"
+    },
+    {
+      "id": "therapist.invite",
+      "roles": ["therapist"],
+      "app": "android",
+      "place": "patients",
+      "title": {"en": "How do I invite a patient?", "fil": "Paano ako mag-iimbita ng pasyente?"},
+      "steps": {
+        "en": [
+          "Open Patients and tap “Invite a patient”.",
+          "Enter the email the patient signed up with and tap “Create invitation”.",
+          "Tap “Copy code” and give it to the patient. It expires in seven days."
+        ],
+        "fil": [
+          "Buksan ang Mga pasyente at i-tap ang “Mag-imbita ng pasyente”.",
+          "Ilagay ang email na ginamit ng pasyente sa pag-sign up at i-tap ang “Gumawa ng invitation”.",
+          "I-tap ang “Kopyahin ang code” at ibigay ito sa pasyente. Mag-e-expire ito sa loob ng pitong araw."
+        ]
+      },
+      "keywords": "invite add new patient connect link code invitation imbitahan mag-imbita idagdag magdagdag bagong"
+    },
+    {
+      "id": "therapist.assign",
+      "roles": ["therapist"],
+      "app": "web",
+      "place": "patients",
+      "title": {"en": "How do I assign an exercise?", "fil": "Paano ako magtatalaga ng ehersisyo?"},
+      "steps": {
+        "en": [
+          "Open Patients and open the patient's record.",
+          "For every day, choose “Assign exercise”, or “Assign an exercise for every day” if nothing is assigned yet. For set dates, choose “Add exercise” in a schedule.",
+          "Choose the exercise, side and targets, then “Publish to patient”."
+        ],
+        "fil": [
+          "Buksan ang Mga pasyente at buksan ang record ng pasyente.",
+          "Para sa araw-araw, piliin ang “Magtalaga ng ehersisyo”, o “Magtakda ng ehersisyo para sa bawat araw” kung wala pang nakatalaga. Para sa mga takdang petsa, piliin ang “Magdagdag ng ehersisyo” sa isang iskedyul.",
+          "Piliin ang ehersisyo, panig at mga target, saka “Ilathala sa pasyente”."
+        ]
+      },
+      "keywords": "assign exercise prescribe prescription give target plan publish magtalaga italaga ibigay reseta"
+    },
+    {
+      "id": "therapist.assign",
+      "roles": ["therapist"],
+      "app": "android",
+      "place": "patients",
+      "title": {"en": "How do I assign an exercise?", "fil": "Paano ako magtatalaga ng ehersisyo?"},
+      "steps": {
+        "en": [
+          "Open Patients and tap the patient.",
+          "Tap “New schedule” to set dates, then “Add exercise”. For a patient with no plan yet, you can also tap “Assign an exercise for every day”.",
+          "Choose the exercise, side and targets, then tap “Publish prescription version”."
+        ],
+        "fil": [
+          "Buksan ang Mga pasyente at i-tap ang pasyente.",
+          "I-tap ang “Bagong iskedyul” para magtakda ng petsa, saka “Magdagdag ng ehersisyo”. Kung wala pang plano ang pasyente, maaari ring i-tap ang “Magtakda ng ehersisyo para sa bawat araw”.",
+          "Piliin ang ehersisyo, panig at mga target, saka i-tap ang “I-publish ang prescription version”."
+        ]
+      },
+      "keywords": "assign exercise prescribe prescription give target plan publish magtalaga italaga ibigay reseta"
+    },
+    {
+      "id": "therapist.edit-plan",
+      "roles": ["therapist"],
+      "app": "web",
+      "place": "patients",
+      "title": {"en": "How do I change a patient's targets?", "fil": "Paano ko babaguhin ang mga target ng pasyente?"},
+      "steps": {
+        "en": [
+          "Open Patients, open the patient's record and find the exercise.",
+          "Choose “Edit plan”, change the targets, then “Publish to patient”. Earlier sessions keep the targets they were recorded with."
+        ],
+        "fil": [
+          "Buksan ang Mga pasyente, buksan ang record ng pasyente at hanapin ang ehersisyo.",
+          "Piliin ang “I-edit ang plano”, baguhin ang mga target, saka “Ilathala sa pasyente”. Mananatili sa mga naunang session ang dati nilang target."
+        ]
+      },
+      "keywords": "edit change update plan target angle repetitions prescription version baguhin palitan i-edit plano"
+    },
+    {
+      "id": "therapist.edit-plan",
+      "roles": ["therapist"],
+      "app": "android",
+      "place": "patients",
+      "title": {"en": "How do I change a patient's targets?", "fil": "Paano ko babaguhin ang mga target ng pasyente?"},
+      "steps": {
+        "en": [
+          "Open Patients, tap the patient and find the exercise.",
+          "Tap “Edit as new version”, change the targets, then “Publish prescription version”. Earlier sessions keep the targets they were recorded with."
+        ],
+        "fil": [
+          "Buksan ang Mga pasyente, i-tap ang pasyente at hanapin ang ehersisyo.",
+          "I-tap ang “I-edit bilang bagong bersyon”, baguhin ang mga target, saka “I-publish ang prescription version”. Mananatili sa mga naunang session ang dati nilang target."
+        ]
+      },
+      "keywords": "edit change update plan target angle repetitions prescription version baguhin palitan i-edit plano"
+    },
+    {
+      "id": "therapist.dates",
+      "roles": ["therapist"],
+      "app": "both",
+      "place": "patients",
+      "title": {"en": "How do I set exercise dates and rest days?", "fil": "Paano ako magtatakda ng petsa at araw ng pahinga?"},
+      "steps": {
+        "en": [
+          "Open Patients and open the patient.",
+          "Under “Exercise schedules”, choose “New schedule”. Set the start date, end date and rest days, then “Save schedule”.",
+          "Choose “Add exercise” to put exercises in it."
+        ],
+        "fil": [
+          "Buksan ang Mga pasyente at buksan ang pasyente.",
+          "Sa “Mga iskedyul ng ehersisyo”, piliin ang “Bagong iskedyul”. Itakda ang simula, pagtatapos at mga araw ng pahinga, saka “I-save ang iskedyul”.",
+          "Piliin ang “Magdagdag ng ehersisyo” para maglagay ng mga ehersisyo rito."
+        ]
+      },
+      "keywords": "exercise schedule create new make dates rest days start end weekly missed gumawa bago iskedyul petsa pahinga simula pagtatapos"
+    },
+    {
+      "id": "therapist.custom",
+      "roles": ["therapist"],
+      "app": "web",
+      "place": "exercises",
+      "title": {"en": "How do I add my own exercise?", "fil": "Paano ako magdadagdag ng sarili kong ehersisyo?"},
+      "steps": {
+        "en": [
+          "Open Exercises and choose “Add custom exercise”.",
+          "Name it, choose the joint the camera measures, and write the instructions.",
+          "Choose “Save exercise”. Only you can assign it."
+        ],
+        "fil": [
+          "Buksan ang Mga ehersisyo at piliin ang “Magdagdag ng custom na ehersisyo”.",
+          "Pangalanan ito, piliin ang kasukasuang susukatin ng camera, at isulat ang mga tagubilin.",
+          "Piliin ang “I-save ang ehersisyo”. Ikaw lang ang makakapagtalaga nito."
+        ]
+      },
+      "keywords": "custom own new exercise create add joint sarili sariling bago gumawa magdagdag kasukasuan"
+    },
+    {
+      "id": "therapist.custom",
+      "roles": ["therapist"],
+      "app": "android",
+      "place": "patients",
+      "title": {"en": "How do I add my own exercise?", "fil": "Paano ako magdadagdag ng sarili kong ehersisyo?"},
+      "steps": {
+        "en": [
+          "Open Patients, tap a patient and start assigning an exercise.",
+          "In the first step, tap “Add custom exercise”. Name it, choose the joint the camera measures, and write the instructions.",
+          "Tap “Save exercise”. Only you can assign it."
+        ],
+        "fil": [
+          "Buksan ang Mga pasyente, i-tap ang pasyente at simulan ang pagtatalaga ng ehersisyo.",
+          "Sa unang hakbang, i-tap ang “Magdagdag ng custom na ehersisyo”. Pangalanan ito, piliin ang kasukasuang susukatin ng camera, at isulat ang mga tagubilin.",
+          "I-tap ang “I-save ang ehersisyo”. Ikaw lang ang makakapagtalaga nito."
+        ]
+      },
+      "keywords": "custom own new exercise create add joint sarili sariling bago gumawa magdagdag kasukasuan"
+    },
+    {
+      "id": "therapist.demo",
+      "roles": ["therapist"],
+      "app": "web",
+      "place": "exercises",
+      "title": {"en": "How do I add a demonstration video?", "fil": "Paano ako magdadagdag ng video ng pagpapakita?"},
+      "steps": {
+        "en": [
+          "Open Exercises and find the exercise.",
+          "Under “Demonstration video”, choose “Add video”, then your file. It can be up to two minutes long.",
+          "Only your patients with that exercise can watch it."
+        ],
+        "fil": [
+          "Buksan ang Mga ehersisyo at hanapin ang ehersisyo.",
+          "Sa “Video ng pagpapakita”, piliin ang “Magdagdag ng video”, saka ang file mo. Hanggang dalawang minuto ang haba nito.",
+          "Ang mga pasyente mo lang na may ganoong ehersisyo ang makakapanood."
+        ]
+      },
+      "keywords": "demonstration demo video upload show exercise replace pagpapakita magdagdag palitan"
+    },
+    {
+      "id": "therapist.demo",
+      "roles": ["therapist"],
+      "app": "android",
+      "place": "demos",
+      "title": {"en": "How do I add a demonstration video?", "fil": "Paano ako magdadagdag ng video ng pagpapakita?"},
+      "steps": {
+        "en": [
+          "Open “Demonstration videos” from Home.",
+          "Find the exercise, then tap “Choose a video” or “Record a video”. It can be up to two minutes long.",
+          "Only your patients with that exercise can watch it."
+        ],
+        "fil": [
+          "Buksan ang “Mga video ng pagpapakita” mula sa Home.",
+          "Hanapin ang ehersisyo, saka i-tap ang “Pumili ng video” o “Mag-record ng video”. Hanggang dalawang minuto ang haba nito.",
+          "Ang mga pasyente mo lang na may ganoong ehersisyo ang makakapanood."
+        ]
+      },
+      "keywords": "demonstration demo video upload show exercise replace pagpapakita magdagdag palitan"
+    },
+    {
+      "id": "therapist.progress",
+      "roles": ["therapist"],
+      "app": "both",
+      "place": "progress",
+      "title": {"en": "Where do I see a patient's progress?", "fil": "Saan ko makikita ang pag-unlad ng pasyente?"},
+      "steps": {
+        "en": [
+          "Open Progress and choose the patient.",
+          "You see the last four weeks, then the range of motion and each session. Filter by exercise, side or dates."
+        ],
+        "fil": [
+          "Buksan ang Pag-unlad at piliin ang pasyente.",
+          "Makikita mo ang huling apat na linggo, saka ang range of motion at bawat session. Magsala ayon sa ehersisyo, panig o petsa."
+        ]
+      },
+      "keywords": "progress result results history chart range motion sessions pag-unlad resulta kasaysayan"
+    },
+    {
+      "id": "therapist.videos",
+      "roles": ["therapist"],
+      "app": "both",
+      "place": "patients",
+      "title": {"en": "How do I watch a patient's session video?", "fil": "Paano ko mapapanood ang video ng session ng pasyente?"},
+      "steps": {
+        "en": [
+          "Open the patient's record. A shared video appears with its session, for 15 days.",
+          "If they have never shared one, choose “Ask to record” to send them a short message."
+        ],
+        "fil": [
+          "Buksan ang record ng pasyente. Lumalabas ang ibinahaging video kasama ng session nito, sa loob ng 15 araw.",
+          "Kung hindi pa sila nakapagbahagi, piliin ang “Hilinging mag-record” para padalhan sila ng maikling mensahe."
+        ]
+      },
+      "keywords": "watch video session recording ask record shared form panoorin mapanood hilingin ibinahagi"
+    },
+    {
+      "id": "therapist.message",
+      "roles": ["therapist"],
+      "app": "both",
+      "place": "messages",
+      "title": {"en": "How do I message a patient?", "fil": "Paano ako magme-message sa pasyente?"},
+      "steps": {
+        "en": [
+          "Open Messages and choose the patient, or choose “Message” in their record.",
+          "You can write once the patient has turned on messages."
+        ],
+        "fil": [
+          "Buksan ang Mga mensahe at piliin ang pasyente, o piliin ang “Mag-mensahe” sa kanilang record.",
+          "Makakasulat ka kapag na-on na ng pasyente ang mga mensahe."
+        ]
+      },
+      "keywords": "message messages chat talk contact write patient send mensahe magmessage mag-message kausapin sulatan ipadala"
+    },
+    {
+      "id": "therapist.send-exercise",
+      "roles": ["therapist"],
+      "app": "both",
+      "place": "patients",
+      "title": {"en": "How do I send an exercise in chat?", "fil": "Paano ako magpapadala ng ehersisyo sa chat?"},
+      "steps": {
+        "en": [
+          "Open the patient's record and find the exercise in their plan.",
+          "Choose “Send in chat”. On the web it is in the menu beside the exercise."
+        ],
+        "fil": [
+          "Buksan ang record ng pasyente at hanapin ang ehersisyo sa plano.",
+          "Piliin ang “Ipadala sa chat”. Sa web, nasa menu ito sa tabi ng ehersisyo."
+        ]
+      },
+      "keywords": "send share exercise chat card ipadala ibahagi ehersisyo"
+    },
+    {
+      "id": "therapist.schedule",
+      "roles": ["therapist"],
+      "app": "both",
+      "place": "schedule",
+      "title": {"en": "Which patients are booked with me?", "fil": "Sinong mga pasyente ang naka-book sa akin?"},
+      "steps": {
+        "en": [
+          "“My Schedule” shows your confirmed sessions on a calendar. Choose a date to see who is coming, by time.",
+          "A Scheduler assigns these sessions to you."
+        ],
+        "fil": [
+          "Nasa “Iskedyul ko” ang mga kumpirmadong session mo sa kalendaryo. Pumili ng petsa para makita kung sino ang darating, ayon sa oras.",
+          "Scheduler ang nagtatalaga ng mga session na ito sa iyo."
+        ]
+      },
+      "keywords": "schedule booked booking sessions today calendar appointments iskedyul naka-book kalendaryo ngayon"
+    },
+    {
+      "id": "therapist.attendance",
+      "roles": ["therapist"],
+      "app": "both",
+      "place": "schedule",
+      "title": {"en": "How do I mark attendance?", "fil": "Paano ko mamarkahan ang pagdalo?"},
+      "steps": {
+        "en": [
+          "Open “My Schedule” and choose the date.",
+          "Once the session has started, choose “Attended” or “No-show”."
+        ],
+        "fil": [
+          "Buksan ang “Iskedyul ko” at piliin ang petsa.",
+          "Kapag nagsimula na ang session, piliin ang “Dumalo” o “Hindi dumating”."
+        ]
+      },
+      "keywords": "attendance attended no-show noshow absent present mark pagdalo dumalo dumating markahan"
+    },
+    {
+      "id": "therapist.colleagues",
+      "roles": ["therapist"],
+      "app": "both",
+      "place": "patients",
+      "title": {"en": "How do I link with a colleague?", "fil": "Paano ako makikipag-ugnay sa kasamahan?"},
+      "steps": {
+        "en": [
+          "Open Patients and find “Colleagues”.",
+          "Choose “Invite a colleague” and enter their Motivance email.",
+          "Once they accept, each of you can follow the other's patients who chose to share, read-only."
+        ],
+        "fil": [
+          "Buksan ang Mga pasyente at hanapin ang “Mga kasamahan”.",
+          "Piliin ang “Mag-imbita ng kasamahan” at ilagay ang email nila sa Motivance.",
+          "Kapag tinanggap nila, masusundan ninyo ang mga pasyente ng isa't isa na pumayag magbahagi, pagtingin lang."
+        ]
+      },
+      "keywords": "colleague colleagues therapist link share leave cover kasamahan kapwa ugnayan"
+    },
+    {
+      "id": "therapist.details",
+      "roles": ["therapist"],
+      "app": "both",
+      "place": "patients",
+      "title": {"en": "Where are a patient's contact details?", "fil": "Nasaan ang detalye sa pakikipag-ugnayan ng pasyente?"},
+      "steps": {
+        "en": [
+          "Open Patients and open the patient. Their birthdate, contact number and address are in the record.",
+          "Patients keep these up to date in their own Profile."
+        ],
+        "fil": [
+          "Buksan ang Mga pasyente at buksan ang pasyente. Nasa record ang petsa ng kapanganakan, contact number at tirahan nila.",
+          "Ang mga pasyente ang nag-a-update nito sa sarili nilang Profile."
+        ]
+      },
+      "keywords": "patient details contact number phone address birthdate age record information detalye numero tirahan kapanganakan edad impormasyon"
+    },
+    {
+      "id": "therapist.revoke",
+      "roles": ["therapist"],
+      "app": "web",
+      "place": "patients",
+      "title": {"en": "How do I remove a patient?", "fil": "Paano ko aalisin ang isang pasyente?"},
+      "steps": {
+        "en": [
+          "Open Patients and open the menu on the patient's row.",
+          "Choose “Revoke access” and confirm. You lose access to their records, and your assignments for them end."
+        ],
+        "fil": [
+          "Buksan ang Mga pasyente at buksan ang menu sa hilera ng pasyente.",
+          "Piliin ang “Bawiin ang access” at kumpirmahin. Mawawalan ka ng access sa kanilang record, at matatapos ang mga itinalaga mo sa kanila."
+        ]
+      },
+      "keywords": "remove delete unlink revoke patient access end alisin tanggalin bawiin"
+    },
+    {
+      "id": "therapist.revoke",
+      "roles": ["therapist"],
+      "app": "android",
+      "place": "patients",
+      "title": {"en": "How do I remove a patient?", "fil": "Paano ko aalisin ang isang pasyente?"},
+      "steps": {
+        "en": [
+          "Open Patients and open the menu beside the patient.",
+          "Tap “Revoke patient access” and confirm. You lose access to their records, and your assignments for them end."
+        ],
+        "fil": [
+          "Buksan ang Mga pasyente at buksan ang menu sa tabi ng pasyente.",
+          "I-tap ang “Bawiin ang access sa pasyente” at kumpirmahin. Mawawalan ka ng access sa kanilang record, at matatapos ang mga itinalaga mo sa kanila."
+        ]
+      },
+      "keywords": "remove delete unlink revoke patient access end alisin tanggalin bawiin"
+    },
+    {
+      "id": "scheduler.confirm",
+      "roles": ["scheduler"],
+      "app": "web",
+      "place": "requests",
+      "title": {"en": "How do I confirm booking requests?", "fil": "Paano ko kukumpirmahin ang mga kahilingan sa booking?"},
+      "steps": {
+        "en": [
+          "Open Requests and choose the booking to see its details.",
+          "Choose “Confirm” and pick the therapist. The patient is notified."
+        ],
+        "fil": [
+          "Buksan ang Mga kahilingan at piliin ang booking para makita ang mga detalye.",
+          "Piliin ang “Kumpirmahin” at pumili ng therapist. Aabisuhan ang pasyente."
+        ]
+      },
+      "keywords": "confirm approve accept request booking pending kumpirmahin aprubahan tanggapin kahilingan"
+    },
+    {
+      "id": "scheduler.reject",
+      "roles": ["scheduler"],
+      "app": "web",
+      "place": "requests",
+      "title": {"en": "How do I reject requests?", "fil": "Paano ko tatanggihan ang mga kahilingan?"},
+      "steps": {
+        "en": [
+          "Open Requests. For one, open its details and choose “Reject”.",
+          "For several, tick them and choose “Reject selected”.",
+          "Give a reason. The patient sees it."
+        ],
+        "fil": [
+          "Buksan ang Mga kahilingan. Para sa isa, buksan ang mga detalye at piliin ang “Tanggihan”.",
+          "Para sa marami, lagyan ng tsek at piliin ang “Tanggihan ang mga napili”.",
+          "Magbigay ng dahilan. Makikita ito ng pasyente."
+        ]
+      },
+      "keywords": "reject decline refuse deny bulk several selected request tanggihan kahilingan dahilan"
+    },
+    {
+      "id": "scheduler.reschedule",
+      "roles": ["scheduler"],
+      "app": "web",
+      "place": "requests",
+      "title": {"en": "How do I reschedule or cancel a booking?", "fil": "Paano ko ire-reschedule o kakanselahin ang booking?"},
+      "steps": {
+        "en": [
+          "Open Requests and choose the booking.",
+          "Choose “Reschedule” for a new time, or “Cancel booking” to cancel a confirmed one."
+        ],
+        "fil": [
+          "Buksan ang Mga kahilingan at piliin ang booking.",
+          "Piliin ang “I-reschedule” para sa bagong oras, o “Kanselahin ang booking” para kanselahin ang kumpirmado na."
+        ]
+      },
+      "keywords": "reschedule move change cancel booking session time ilipat baguhin kanselahin oras"
+    },
+    {
+      "id": "scheduler.therapist",
+      "roles": ["scheduler"],
+      "app": "web",
+      "place": "requests",
+      "title": {"en": "How do I assign or change the therapist?", "fil": "Paano ako magtatalaga o magpapalit ng therapist?"},
+      "steps": {
+        "en": [
+          "Open Requests and choose the booking.",
+          "Choose “Assign therapist”, or “Change therapist” if it has one. Therapists who are busy or on leave are marked."
+        ],
+        "fil": [
+          "Buksan ang Mga kahilingan at piliin ang booking.",
+          "Piliin ang “Magtalaga ng therapist”, o “Palitan ang therapist” kung mayroon na. May marka ang mga therapist na abala o naka-leave."
+        ]
+      },
+      "keywords": "assign change therapist replace switch magtalaga palitan magpalit itakda"
+    },
+    {
+      "id": "scheduler.weekly",
+      "roles": ["scheduler"],
+      "app": "web",
+      "place": "schedule",
+      "title": {"en": "How do I book weekly sessions?", "fil": "Paano ako magbu-book ng lingguhang session?"},
+      "steps": {
+        "en": [
+          "Open Schedule and choose “Book weekly sessions”.",
+          "Choose the patient, therapist, first session and number of weeks, then “Check dates”.",
+          "Review every date before you book."
+        ],
+        "fil": [
+          "Buksan ang Iskedyul at piliin ang “Mag-book ng lingguhang session”.",
+          "Piliin ang pasyente, therapist, unang session at bilang ng linggo, saka “Suriin ang mga petsa”.",
+          "Suriin ang bawat petsa bago mag-book."
+        ]
+      },
+      "keywords": "weekly recurring repeat series book several weeks every lingguhan linggo-linggo paulit-ulit mag-book"
+    },
+    {
+      "id": "scheduler.export",
+      "roles": ["scheduler"],
+      "app": "web",
+      "place": "schedule",
+      "title": {"en": "How do I export the schedule?", "fil": "Paano ko i-e-export ang iskedyul?"},
+      "steps": {
+        "en": [
+          "Open Schedule and set the filters you want.",
+          "Choose “Export XLSX” or “Export PDF”. The file has everything that matches, not only this page."
+        ],
+        "fil": [
+          "Buksan ang Iskedyul at itakda ang mga filter na gusto mo.",
+          "Piliin ang “I-export ang XLSX” o “I-export ang PDF”. Kasama sa file ang lahat ng tumutugma, hindi lang ang pahinang ito."
+        ]
+      },
+      "keywords": "export download excel xlsx pdf spreadsheet print report file i-download ulat"
+    },
+    {
+      "id": "scheduler.attendance",
+      "roles": ["scheduler"],
+      "app": "web",
+      "place": "schedule",
+      "title": {"en": "How do I mark attendance?", "fil": "Paano ko mamarkahan ang pagdalo?"},
+      "steps": {
+        "en": [
+          "Open Schedule and find the session.",
+          "Once it has started, choose “Attended” or “No-show”."
+        ],
+        "fil": [
+          "Buksan ang Iskedyul at hanapin ang session.",
+          "Kapag nagsimula na ito, piliin ang “Dumalo” o “Hindi dumating”."
+        ]
+      },
+      "keywords": "attendance attended no-show noshow absent present mark pagdalo dumalo dumating markahan"
+    },
+    {
+      "id": "scheduler.hours",
+      "roles": ["scheduler"],
+      "app": "web",
+      "place": "calendar",
+      "title": {"en": "How do I change opening hours and booking rules?", "fil": "Paano ko babaguhin ang oras ng bukas at mga patakaran?"},
+      "steps": {
+        "en": [
+          "Open Calendar and choose “Hours and rules”.",
+          "Change the opening hours and choose “Save hours”.",
+          "Below them, set the session length, patients per time slot and notice, then “Save rules”."
+        ],
+        "fil": [
+          "Buksan ang Kalendaryo at piliin ang “Oras at patakaran”.",
+          "Baguhin ang oras ng bukas at piliin ang “I-save ang oras”.",
+          "Sa ibaba, itakda ang haba ng session, dami ng pasyente bawat oras at paunang abiso, saka “I-save ang mga patakaran”."
+        ]
+      },
+      "keywords": "opening hours open close rules capacity slot length limit notice location oras bukas sara patakaran kapasidad"
+    },
+    {
+      "id": "scheduler.closed",
+      "roles": ["scheduler"],
+      "app": "web",
+      "place": "calendar",
+      "title": {"en": "How do I add a holiday or closure?", "fil": "Paano ako magdadagdag ng holiday o pagsasara?"},
+      "steps": {
+        "en": [
+          "Open Calendar and choose “Holidays” or “Closures”.",
+          "Choose “Add holiday” or “Add closure” and set the dates.",
+          "If bookings fall in that time, you decide what happens to each before saving."
+        ],
+        "fil": [
+          "Buksan ang Kalendaryo at piliin ang “Mga holiday” o “Mga pagsasara”.",
+          "Piliin ang “Magdagdag ng holiday” o “Magdagdag ng pagsasara” at itakda ang mga petsa.",
+          "Kung may booking sa oras na iyon, ikaw ang magpapasya sa bawat isa bago i-save."
+        ]
+      },
+      "keywords": "holiday closure closed close center maintenance pista pagsasara sarado isara"
+    },
+    {
+      "id": "scheduler.leave",
+      "roles": ["scheduler"],
+      "app": "web",
+      "place": "calendar",
+      "title": {"en": "How do I add a therapist's time off?", "fil": "Paano ako magdadagdag ng leave ng therapist?"},
+      "steps": {
+        "en": [
+          "Open Calendar and choose “Therapist time off”.",
+          "Choose “Add time off”, then the therapist and the dates. They cannot be given a session while away."
+        ],
+        "fil": [
+          "Buksan ang Kalendaryo at piliin ang “Leave ng therapist”.",
+          "Piliin ang “Magdagdag ng leave”, saka ang therapist at mga petsa. Hindi sila mabibigyan ng session habang wala."
+        ]
+      },
+      "keywords": "time off leave vacation absence away sick therapist bakasyon wala liban"
+    },
+    {
+      "id": "scheduler.today",
+      "roles": ["scheduler"],
+      "app": "web",
+      "place": "home",
+      "title": {"en": "Where do I see what needs a decision today?", "fil": "Saan ko makikita ang kailangang pagpasyahan ngayon?"},
+      "steps": {
+        "en": [
+          "Home shows the pending requests, today's sessions and how full the week is.",
+          "“Utilization this week” is booked sessions as a share of the places available."
+        ],
+        "fil": [
+          "Nasa Home ang mga nakabinbing kahilingan, mga session ngayon at kung gaano kapuno ang linggo.",
+          "Ang “Paggamit ngayong linggo” ay bahagi ng mga bakanteng lugar na naka-book na."
+        ]
+      },
+      "keywords": "today decision pending waiting utilization full dashboard overview summary ngayon pagpasyahan nakabinbin buod"
+    },
+    {
+      "id": "scheduler.web",
+      "roles": ["scheduler"],
+      "app": "android",
+      "place": null,
+      "title": {"en": "Where do I manage bookings?", "fil": "Saan ko pamamahalaan ang mga booking?"},
+      "steps": {
+        "en": [
+          "Scheduling is done on the Motivance website. Sign in there on a computer to review requests, the schedule and the calendar.",
+          "This app keeps you up to date through Notifications."
+        ],
+        "fil": [
+          "Sa website ng Motivance ginagawa ang pag-iiskedyul. Mag-sign in doon sa computer para sa mga kahilingan, iskedyul at kalendaryo.",
+          "Sa app na ito, makakatanggap ka ng mga update sa Mga abiso."
+        ]
+      },
+      "keywords": "manage booking bookings confirm approve reject request requests schedule reschedule cancel calendar weekly export pdf excel attendance holiday closure hours rules leave therapist assign computer kumpirmahin tanggihan kahilingan iskedyul kalendaryo pagdalo"
+    },
+    {
+      "id": "account.profile",
+      "roles": ["patient", "therapist", "scheduler"],
+      "app": "both",
+      "place": "profile",
+      "title": {"en": "How do I change my name or photo?", "fil": "Paano ko babaguhin ang pangalan o larawan ko?"},
+      "steps": {
+        "en": [
+          "Open Profile and choose “Edit profile”. Change your details, then “Save profile”.",
+          "Under “Profile photo”, choose “Upload a photo”."
+        ],
+        "fil": [
+          "Buksan ang Profile at piliin ang “I-edit ang profile”. Baguhin ang mga detalye, saka “I-save ang profile”.",
+          "Sa “Larawan sa profile”, piliin ang “Mag-upload ng larawan”."
+        ]
+      },
+      "keywords": "profile name photo picture avatar username address contact number details account edit update change palitan baguhin pangalan larawan litrato detalye numero tirahan"
+    },
+    {
+      "id": "account.password",
+      "roles": ["patient", "therapist", "scheduler"],
+      "app": "both",
+      "place": "profile",
+      "title": {"en": "How do I change my password?", "fil": "Paano ko papalitan ang password ko?"},
+      "steps": {
+        "en": [
+          "Open Profile and find “Change password”.",
+          "Enter your current password, then the new one twice. Use at least 8 characters."
+        ],
+        "fil": [
+          "Buksan ang Profile at hanapin ang “Baguhin ang password”.",
+          "Ilagay ang kasalukuyang password, saka ang bago nang dalawang beses. Gumamit ng hindi bababa sa 8 karakter."
+        ]
+      },
+      "keywords": "password change security login sign-in palitan baguhin"
+    },
+    {
+      "id": "account.language",
+      "roles": ["patient", "therapist", "scheduler"],
+      "app": "web",
+      "place": "profile",
+      "title": {"en": "How do I change the language?", "fil": "Paano ko babaguhin ang wika?"},
+      "steps": {
+        "en": [
+          "On a computer, choose English or Filipino at the top of any page.",
+          "On a phone, open the account menu at the top right. “Language” is in it."
+        ],
+        "fil": [
+          "Sa computer, piliin ang English o Filipino sa itaas ng kahit anong pahina.",
+          "Sa telepono, buksan ang menu ng account sa kanang itaas. Nandoon ang “Wika”."
+        ]
+      },
+      "keywords": "language english filipino tagalog translate wika lengguwahe palitan ingles"
+    },
+    {
+      "id": "account.language",
+      "roles": ["patient", "therapist", "scheduler"],
+      "app": "android",
+      "place": "profile",
+      "title": {"en": "How do I change the language?", "fil": "Paano ko babaguhin ang wika?"},
+      "steps": {
+        "en": [
+          "Open Profile and find “Application language”.",
+          "Choose English or Filipino. It changes right away."
+        ],
+        "fil": [
+          "Buksan ang Profile at hanapin ang “Wika ng application”.",
+          "Piliin ang English o Filipino. Agad itong magbabago."
+        ]
+      },
+      "keywords": "language english filipino tagalog translate wika lengguwahe palitan ingles"
+    },
+    {
+      "id": "account.notifications",
+      "roles": ["patient", "therapist", "scheduler"],
+      "app": "both",
+      "place": "notifications",
+      "title": {"en": "Where are my notifications?", "fil": "Nasaan ang mga abiso ko?"},
+      "steps": {
+        "en": [
+          "Choose the bell at the top of the page. A number shows how many are unread.",
+          "“Mark all as read” clears the number."
+        ],
+        "fil": [
+          "Piliin ang kampana sa itaas ng pahina. Ipinapakita ng numero kung ilan ang hindi pa nababasa.",
+          "Inaalis ng “Markahang nabasa lahat” ang numero."
+        ]
+      },
+      "keywords": "notification notifications bell alert alerts updates unread abiso kampana nabasa"
+    },
+    {
+      "id": "account.sign-out",
+      "roles": ["patient", "therapist", "scheduler"],
+      "app": "web",
+      "place": "profile",
+      "title": {"en": "How do I sign out?", "fil": "Paano ako magsa-sign out?"},
+      "steps": {
+        "en": [
+          "Open the account menu at the top right and choose “Sign out”.",
+          "On a shared computer, always sign out when you finish."
+        ],
+        "fil": [
+          "Buksan ang menu ng account sa kanang itaas at piliin ang “Mag-sign out”.",
+          "Sa computer na ginagamit ng iba, laging mag-sign out kapag tapos ka na."
+        ]
+      },
+      "keywords": "sign out signout log logout exit leave mag-logout maglogout lumabas"
+    },
+    {
+      "id": "account.sign-out",
+      "roles": ["patient", "therapist", "scheduler"],
+      "app": "android",
+      "place": "profile",
+      "title": {"en": "How do I sign out?", "fil": "Paano ako magsa-sign out?"},
+      "steps": {
+        "en": [
+          "Open Profile, scroll to the account actions and tap “Sign out”."
+        ],
+        "fil": [
+          "Buksan ang Profile, mag-scroll sa mga aksyon sa account at i-tap ang “Mag-sign out”."
+        ]
+      },
+      "keywords": "sign out signout log logout exit leave mag-logout maglogout lumabas"
+    },
+    {
+      "id": "account.moti",
+      "roles": ["patient", "therapist", "scheduler"],
+      "app": "both",
+      "place": null,
+      "title": {"en": "What can you help me with?", "fil": "Ano ang maitutulong mo?"},
+      "steps": {
+        "en": [
+          "I answer questions about using Motivance, and open the right page for you.",
+          "My answers are written guides kept in the app. Your questions stay on this device and are not saved.",
+          "I cannot give medical advice."
+        ],
+        "fil": [
+          "Sinasagot ko ang mga tanong tungkol sa paggamit ng Motivance, at binubuksan ko ang tamang pahina para sa iyo.",
+          "Mga nakasulat na gabay sa app ang mga sagot ko. Nananatili sa device na ito ang mga tanong mo at hindi sine-save.",
+          "Hindi ako makapagbibigay ng payong medikal."
+        ]
+      },
+      "keywords": "chatbot robot bot assistant guide ai questions gabay katulong tanong maitutulong"
+    }
+  ]
+}
