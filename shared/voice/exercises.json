@@ -1,0 +1,42 @@
+[
+  {
+    "name": {
+      "en": "Elbow flexion",
+      "fil": "Pagbaluktot ng siko"
+    },
+    "instructions": {
+      "en": "Place the camera side-on on a stable support. Keep the selected shoulder, elbow, wrist and hip visible. Begin with a comfortable straight arm; bend and return within your assigned targets.",
+      "fil": "Ilagay ang camera sa gilid sa isang matatag na patungan. Panatilihing nakikita ang napiling balikat, siko, pulsuhan at balakang. Magsimula nang komportableng tuwid ang braso; ibaluktot at ibalik ito ayon sa itinakdang target."
+    }
+  },
+  {
+    "name": {
+      "en": "Shoulder abduction",
+      "fil": "Pag-angat ng braso sa gilid"
+    },
+    "instructions": {
+      "en": "Face the camera on a stable support. Keep your hip, shoulder and elbow visible. Begin with your arm by your side; raise and lower it within your assigned targets. Keep your torso upright.",
+      "fil": "Humarap sa camera na nasa matatag na patungan. Panatilihing nakikita ang balakang, balikat at siko. Magsimula nang nasa tagiliran ang braso; itaas at ibaba ito ayon sa itinakdang target. Panatilihing tuwid ang katawan."
+    }
+  },
+  {
+    "name": {
+      "en": "Seated chin to chest",
+      "fil": "Baba papunta sa dibdib, nakaupo"
+    },
+    "instructions": {
+      "en": "Sit tall on a sturdy chair with the camera beside you at shoulder height, and turn the side you are assigned toward it. Keep the side of your head, your shoulder and your hip in view. Slowly lower your chin toward your chest, hold, then lift your head back up. Move your head slowly and never force it. Stop if you feel pain or dizziness.",
+      "fil": "Umupo nang tuwid sa matibay na upuan, nasa tabi mo ang camera na kapantay ng balikat, at iharap dito ang panig na itinakda sa iyo. Panatilihing nakikita ang gilid ng iyong ulo, balikat at balakang. Dahan-dahang ibaba ang baba papunta sa dibdib, manatili, saka iangat muli ang ulo. Igalaw nang dahan-dahan ang ulo at huwag itong pilitin. Huminto kung makaramdam ng sakit o pagkahilo."
+    }
+  },
+  {
+    "name": {
+      "en": "Seated neck side tilt",
+      "fil": "Pagkiling ng ulo sa gilid, nakaupo"
+    },
+    "instructions": {
+      "en": "Sit tall on a sturdy chair facing the camera, with your head, shoulders and hips in view. The side you are assigned is the side of the neck that stretches: slowly tilt your head toward the other shoulder, hold, then bring it back upright. Keep your shoulders level and relaxed. Move your head slowly and never force it. Stop if you feel pain or dizziness.",
+      "fil": "Umupo nang tuwid sa matibay na upuan nang nakaharap sa camera, nakikita ang ulo, balikat at balakang. Ang panig na itinakda sa iyo ang panig ng leeg na mababanat: dahan-dahang ikiling ang ulo papunta sa kabilang balikat, manatili, saka ibalik nang tuwid. Panatilihing pantay at relaks ang mga balikat. Igalaw nang dahan-dahan ang ulo at huwag itong pilitin. Huminto kung makaramdam ng sakit o pagkahilo."
+    }
+  }
+]

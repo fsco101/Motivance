@@ -9,6 +9,7 @@ import { repetitionGuide } from '../assessment'
 import { useDuration } from '../camera/CameraStage'
 import type { SessionController, SessionState } from '../session/controller'
 import { ChimePlayer } from './chime'
+import { ClipSpeaker, WebClipOutput } from './clips'
 import { chooseVoice, CuePlayer, GuidanceGate, readSound, SOUND_KEYS, writeSound, type CueUtterance, type Speaker } from './cues'
 import { useBrowserVoices, useVoiceLanguage } from './useVoiceLanguage'
 import { wordsIn } from './words'
@@ -22,7 +23,18 @@ const FINISH_SHOWN_MS = 2900
 /** The finish never waits longer than this for a slow save before going on. */
 const SAVE_WAIT_MS = 6000
 
-export function browserSpeaker(): { speaker: Speaker | null; make: (text: string) => CueUtterance } {
+/** One for the whole app: browsers limit how many a page may open, and a clip heard once is ready for next time. */
+let output: WebClipOutput | null = null
+
+/** The recorded voice, with the browser's own behind it for text that has no recording; or the browser's alone without Web Audio. */
+export function voiceSpeaker(): { speaker: Speaker | null; make: (text: string) => CueUtterance } {
+  const device = browserSpeaker()
+  if (!WebClipOutput.supported) return device
+  output ??= new WebClipOutput()
+  return { speaker: new ClipSpeaker(output, device.speaker, device.make), make: (text) => ({ text, lang: '', voice: null, onend: null, onerror: null }) }
+}
+
+function browserSpeaker(): { speaker: Speaker | null; make: (text: string) => CueUtterance } {
   const synth = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined' ? window.speechSynthesis : null
   return {
     speaker: synth as unknown as Speaker | null,
@@ -41,18 +53,19 @@ export function useCoach(controller: SessionController, state: SessionState, exe
   const [finishSound, setFinishState] = useState(() => readSound(SOUND_KEYS.finish))
   // Browsers load their voices after the page, and can add or remove some later; a new language makes a new player.
   const voices = useBrowserVoices()
-  const player = useMemo(() => { const { speaker, make } = browserSpeaker(); return new CuePlayer(speaker, make, language, wordsIn) }, [language])
+  const player = useMemo(() => { const { speaker, make } = voiceSpeaker(); return new CuePlayer(speaker, make, language, wordsIn) }, [language])
   const [chime] = useState(() => new ChimePlayer())
-  const speaks = useMemo(() => voices.length > 0 && chooseVoice(language, voices) !== null, [language, voices])
+  const speaks = useMemo(() => WebClipOutput.supported || (voices.length > 0 && chooseVoice(language, voices) !== null), [language, voices])
   const [caption, setCaption] = useState<{ text: string; key: number } | null>(null)
   const settings = useRef({ voice, finishSound, exerciseName })
   useLayoutEffect(() => { settings.current = { voice, finishSound, exerciseName } })
 
   useEffect(() => { player.refresh() }, [player, voices])
+  useEffect(() => { if (voice) player.prepare(exerciseName) }, [player, voice, exerciseName])
   useEffect(() => () => player.stop(), [player])
   useEffect(() => () => chime.release(), [chime])
 
-  const show = useCallback((text: string) => { if (!player.speaks) setCaption({ text, key: Date.now() }) }, [player])
+  const show = useCallback((text: string) => { if (!player.heard) setCaption({ text, key: Date.now() }) }, [player])
   useEffect(() => {
     if (!caption) return
     const id = window.setTimeout(() => setCaption(null), RESULT_SHOWN_MS)

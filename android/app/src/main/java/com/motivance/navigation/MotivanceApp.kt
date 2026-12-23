@@ -834,7 +834,7 @@ internal fun parentRoute(route:String,signedIn:Boolean,therapist:Boolean=false)=
         val narrator=remember(language) {InstructionNarrator(context,language)}
         DisposableEffect(narrator) {onDispose {narrator.release()}}
         instructions.forReading(appLanguage).takeIf {it.isNotBlank()}?.let {shown ->
-            InstructionsCard(shown,narrator.ready,narrator.reading,{narrator.read(instructions)},narrator::stop)
+            InstructionsCard(shown,narrator.canRead(instructions),narrator.reading,{narrator.read(instructions)},narrator::stop)
         }
     }
     ClinicalCard {

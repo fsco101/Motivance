@@ -3,11 +3,13 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { publishPrescription } from '../../src/data/therapist'
 import { loadCatalogue } from '../../src/data/workspace'
+import { RECORDED_VOICE } from '../support/camera'
 import { createUser, link, removeUsers, signedIn, sql, type TestUser } from '../support/stack'
 
 /**
  * The voice-over language (#177) against the local backend: chosen in Profile and kept on the account, and the exercise's
- * instructions read aloud in it. The browser's voices are stood in for, with or without a Tagalog one; nothing is really spoken.
+ * instructions read aloud in it: by the recorded voice for a built-in exercise, and by the browser's for a therapist's own. The
+ * browser's voices are stood in for, with or without a Tagalog one; the recorded clips are really fetched, decoded and played.
  */
 test.describe.configure({ mode: 'serial' })
 
@@ -16,7 +18,7 @@ let patient: TestUser
 
 /** Records `lang:text` for each phrase and finishes it after a moment, with the voices given. */
 const voices = (list: { lang: string; name: string }[]) => `
-  window.__spoken = []
+  window.__spoken ??= []
   window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; this.lang = ''; this.voice = null; this.onend = null; this.onerror = null } }
   const queue = []
   const next = () => { const u = queue[0]; if (!u) return; setTimeout(() => { if (queue[0] !== u) return; queue.shift(); window.__spoken.push(u.lang + ':' + u.text); u.onend && u.onend(); next() }, 1500) }
@@ -32,6 +34,7 @@ const spoken = (page: Page) => page.evaluate(() => (window as unknown as { __spo
 
 async function signIn(browser: Browser, list: { lang: string; name: string }[]) {
   const page = await (await browser.newContext()).newPage()
+  await page.addInitScript(RECORDED_VOICE)
   await page.addInitScript(voices(list))
   await page.goto('/sign-in')
   await page.getByLabel('Email').fill(patient.email)
@@ -67,7 +70,7 @@ test('until chosen the voice follows the app; Listen reads the instructions in E
   await openExercise(page)
   await page.getByRole('button', { name: 'Listen' }).click()
   await expect(page.getByRole('button', { name: 'Stop' })).toHaveAttribute('aria-pressed', 'true')
-  await expect.poll(() => spoken(page)).toContain('start en-US')
+  await expect.poll(async () => (await spoken(page))[0]).toMatch(/^Place the camera side-on on a stable support\. .*assigned targets\.$/)
   await page.getByRole('button', { name: 'Stop' }).click()
   await expect(page.getByRole('button', { name: 'Listen' })).toHaveAttribute('aria-pressed', 'false')
   await page.context().close()
@@ -85,17 +88,27 @@ test('choosing Tagalog keeps it on the account, and the English page reads the i
   expect(results.violations.map((v) => v.id)).toEqual([])
   await openExercise(page)
   await page.getByRole('button', { name: 'Listen' }).click()
-  // The catalogue's Tagalog instructions, spoken by the Tagalog voice, and the button returns once they finish.
-  await expect.poll(async () => (await spoken(page)).find((line) => line.startsWith('fil-PH:')) ?? '', { timeout: 10_000 }).toMatch(/^fil-PH:\S/)
-  await expect(page.getByRole('button', { name: 'Listen' })).toBeVisible()
+  // The catalogue's Tagalog instructions, from the recordings, and the button returns once they finish.
+  await expect.poll(async () => (await spoken(page))[0]).toMatch(/^Ilagay ang camera sa gilid sa isang matatag na patungan\. .*itinakdang target\.$/)
+  await expect(page.getByRole('button', { name: 'Listen' })).toBeVisible({ timeout: 45_000 })
+  expect(await spoken(page)).toHaveLength(1)
   await page.context().close()
 })
 
-test('with Tagalog chosen and no Tagalog voice, settings say so and the instructions are read in English', async ({ browser }) => {
+test('with Tagalog chosen and no Tagalog voice, built-in exercises are still read in Tagalog, and settings say what is not', async ({ browser }) => {
   const page = await signIn(browser, [{ lang: 'en-US', name: 'English' }])
   await page.goto('/patient/profile')
   await expect(page.getByRole('group', { name: 'Voice-over language' }).getByRole('radio', { name: 'Tagalog' })).toBeChecked()
-  await expect(page.getByText(/This browser has no Tagalog voice, so the voice-over is spoken in English/)).toBeVisible()
+  await expect(page.getByText(/This browser has no Tagalog voice\. App phrases and built-in exercises are still spoken in Tagalog/)).toBeVisible()
+  await openExercise(page)
+  await page.getByRole('button', { name: 'Listen' }).click()
+  await expect.poll(async () => (await spoken(page))[0]).toMatch(/^Ilagay ang camera/)
+  await page.context().close()
+})
+
+test('when the recordings cannot be loaded, the browser reads the instructions, in English without a Tagalog voice', async ({ browser }) => {
+  const page = await signIn(browser, [{ lang: 'en-US', name: 'English' }])
+  await page.route('**/voice/*.mp3', (route) => route.abort())
   await openExercise(page)
   await page.getByRole('button', { name: 'Listen' }).click()
   await expect.poll(() => spoken(page)).toContain('start en-US')

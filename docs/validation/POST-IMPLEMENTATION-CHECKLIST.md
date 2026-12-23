@@ -434,6 +434,19 @@ Automated: `supabase/tests/voice_language.test.sql`; Android `NarrationTest` and
 - [ ] #177: A native Tagalog speaker reviews every spoken line (cues, guidance messages, and the catalogue's Filipino instructions) as heard from the device voices, and the owner decides whether recorded clips are needed.
 - [ ] #177: A therapist judges whether spoken guidance helps or distracts during a real session, and whether the 1.5 s and 10 s timings suit patients.
 
+## Recorded voice-over (2026-12-23)
+
+Fixed lines and the built-in exercises are now recorded, with Kokoro in English and VoxCPM2 in Tagalog ([VOICE-OVER.md](../operations/VOICE-OVER.md)), so the #177 checks above about device voices apply only to therapists' own exercises. Every clip was transcribed by a speech recognizer and matched to its text. No person has listened to the full set.
+
+Automated: `scripts/check_voice.py` and `test_check_voice.py`; web `clips.test.ts`, and in Chromium `voice-language.spec.ts` and `exercise-session.spec.ts`, which fetch, decode and play the real clips; Android `VoiceClipsTest`, and `VoiceOverTest` on the emulator, which plays real clips to the end.
+
+- [ ] The owner listens to the clips in `web/public/voice` and confirms the English voice (Heart) and the Tagalog voice.
+- [ ] A native Tagalog speaker listens to every Tagalog clip for pronunciation, stress and naturalness, including the numbers and the English exercise names. Record again any that are wrong.
+- [ ] On a physical phone, run a both-sides session in each language. Confirm lines start promptly, never overlap or cut off, the countdown keeps time, media volume controls the voice, and camera FPS does not drop while it speaks. Repeat in airplane mode.
+- [ ] Do the same in Chrome, Edge, Firefox and Safari, including Safari on an iPhone, where sound needs a press first.
+- [ ] With a therapist's own exercise, confirm the change to the device's voice within a session is acceptable.
+- [ ] A therapist confirms the pace and tone suit patients.
+
 ## Therapist demonstration videos (#178, 2026-11-30)
 
 Automated: `supabase/tests/demo_videos.test.sql` (who can watch, limits, replace, remove, refusal); web `plan.test.ts` and `web/tests/e2e/demo-videos.spec.ts` (add, watch, a refusal, replace, remove, who sees it, Filipino; the browser's conversion stood in for), and a one-off check that the real Mediabunny conversion turns a 1920×1080 MP4 into 1280×720 with a still in Chromium; Android `DemoVideoTest`, the Compose `DemoVideosScreenTest` (Filipino at twice the font size) and `SessionVideoPrepareTest` (the real Transformer conversion at 720p on the emulator). Built on the owner's starting points, still open in #178: 2 minutes and 50 MB at 720p, kept on the phone only while uploading, no administrator or colleague access, and no mirroring. The patient's side, choosing the video or the animation, is #180. The hosted database needs `202611300003_demo_videos.sql`.
