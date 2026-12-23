@@ -1,3 +1,4 @@
+import voice from '../../src/features/exercise/coach/voice.json' with { type: 'json' }
 import type { Page } from '@playwright/test'
 
 /**
@@ -27,9 +28,47 @@ export async function preparePoseTracking() { return host }
 export async function releasePoseTracking() { return [] }
 `
 
-/** A browser voice that records what it is asked to say and finishes each phrase after a moment, one at a time. */
+const pieces = Object.fromEntries(Object.values(voice).flatMap((texts) => Object.entries(texts).map(([text, file]) => [file, text])))
+
+/**
+ * Writes down each line the recorded voice plays, in `__spoken`, as its real clips start. The clips are fetched, decoded and
+ * played as they are for a patient. A clip is known again by its bytes, since decoding hides where it came from.
+ */
+export const RECORDED_VOICE = `(() => {
+  const pieces = ${JSON.stringify(pieces)}
+  const files = new Map(), texts = new WeakMap()
+  const mark = (data) => { let sum = data.byteLength; for (const byte of new Uint8Array(data)) sum = (sum * 31 + byte) >>> 0; return sum }
+  window.__spoken ??= []
+  const fetched = window.fetch.bind(window)
+  window.fetch = async (...args) => {
+    const answer = await fetched(...args)
+    const file = String(args[0]).match(/\\/voice\\/([^/]+\\.mp3)$/)?.[1]
+    if (file) files.set(mark(await answer.clone().arrayBuffer()), file)
+    return answer
+  }
+  const decode = AudioContext.prototype.decodeAudioData
+  AudioContext.prototype.decodeAudioData = async function (data) {
+    const file = files.get(mark(data))
+    const buffer = await decode.call(this, data)
+    if (file) texts.set(buffer, pieces[file])
+    return buffer
+  }
+  let line = null
+  const start = AudioBufferSourceNode.prototype.start
+  AudioBufferSourceNode.prototype.start = function (...args) {
+    const text = texts.get(this.buffer)
+    if (text) {
+      // The pieces of one line are started together.
+      if (!line) { line = []; queueMicrotask(() => { window.__spoken.push(line.join(' ')); line = null }) }
+      line.push(text)
+    }
+    return start.apply(this, args)
+  }
+})()`
+
+/** A browser voice, for the lines that have no recording, that writes down what it is asked to say and finishes it after a moment. */
 export const FAKE_VOICE = `
-  window.__spoken = []
+  window.__spoken ??= []
   window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; this.lang = ''; this.voice = null; this.onend = null; this.onerror = null } }
   const queue = []
   const next = () => { const u = queue[0]; if (!u) return; setTimeout(() => { if (queue[0] !== u) return; queue.shift(); window.__spoken.push(u.text); u.onend && u.onend(); next() }, 300) }
@@ -43,5 +82,6 @@ export const FAKE_VOICE = `
 /** Serves the scripted body in place of MediaPipe and installs the fake voice, before the app loads. */
 export async function fakeBodyAndVoice(page: Page) {
   await page.route('**/src/features/exercise/pose/hosts.ts*', (route) => route.fulfill({ contentType: 'text/javascript', body: SCRIPTED_HOST }))
+  await page.addInitScript(RECORDED_VOICE)
   await page.addInitScript(FAKE_VOICE)
 }

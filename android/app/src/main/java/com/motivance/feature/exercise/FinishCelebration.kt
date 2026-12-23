@@ -6,7 +6,6 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.provider.Settings
-import android.speech.tts.TextToSpeech
 import androidx.core.content.edit
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -88,26 +87,20 @@ class FinishSoundSetting(context:Context) {
 }
 
 /**
- * Plays the tune and speaks the line, at media volume like the spoken cues. Made when the camera opens, so the speech engine is ready
- * by the time the patient finishes. A phone with no usable voice still gets the tune.
+ * Plays the tune and speaks the line, at media volume like the spoken cues and with the same [voice], so the line never talks over
+ * the last result.
  */
-internal class FinishPlayer(context:Context,appLanguage:String) {
+internal class FinishPlayer(context:Context,private val language:String,private val voice:VoiceOver) {
     private val app=context.applicationContext
-    private var speech:TextToSpeech?=null
-    private var lines:FinishLines?=null
+    private val lines=linesIn(language)
+    private val english=if(language=="en") lines else linesIn("en")
     private var track:AudioTrack?=null
     private var released=false
 
-    init {
-        speech=TextToSpeech(app) {status ->
-            val engine=speech
-            if(released || status!=TextToSpeech.SUCCESS || engine==null) return@TextToSpeech
-            val choice=CueVoice.choose(appLanguage) {engine.isLanguageAvailable(it)>=TextToSpeech.LANG_AVAILABLE} ?: return@TextToSpeech
-            if(engine.setLanguage(choice.voice)<TextToSpeech.LANG_AVAILABLE) return@TextToSpeech
-            val config=Configuration(app.resources.configuration).apply {setLocale(Locale.forLanguageTag(choice.text))}
-            val words=app.createConfigurationContext(config).resources
-            lines=FinishLines(words.getString(R.string.cue_finish_target),words.getString(R.string.cue_finish_short),words.getString(R.string.cue_finish_day_done))
-        }
+    private fun linesIn(language:String):FinishLines {
+        val config=Configuration(app.resources.configuration).apply {setLocale(Locale.forLanguageTag(language))}
+        val words=app.createConfigurationContext(config).resources
+        return FinishLines(words.getString(R.string.cue_finish_target),words.getString(R.string.cue_finish_short),words.getString(R.string.cue_finish_day_done))
     }
 
     fun chime() {
@@ -124,13 +117,11 @@ internal class FinishPlayer(context:Context,appLanguage:String) {
     }
 
     fun say(completed:Int,target:Int,lastOfDay:Boolean) {
-        val words=lines ?: return
-        speech?.speak(words.lineFor(completed,target,lastOfDay),TextToSpeech.QUEUE_FLUSH,null,"finish")
+        voice.say(SpokenLine(lines.lineFor(completed,target,lastOfDay),language,english.lineFor(completed,target,lastOfDay)),true)
     }
 
     fun release() {
         released=true
-        speech?.stop(); speech?.shutdown(); speech=null
         track?.release(); track=null
     }
 }

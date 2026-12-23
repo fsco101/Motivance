@@ -3,10 +3,7 @@ package com.motivance.feature.exercise
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.os.Handler
-import android.os.Looper
 import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -63,41 +60,21 @@ data class ExerciseInstructions(val english:String,val tagalog:String) {
     }
 }
 
-/** Reads instructions aloud with the phone's voice in the voice-over language, or English when the phone has no Tagalog voice. */
-internal class InstructionNarrator(context:Context,language:String) {
-    private val main=Handler(Looper.getMainLooper())
-    private var speech:TextToSpeech?=null
-    private var choice:CueVoice.Choice?=null
-    private var released=false
-    /** Whether the phone has a voice to read with. */
-    var ready by mutableStateOf(false); private set
+/** Reads instructions aloud in the voice-over language: recorded for the built-in exercises, else with the phone's voice ([VoiceOver]). */
+internal class InstructionNarrator(context:Context,private val language:String) {
+    private val voice=VoiceOver(context)
     var reading by mutableStateOf(false); private set
 
-    init {
-        speech=TextToSpeech(context.applicationContext) {status ->
-            val engine=speech
-            if(released || status!=TextToSpeech.SUCCESS || engine==null) return@TextToSpeech
-            val found=CueVoice.choose(language) {engine.isLanguageAvailable(it)>=TextToSpeech.LANG_AVAILABLE} ?: return@TextToSpeech
-            if(engine.setLanguage(found.voice)<TextToSpeech.LANG_AVAILABLE) return@TextToSpeech
-            engine.setOnUtteranceProgressListener(object:UtteranceProgressListener() {
-                override fun onStart(id:String?) {}
-                override fun onDone(id:String?) {main.post {reading=false}}
-                override fun onStop(id:String?,interrupted:Boolean) {onDone(id)}
-                @Deprecated("Replaced by onError(String, Int)") override fun onError(id:String?) {onDone(id)}
-                override fun onError(id:String?,errorCode:Int) {onDone(id)}
-            })
-            choice=found; ready=true
-        }
+    private fun lineOf(instructions:ExerciseInstructions):SpokenLine {
+        val text=instructions.forReading(language)
+        // An exercise written in one language is read by that language's voice.
+        return SpokenLine(text,if(text==instructions.tagalog.trim() && text!=instructions.english.trim()) "fil" else "en",instructions.english) {reading=false}
     }
-
-    fun read(instructions:ExerciseInstructions) {
-        val found=choice ?: return
-        val line=instructions.forReading(found.text).ifBlank {return}
-        speech?.speak(line,TextToSpeech.QUEUE_FLUSH,null,"instructions")
-        reading=true
-    }
-    fun stop() {speech?.stop(); reading=false}
-    fun release() {released=true; speech?.stop(); speech?.shutdown(); speech=null}
+    /** Whether they can be heard. Asked again once the phone's own voice has started. */
+    fun canRead(instructions:ExerciseInstructions):Boolean {voice.phoneReady; return voice.canSay(lineOf(instructions))}
+    fun read(instructions:ExerciseInstructions) {voice.stop(); reading=true; voice.say(lineOf(instructions),false)}
+    fun stop() {voice.stop(); reading=false}
+    fun release()=voice.release()
 }
 
 /** Whether this phone has a Tagalog voice: null while the speech engine starts. */

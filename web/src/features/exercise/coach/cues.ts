@@ -56,11 +56,19 @@ export function finishLine(words: CueWords, completed: number, target: number, l
 
 /** The parts of the browser's voices this uses, so a test can stand in for them. */
 export interface CueVoice { lang: string; name: string; default?: boolean; localService?: boolean }
-export interface CueUtterance { text: string; lang: string; voice: CueVoice | null; onend: (() => void) | null; onerror: (() => void) | null }
+export interface CueUtterance {
+  text: string; lang: string; voice: CueVoice | null; onend: (() => void) | null; onerror: (() => void) | null
+  /** The same line in English, for a device that can only speak English. */
+  english?: string
+}
 export interface Speaker {
   speak(utterance: CueUtterance): void
   cancel(): void
   getVoices(): readonly CueVoice[]
+  /** The recorded voice only (clips.ts): whether it can be heard saying this, being allowed to make sound, and loading ahead. */
+  canSay?(utterance: CueUtterance): boolean
+  unlock?(): void
+  prepare?(lines: readonly string[], language: 'en' | 'fil'): void
 }
 
 const tag = (lang: string) => lang.replace('_', '-').toLowerCase()
@@ -100,6 +108,8 @@ export class CuePlayer {
   private choice: ReturnType<typeof chooseVoice> = null
   private script: RepCueScript | null = null
   private unlocked = false
+  /** Whether the last line could be heard; when not, the page shows it. */
+  heard = true
 
   constructor(
     private readonly speaker: Speaker | null,
@@ -125,14 +135,25 @@ export class CuePlayer {
   get words() { return this.wordsIn(this.choice?.text ?? (this.language === 'fil' ? 'fil' : 'en')) }
 
   /** Called from a press, so later speech is allowed. */
-  unlock() { this.unlocked = true }
+  unlock() { this.unlocked = true; this.speaker?.unlock?.() }
 
-  private say(text: string, interrupt: boolean, done?: () => void) {
-    if (!this.speaker || !this.choice || !this.unlocked) { done?.(); return }
-    if (interrupt) this.speaker.cancel()
+  /** Loads the recordings a session can need, so each starts at once. */
+  prepare(exerciseName: string) {
+    const { words } = this
+    const sides = (['LEFT', 'RIGHT'] as const).map((done) => setCueLine(words, { type: 'sideDone', done, next: done === 'LEFT' ? 'RIGHT' : 'LEFT' }, exerciseName))
+    this.speaker?.prepare?.([...words.counted, ...Object.values(words.missed), words.targetReached, words.go, words.complete, words.finishTarget, words.dayDone,
+      ...sides, ...[...SPOKEN_GUIDANCE].map((quality) => words.quality[quality]), '5', '4', '3', '2', '1'], this.choice?.text ?? 'en')
+  }
+
+  private say(text: string, interrupt: boolean, done?: () => void, english?: string, choice = this.choice) {
+    if (!this.speaker || !choice) { this.heard = false; done?.(); return }
     const utterance = this.make(text)
-    utterance.lang = this.choice.voice.lang
-    utterance.voice = this.choice.voice
+    utterance.lang = choice.voice.lang
+    utterance.voice = choice.voice
+    if (english !== undefined) utterance.english = english
+    this.heard = this.speaker.canSay?.(utterance) ?? true
+    if (!this.unlocked) { done?.(); return }
+    if (interrupt) this.speaker.cancel()
     if (done) {
       let called = false
       const once = () => { if (!called) { called = true; done() } }
@@ -145,21 +166,25 @@ export class CuePlayer {
   /** Says one repetition's result over anything still playing. Returns the words. */
   play(outcome: RepOutcome) {
     const line = this.script!.lineFor(outcome)
-    this.say(line, true)
+    const { words } = this
+    const english = this.wordsIn('en')
+    const praise = words.counted.indexOf(line)
+    const reason = (Object.keys(words.missed) as (keyof CueWords['missed'])[]).find((key) => words.missed[key] === line)
+    this.say(line, true, undefined, reason ? english.missed[reason] : english.counted[praise])
     return line
   }
 
   /** Says a set announcement after whatever is playing. `finished` runs once it has been said, or straight away without a voice. */
   announce(cue: SetCue, exerciseName: string, finished?: () => void) {
     const line = setCueLine(this.words, cue, exerciseName)
-    this.say(line, false, finished)
+    this.say(line, false, finished, setCueLine(this.wordsIn('en'), cue, exerciseName))
     return line
   }
 
   /** Says the finish line over anything still playing. */
   finish(completed: number, target: number, lastOfDay: boolean) {
     const line = finishLine(this.words, completed, target, lastOfDay)
-    this.say(line, true)
+    this.say(line, true, undefined, finishLine(this.wordsIn('en'), completed, target, lastOfDay))
     return line
   }
 
@@ -170,14 +195,16 @@ export class CuePlayer {
   narrate(instructions: { en: string; fil: string }, done?: () => void) {
     const tagalog = this.choice?.text === 'fil' || (!this.choice && this.language === 'fil')
     const line = (tagalog && instructions.fil.trim() ? instructions.fil : instructions.en).trim() || instructions.fil.trim()
-    if (line) this.say(line, true, done); else done?.()
+    // An exercise with English text only is read by the English voice, also when Tagalog is chosen.
+    const english = line === instructions.en.trim() && this.speaker ? chooseVoice('en', this.speaker.getVoices()) : null
+    if (line) this.say(line, true, done, instructions.en.trim() || undefined, english ?? this.choice); else done?.()
     return line
   }
 
   /** Says a positioning problem as it is shown on screen (#177), after whatever is playing. */
   guide(quality: TrackingQuality) {
     const line = this.words.quality[quality]
-    this.say(line, false)
+    this.say(line, false, undefined, this.wordsIn('en').quality[quality])
     return line
   }
 

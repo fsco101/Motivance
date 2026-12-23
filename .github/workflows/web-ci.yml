@@ -1,9 +1,9 @@
 name: Web checks
 on:
   push:
-    paths: ['web/**', 'supabase/**', 'shared/**', 'android/core/assessment/**', 'scripts/generate_assessment_cases.py', 'scripts/check_pose_model.py', 'docs/validation/pose-model.json', 'scripts/check_admin_parity.py', 'scripts/test_admin_parity.py', 'docs/architecture/ADMIN-PARITY.md', 'android/app/src/main/java/com/motivance/feature/admin/**', 'scripts/check_guide.py', 'scripts/test_check_guide.py', 'android/app/src/main/assets/guide/**', 'android/app/src/main/java/com/motivance/feature/guide/**', 'android/app/src/main/res/values*/strings.xml', 'android/app/src/main/java/com/motivance/navigation/**', 'scripts/check_web_bundle.py', '.github/workflows/web-ci.yml']
+    paths: ['web/**', 'supabase/**', 'shared/**', 'android/core/assessment/**', 'scripts/generate_assessment_cases.py', 'scripts/check_pose_model.py', 'docs/validation/pose-model.json', 'scripts/check_admin_parity.py', 'scripts/test_admin_parity.py', 'docs/architecture/ADMIN-PARITY.md', 'android/app/src/main/java/com/motivance/feature/admin/**', 'scripts/voice_lines.py', 'scripts/check_voice.py', 'scripts/test_check_voice.py', 'android/app/src/main/assets/voice/**', 'scripts/check_guide.py', 'scripts/test_check_guide.py', 'android/app/src/main/assets/guide/**', 'android/app/src/main/java/com/motivance/feature/guide/**', 'android/app/src/main/res/values*/strings.xml', 'android/app/src/main/java/com/motivance/navigation/**', 'scripts/check_web_bundle.py', '.github/workflows/web-ci.yml']
   pull_request:
-    paths: ['web/**', 'supabase/**', 'shared/**', 'android/core/assessment/**', 'scripts/generate_assessment_cases.py', 'scripts/check_pose_model.py', 'docs/validation/pose-model.json', 'scripts/check_admin_parity.py', 'scripts/test_admin_parity.py', 'docs/architecture/ADMIN-PARITY.md', 'android/app/src/main/java/com/motivance/feature/admin/**', 'scripts/check_guide.py', 'scripts/test_check_guide.py', 'android/app/src/main/assets/guide/**', 'android/app/src/main/java/com/motivance/feature/guide/**', 'android/app/src/main/res/values*/strings.xml', 'android/app/src/main/java/com/motivance/navigation/**', 'scripts/check_web_bundle.py', '.github/workflows/web-ci.yml']
+    paths: ['web/**', 'supabase/**', 'shared/**', 'android/core/assessment/**', 'scripts/generate_assessment_cases.py', 'scripts/check_pose_model.py', 'docs/validation/pose-model.json', 'scripts/check_admin_parity.py', 'scripts/test_admin_parity.py', 'docs/architecture/ADMIN-PARITY.md', 'android/app/src/main/java/com/motivance/feature/admin/**', 'scripts/voice_lines.py', 'scripts/check_voice.py', 'scripts/test_check_voice.py', 'android/app/src/main/assets/voice/**', 'scripts/check_guide.py', 'scripts/test_check_guide.py', 'android/app/src/main/assets/guide/**', 'android/app/src/main/java/com/motivance/feature/guide/**', 'android/app/src/main/res/values*/strings.xml', 'android/app/src/main/java/com/motivance/navigation/**', 'scripts/check_web_bundle.py', '.github/workflows/web-ci.yml']
 permissions:
   contents: read
 jobs:
@@ -32,6 +32,8 @@ jobs:
       - run: python ../scripts/check_admin_parity.py
       - run: python ../scripts/test_check_guide.py
       - run: python ../scripts/check_guide.py
+      - run: python ../scripts/test_check_voice.py
+      - run: python ../scripts/check_voice.py
       - run: npm run build
         env:
           VITE_SUPABASE_URL: https://build-check.invalid

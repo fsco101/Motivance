@@ -242,14 +242,17 @@ private data class DisplayFrame(val bitmap: Bitmap, val points: List<Landmark>, 
     val language=VoiceLanguage.resolve(LocalVoiceLanguage.current,LocalConfiguration.current.locales[0].language)
     val exerciseName=exercise.rules.displayName()
     val spokenName by rememberUpdatedState(exerciseName)
-    // The finish tune and its line have their own switch. The player is made now, so its voice is ready at the finish.
+    // One voice for the cues and the finish, so neither talks over the other.
+    val voiceOver=remember {VoiceOver(context)}
+    DisposableEffect(voiceOver) {onDispose {voiceOver.release()}}
+    // The finish tune and its line have their own switch.
     val finishSetting=remember {FinishSoundSetting(context)}
     var finishSound by remember {mutableStateOf(finishSetting.enabled)}
-    val finishPlayer=remember(language) {FinishPlayer(context,language)}
+    val finishPlayer=remember(language) {FinishPlayer(context,language,voiceOver)}
     DisposableEffect(finishPlayer) {onDispose {finishPlayer.release()}}
     val latestLastOfDay by rememberUpdatedState(lastOfDay)
     if(voice) {
-        val player=remember(language) {RepCuePlayer(context,language)}
+        val player=remember(language) {RepCuePlayer(context,language,voiceOver)}
         DisposableEffect(player) {onDispose {player.release()}}
         LaunchedEffect(player) {session.results.collect {player.play(it)}}
         // With the finish sound on, the celebration says the set is over instead.
